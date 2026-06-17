@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V2 — Design System & Wallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* light premium tokens */
+    --bg:#F4F1E9; --bg2:#ECE7DB; --surface:#FFFFFF; --surface2:#FBF9F4;
+    --ink:#16150F; --ink2:#403D33; --muted:#8B8779; --muted2:#B7B2A2;
+    --line:#E8E3D6; --line2:#DCD6C6;
+    --gold:#D4AF37; --gold-deep:#9C7A16; --gold-soft:#F3E9C8;
+    --green:#1FA971; --green-deep:#178A5B; --green-soft:#E2F3EA;
+    --red:#C5402F; --red-soft:#F8E5E1;
+    --cardink:#15140F; --cardink2:#23211A;
+    --display:'Jost',sans-serif; --body:'Hanken Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+    --r:18px;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); -webkit-font-smoothing:antialiased; line-height:1.5; }
+  svg{ display:block; }
+  .mono{ font-family:var(--mono); }
+  h1,h2,h3,h4{ font-family:var(--display); font-weight:500; margin:0; letter-spacing:-.015em; }
+  p{ margin:0; }
+  .wrap{ max-width:1200px; margin:0 auto; padding:0 56px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+  .wordmark{ font-family:var(--display); font-weight:600; letter-spacing:.14em; }
+  .ic{ display:inline-flex; width:24px; height:24px; color:inherit; }
+  .ic svg{ width:100%; height:100%; }
+
+  /* ---- cover ---- */
+  .cover{ background:radial-gradient(120% 80% at 80% 0%, #FCFAF4 0%, var(--bg) 55%); border-bottom:1px solid var(--line); }
+  .logoMark{ width:64px; height:64px; }
+
+  /* ---- section ---- */
+  .section{ padding:96px 0; border-bottom:1px solid var(--line); }
+  .sec-h{ display:flex; align-items:baseline; gap:16px; margin-bottom:40px; }
+  .sec-h h2{ font-size:34px; font-weight:300; }
+  .sec-n{ font-family:var(--mono); font-size:13px; color:var(--gold-deep); }
+
+  /* ---- swatches ---- */
+  .swatches{ display:grid; grid-template-columns:repeat(6,1fr); gap:14px; }
+  .sw{ border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--surface); }
+  .sw .c{ height:84px; }
+  .sw .m{ padding:11px 12px; }
+  .sw .n{ font-family:var(--display); font-weight:600; font-size:13px; }
+  .sw .h{ font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .role{ font-size:12px; color:var(--muted); margin-top:14px; max-width:560px; }
+
+  /* ---- type specimen ---- */
+  .typecard{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:30px 32px; }
+  .tlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+
+  /* ---- icon grid ---- */
+  .icongrid{ display:grid; grid-template-columns:repeat(8,1fr); gap:12px; }
+  .icob{ background:var(--surface); border:1px solid var(--line); border-radius:14px; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; color:var(--ink); }
+  .icob .ic{ width:26px; height:26px; }
+  .icob span{ font-size:10px; color:var(--muted); }
+
+  /* ---- component demo cards ---- */
+  .demo{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:26px; }
+  .demo .dt{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:18px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+  /* buttons */
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; height:52px; padding:0 22px; border-radius:14px; font-family:var(--display); font-weight:600; font-size:15px; border:none; cursor:pointer; width:100%; }
+  .btn-ink{ background:var(--ink); color:#fff; }
+  .btn-gold{ background:var(--gold); color:#161310; }
+  .btn-out{ background:transparent; color:var(--ink); border:1.5px solid var(--line2); }
+  .btn-ghost{ background:var(--bg2); color:var(--ink); }
+
+  /* inputs */
+  .field{ background:var(--surface2); border:1.5px solid var(--line); border-radius:14px; height:54px; display:flex; align-items:center; padding:0 16px; gap:10px; color:var(--muted); font-size:15px; }
+  .field.focus{ border-color:var(--gold); background:#fff; box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+  .pin{ display:flex; gap:12px; }
+  .pin i{ width:14px; height:14px; border-radius:50%; background:var(--line2); display:block; }
+  .pin i.on{ background:var(--gold); }
+
+  /* pills / badges */
+  .pill{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:30px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .pill .ic{ width:14px; height:14px; }
+  .pill-green{ background:var(--green-soft); color:var(--green-deep); }
+  .pill-gold{ background:var(--gold-soft); color:var(--gold-deep); }
+  .pill-ink{ background:var(--bg2); color:var(--ink2); }
+  .pill-red{ background:var(--red-soft); color:var(--red); }
+
+  /* segmented */
+  .seg{ display:flex; background:var(--bg2); border-radius:13px; padding:4px; gap:4px; }
+  .seg div{ flex:1; text-align:center; padding:9px 0; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); }
+  .seg div.on{ background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+
+  /* list row */
+  .row{ display:flex; align-items:center; gap:13px; padding:12px 0; }
+  .row > div:nth-child(2){ flex:1; min-width:0; }
+  .row .av{ width:42px; height:42px; border-radius:12px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; }
+  .row .av .ic{ width:20px; height:20px; }
+  .row .t{ font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .s{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .amt{ margin-left:auto; font-family:var(--body); font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; flex:0 0 auto; padding-left:10px; }
+  .pos{ color:var(--green-deep); } .neg{ color:var(--ink); }
+
+  /* kyc meter */
+  .meter{ height:7px; border-radius:6px; background:var(--line2); overflow:hidden; }
+  .meter > i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold),#E6C658); border-radius:6px; }
+
+  /* ---- phone ---- */
+  .stage{ display:flex; gap:64px; align-items:flex-start; flex-wrap:wrap; }
+  .phone{ width:392px; flex:0 0 auto; border-radius:52px; background:#0B0B0B; padding:11px; box-shadow:0 50px 90px -40px rgba(20,18,10,.55), 0 0 0 1px rgba(0,0,0,.04); }
+  .screen{ width:370px; height:800px; border-radius:42px; overflow:hidden; background:var(--bg); position:relative; }
+  .scl{ position:absolute; inset:0; overflow-y:auto; }
+  .scl::-webkit-scrollbar{ width:0; }
+  .sb{ display:flex; justify-content:space-between; align-items:center; padding:14px 26px 4px; font-size:13px; font-weight:700; }
+  .sb .r{ display:flex; gap:6px; align-items:center; color:var(--ink); }
+  .annot{ flex:1; min-width:280px; }
+  .annot h3{ font-size:26px; font-weight:300; margin-bottom:8px; }
+  .anrow{ display:flex; gap:13px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .anrow .k{ font-family:var(--mono); font-size:12px; color:var(--gold-deep); flex:0 0 92px; padding-top:2px; }
+  .anrow .v{ font-size:14.5px; color:var(--ink2); }
+  .anrow .v b{ color:var(--ink); font-weight:700; }
+
+  @media (max-width:980px){
+    .wrap{ padding:0 22px; } .section{ padding:64px 0; }
+    .swatches{ grid-template-columns:repeat(3,1fr); }
+    .icongrid{ grid-template-columns:repeat(4,1fr); }
+    .grid3,.grid2{ grid-template-columns:1fr; }
+    .stage{ gap:34px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<header class="cover">
+  <div class="wrap" style="padding-top:84px; padding-bottom:80px;">
+    <div class="eyebrow">Refonte produit <b>● V2</b> · Fintech premium · Lot 1 — Fondations & Wallet</div>
+    <div style="display:flex; align-items:center; gap:22px; margin-top:34px;">
+      <svg class="logoMark" viewBox="0 0 100 100" aria-label="GODE">
+        <rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/>
+        <path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+        <rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/>
+      </svg>
+      <div>
+        <div class="wordmark" style="font-size:46px; line-height:1;">GODE</div>
+        <div style="color:var(--muted); font-size:14px; margin-top:4px;">Votre portefeuille, réinventé.</div>
+      </div>
+    </div>
+    <h1 style="font-size:46px; font-weight:300; line-height:1.06; margin-top:44px; max-width:780px;">
+      Une fintech <span style="color:var(--gold-deep);">claire, élégante et intemporelle</span> — l'esprit Apple&nbsp;Card &amp; Revolut Premium, pensée pour l'Afrique.
+    </h1>
+    <p style="color:var(--muted); max-width:600px; margin-top:34px; font-size:16px;">
+      Thème clair crème, or en accent rare, et une grande carte portefeuille noire comme élément héro.
+      Voici les fondations du Design System et l'écran le plus important : le Wallet.
+    </p>
+    <div style="display:flex; gap:10px; margin-top:34px; flex-wrap:wrap;">
+      <span class="pill pill-ink">Simplicité</span>
+      <span class="pill pill-ink">Confiance</span>
+      <span class="pill pill-ink">Rapidité</span>
+      <span class="pill pill-gold">Premium</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ COULEURS ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">01</span><h2>Couleurs</h2></div>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#F4F1E9;"></div><div class="m"><div class="n">Crème</div><div class="h">#F4F1E9</div></div></div>
+      <div class="sw"><div class="c" style="background:#FFFFFF; border-bottom:1px solid var(--line);"></div><div class="m"><div class="n">Surface</div><div class="h">#FFFFFF</div></div></div>
+      <div class="sw"><div class="c" style="background:#15140F;"></div><div class="m"><div class="n">Encre / Carte</div><div class="h">#15140F</div></div></div>
+      <div class="sw"><div class="c" style="background:#D4AF37;"></div><div class="m"><div class="n">Or (accent)</div><div class="h">#D4AF37</div></div></div>
+      <div class="sw"><div class="c" style="background:#1FA971;"></div><div class="m"><div class="n">Vert succès</div><div class="h">#1FA971</div></div></div>
+      <div class="sw"><div class="c" style="background:#C5402F;"></div><div class="m"><div class="n">Rouge</div><div class="h">#C5402F</div></div></div>
+    </div>
+    <p class="role"><b style="color:var(--ink2)">Règle d'or :</b> l'or ne sert que pour <b style="color:var(--gold-deep)">les soldes et les actions clés</b>. Le noir d'encre est la couleur de travail des boutons. Le vert = montants reçus, le rouge = dépenses/destructif. Tout le reste vit dans les neutres crème.</p>
+  </div>
+</section>
+
+<!-- ============ TYPOGRAPHIE ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">02</span><h2>Typographie</h2></div>
+    <div class="grid2">
+      <div class="typecard">
+        <div class="tlabel">Campton · titres &amp; soldes — (maquette : Jost)</div>
+        <div class="wordmark" style="font-size:52px; margin-top:10px;">GODE</div>
+        <div style="font-family:var(--display); font-weight:300; font-size:34px; line-height:1.1; margin-top:6px;">Votre argent,<br>en toute clarté.</div>
+        <div style="font-family:var(--display); font-weight:600; font-size:40px; margin-top:18px; font-variant-numeric:tabular-nums;">248 500 <span style="color:var(--gold-deep); font-size:22px;">FCFA</span></div>
+      </div>
+      <div class="typecard">
+        <div class="tlabel">Hanken Grotesk · interface &amp; corps</div>
+        <div style="font-size:22px; font-weight:700; margin-top:12px;">Envoyer de l'argent</div>
+        <div style="font-size:15px; color:var(--ink2); margin-top:10px;">Texte courant, lisible et neutre. Chiffres alignés en tabulaire pour les montants et les tableaux.</div>
+        <div style="display:flex; gap:24px; margin-top:18px; font-variant-numeric:tabular-nums;">
+          <div><div style="font-size:11px; color:var(--muted);">Reçu</div><div style="font-weight:700; color:var(--green-deep);">+35 000</div></div>
+          <div><div style="font-size:11px; color:var(--muted);">Envoyé</div><div style="font-weight:700;">−33 195</div></div>
+          <div><div style="font-size:11px; color:var(--muted);">Frais</div><div style="font-weight:700;">498</div></div>
+        </div>
+        <div class="mono" style="font-size:12px; color:var(--muted); margin-top:18px;">JetBrains Mono · libellés techniques / @handle</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ICÔNES ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">03</span><h2>Iconographie</h2></div>
+    <p class="role" style="margin-top:0; margin-bottom:26px;">Un seul jeu d'icônes <b style="color:var(--ink2)">ligne</b>, trait 1,9 / coins arrondis. Fini les emoji et les chips pastel. Couleur par défaut encre, or à l'état actif.</p>
+    <div class="icongrid" id="iconGrid"></div>
+  </div>
+</section>
+
+<!-- ============ COMPOSANTS ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">04</span><h2>Composants</h2></div>
+    <div class="grid3">
+      <div class="demo">
+        <div class="dt">Boutons</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <button class="btn btn-ink">Envoyer <span class="ic" data-ic="arrow-right"></span></button>
+          <button class="btn btn-gold">Confirmer le paiement</button>
+          <button class="btn btn-out">Annuler</button>
+          <button class="btn btn-ghost">Plus tard</button>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="dt">Saisie</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="field"><span class="ic" data-ic="user" style="color:var(--muted)"></span>Nom complet</div>
+          <div class="field focus" style="color:var(--ink)"><span style="font-weight:700;">+242</span><span style="color:var(--muted)">06 XX XX XX</span></div>
+          <div style="font-size:11px; color:var(--muted); font-family:var(--mono); letter-spacing:.1em; text-transform:uppercase;">Code PIN · 6 chiffres</div>
+          <div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="dt">Statuts &amp; badges</div>
+        <div style="display:flex; flex-wrap:wrap; gap:9px;">
+          <span class="pill pill-green"><span class="ic" data-ic="shield"></span>Vérifié</span>
+          <span class="pill pill-gold">Non vérifié</span>
+          <span class="pill pill-green"><span class="ic" data-ic="check"></span>Complété</span>
+          <span class="pill pill-ink">● Actif</span>
+          <span class="pill pill-red">En attente</span>
+        </div>
+        <div class="dt" style="margin-top:24px;">Segmenté</div>
+        <div class="seg"><div class="on">Numéro</div><div>@handle</div><div>QR</div></div>
+      </div>
+      <div class="demo">
+        <div class="dt">Ligne de transaction</div>
+        <div class="row"><div class="av" style="color:var(--green-deep)"><span class="ic" data-ic="arrow-down-left"></span></div><div><div class="t">Dépôt via MTN MoMo</div><div class="s">31 mai · Complété</div></div><div class="amt pos">+25 000</div></div>
+        <div class="row" style="border-top:1px solid var(--line)"><div class="av"><span class="ic" data-ic="arrow-up-right"></span></div><div><div class="t">Paiement à @awa</div><div class="s">28 mai · Complété</div></div><div class="amt neg">−10 000</div></div>
+      </div>
+      <div class="demo">
+        <div class="dt">Compteur KYC / plafond</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:9px;"><span style="color:var(--muted)">Plafond standard</span><span style="font-weight:700; font-variant-numeric:tabular-nums;">1 355 / 200 000</span></div>
+        <div class="meter"><i style="width:14%"></i></div>
+        <button class="btn btn-ink" style="margin-top:18px; height:46px;"><span class="ic" data-ic="shield"></span>Vérifier mon identité</button>
+      </div>
+      <div class="demo">
+        <div class="dt">Notification (remplace l'alerte native)</div>
+        <div style="display:flex; gap:12px; align-items:center; background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:14px;">
+          <div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="check"></span></div>
+          <div><div class="t">Dépôt validé</div><div class="s">+25 000 FCFA crédités sur votre compte</div></div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center; background:var(--red-soft); border:1px solid #EFD3CD; border-radius:14px; padding:14px; margin-top:10px;">
+          <div class="av" style="background:#fff; color:var(--red)"><span class="ic" data-ic="x"></span></div>
+          <div><div class="t" style="color:var(--red)">Numéro ou PIN incorrect</div><div class="s">Vérifiez vos identifiants et réessayez.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WALLET ============ -->
+<section class="section" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">05</span><h2>Wallet / Accueil — l'écran star</h2></div>
+    <div class="stage">
+      <!-- PHONE: WALLET -->
+      <div class="phone">
+        <div class="screen" data-screen-label="Wallet / Accueil">
+          <div class="scl" style="padding-bottom:110px;">
+            <!-- status bar -->
+            <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span style="font-family:var(--mono);font-size:11px;">88%</span></span></div>
+
+            <!-- top app bar -->
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 22px 6px;">
+              <div style="flex:1;">
+                <div style="font-size:12px; color:var(--muted); letter-spacing:.04em;">Bonjour,</div>
+                <div style="font-family:var(--display); font-weight:600; font-size:21px; line-height:1.1;">John Kiaz</div>
+              </div>
+              <button style="width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--ink2);position:relative;">
+                <span class="ic" data-ic="bell" style="width:21px;height:21px"></span>
+                <span style="position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--surface);"></span>
+              </button>
+              <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(150deg,#E6C658,#C49A28);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;color:#15140F;font-size:18px;">J</div>
+            </div>
+
+            <!-- HERO black wallet card -->
+            <div style="margin:12px 16px 0; border-radius:26px; padding:22px 22px 20px; color:#fff; position:relative; overflow:hidden;
+                        background:repeating-linear-gradient(135deg, rgba(255,255,255,.015) 0 1.5px, rgba(255,255,255,0) 1.5px 4px), linear-gradient(122deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.055) 49%, rgba(255,255,255,0) 59%), radial-gradient(130% 100% at 86% -16%, rgba(212,175,55,.34), rgba(212,175,55,0) 50%), linear-gradient(158deg,#2B2618 0%,#1A1710 46%,#0F0D08 100%);
+                        box-shadow:0 30px 52px -24px rgba(20,16,6,.66), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(212,175,55,.14);">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <svg style="width:30px;height:30px" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+                <span class="wordmark" style="font-size:14px; color:#fff;">GODE</span>
+                <span style="margin-left:auto; font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:rgba(255,255,255,.5);">•• 4242</span>
+              </div>
+
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-top:22px;">
+                <div>
+                  <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; color:rgba(255,255,255,.55);">SOLDE DISPONIBLE</div>
+                  <div id="balAmt" style="font-family:var(--display); font-weight:600; font-size:38px; line-height:1.05; margin-top:7px; font-variant-numeric:tabular-nums;">142 500 <span style="font-size:19px; color:var(--gold);">FCFA</span></div>
+                </div>
+                <button id="eyeBtn" style="width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;color:#fff;">
+                  <span class="ic" data-ic="eye" style="width:20px;height:20px"></span>
+                </button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; margin-top:14px;">
+                <span class="pill" style="background:rgba(31,169,113,.16); color:#5FD3A0; height:24px;">● Compte actif</span>
+                <span class="pill" style="background:rgba(212,175,55,.16); color:var(--gold); height:24px;">Non vérifié</span>
+              </div>
+
+              <!-- KYC strip on card -->
+              <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.1); position:relative;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+                  <span style="color:rgba(255,255,255,.6);">Plafond du compte</span>
+                  <span id="capUsed" style="font-weight:700; font-variant-numeric:tabular-nums;">142 500 <span style="color:rgba(255,255,255,.45);font-weight:500;">/ 200 000</span></span>
+                </div>
+                <div class="meter" style="background:rgba(255,255,255,.14);"><i id="capBar" style="width:71%"></i></div>
+                <div id="capLeft" style="font-size:11.5px; color:rgba(255,255,255,.62); margin-top:9px;">Il vous reste <b style="color:var(--gold); font-weight:700;">57 500 FCFA</b> avant votre plafond</div>
+                <button style="display:inline-flex; align-items:center; gap:7px; margin-top:13px; height:38px; padding:0 14px; border-radius:11px; background:rgba(212,175,55,.16); border:1px solid rgba(212,175,55,.32); color:var(--gold); font-family:var(--display); font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap;">
+                  <span class="ic" data-ic="shield" style="width:15px;height:15px"></span> Déplafonner mon compte <span class="ic" data-ic="chevron-right" style="width:14px;height:14px"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 primary actions -->
+            <div style="display:flex; gap:11px; padding:20px 16px 4px;">
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:15px 6px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 8px 18px -12px rgba(20,16,6,.28);">
+                <span style="width:46px;height:46px;border-radius:15px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--ink);"><span class="ic" data-ic="send" style="width:22px;height:22px"></span></span>
+                <span style="font-size:12.5px; font-weight:600;">Envoyer</span>
+              </div>
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:15px 6px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 8px 18px -12px rgba(20,16,6,.28);">
+                <span style="width:46px;height:46px;border-radius:15px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--ink);"><span class="ic" data-ic="qr" style="width:22px;height:22px"></span></span>
+                <span style="font-size:12.5px; font-weight:600; white-space:nowrap;">Mon QR</span>
+              </div>
+              <div style="flex:1.5; background:linear-gradient(155deg,#FBF1D2,#F3E0AC); border:1px solid #EBD493; border-radius:18px; padding:15px 6px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 14px 26px -12px rgba(205,160,46,.5);">
+                <span style="width:50px;height:50px;border-radius:16px;background:linear-gradient(150deg,#E6C658,#CDA02E);display:flex;align-items:center;justify-content:center;color:#15140F;box-shadow:0 6px 14px -6px rgba(160,120,20,.6);"><span class="ic" data-ic="scan" style="width:25px;height:25px"></span></span>
+                <span style="font-size:13px; font-weight:700;">Scanner</span>
+              </div>
+            </div>
+
+            <!-- 4 secondary services -->
+            <div style="display:flex; gap:9px; padding:14px 16px 4px;">
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 6px; display:flex; flex-direction:column; align-items:center; gap:7px;"><span class="ic" data-ic="deposit" style="width:21px;height:21px;color:var(--ink2)"></span><span style="font-size:11px; color:var(--ink2);">Déposer</span></div>
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 6px; display:flex; flex-direction:column; align-items:center; gap:7px;"><span class="ic" data-ic="card" style="width:21px;height:21px;color:var(--ink2)"></span><span style="font-size:11px; color:var(--ink2);">Payer</span></div>
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 6px; display:flex; flex-direction:column; align-items:center; gap:7px;"><span class="ic" data-ic="bus" style="width:21px;height:21px;color:var(--ink2)"></span><span style="font-size:11px; color:var(--ink2);">Transport</span></div>
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 6px; display:flex; flex-direction:column; align-items:center; gap:7px;"><span class="ic" data-ic="users" style="width:21px;height:21px;color:var(--ink2)"></span><span style="font-size:11px; color:var(--ink2);">Tontine</span></div>
+            </div>
+
+            <!-- KYC upsell with projection -->
+            <div style="margin:18px 16px 0; border-radius:20px; padding:16px 18px; background:linear-gradient(135deg,#FBF3D9,#F6EAC4); border:1px solid #EFE0B0;">
+              <div style="display:flex; align-items:center; gap:13px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:#15140F;display:flex;align-items:center;justify-content:center;color:var(--gold);flex:0 0 auto;"><span class="ic" data-ic="shield" style="width:21px;height:21px"></span></div>
+                <div style="flex:1;">
+                  <div style="font-family:var(--display); font-weight:600; font-size:15px;">Déplafonnez votre compte</div>
+                  <div style="font-size:12px; color:var(--ink2); margin-top:1px;">Vérification en 2 min, 100% en ligne</div>
+                </div>
+              </div>
+              <div style="display:flex; align-items:stretch; gap:10px; margin-top:14px;">
+                <div style="flex:1; background:rgba(255,255,255,.55); border:1px solid #EEDFAE; border-radius:13px; padding:10px 12px;">
+                  <div style="font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted);">Aujourd'hui</div>
+                  <div style="font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; margin-top:3px;">200 000 <span style="font-size:10.5px; color:var(--muted); font-weight:600;">FCFA</span></div>
+                  <div style="font-size:10.5px; color:var(--muted); margin-top:1px;">solde max</div>
+                </div>
+                <div style="display:flex; align-items:center; color:var(--gold-deep);"><span class="ic" data-ic="arrow-right" style="width:20px;height:20px"></span></div>
+                <div style="flex:1.25; background:#15140F; border-radius:13px; padding:10px 12px; color:#fff;">
+                  <div style="font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--gold);">Après vérif.</div>
+                  <div style="font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; margin-top:3px;">2 000 000 <span style="font-size:10.5px; color:rgba(255,255,255,.6); font-weight:600;">FCFA</span></div>
+                  <div style="font-size:10.5px; color:rgba(255,255,255,.65); margin-top:1px;">+ 10M / mois en réception</div>
+                </div>
+              </div>
+              <div style="margin-top:13px;">
+                <div style="height:7px; border-radius:6px; background:#EADFB6; overflow:hidden;"><i style="display:block; height:100%; width:10%; background:linear-gradient(90deg,#C9A227,#E6C658); border-radius:6px;"></i></div>
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:5px;"><span>200 K aujourd'hui</span><span>Potentiel 2 M</span></div>
+              </div>
+              <button style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:46px; border-radius:13px; background:#15140F; border:none; color:#fff; font-family:var(--display); font-weight:600; font-size:14px; margin-top:14px; cursor:pointer;">
+                Déplafonner mon compte <span class="ic" data-ic="arrow-right" style="width:18px;height:18px"></span>
+              </button>
+            </div>
+
+            <!-- recent activity -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:22px 22px 6px;">
+              <span style="font-family:var(--display); font-weight:600; font-size:16px; white-space:nowrap;">Activité récente</span>
+              <span style="font-size:13px; color:var(--gold-deep); font-weight:600; white-space:nowrap;">Voir tout</span>
+            </div>
+            <div style="margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px;">
+              <div class="row"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="arrow-down-left"></span></div><div><div class="t">Reçu de Awa Diop</div><div class="s">Aujourd'hui · 09:24</div></div><div class="amt pos">+15 000</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av"><span class="ic" data-ic="arrow-up-right"></span></div><div><div class="t">Paiement · Marché Sandaga</div><div class="s">Hier · 18:02</div></div><div class="amt neg">−2 300</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="deposit"></span></div><div><div class="t">Dépôt via MTN MoMo</div><div class="s">31 mai · Complété</div></div><div class="amt pos">+25 000</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av"><span class="ic" data-ic="users"></span></div><div><div class="t">Cotisation · Ma famille</div><div class="s">31 mai · Tontine</div></div><div class="amt neg">−20 000</div></div>
+            </div>
+          </div>
+
+          <!-- bottom nav -->
+          <div style="position:absolute; left:0; right:0; bottom:0; height:96px; background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 32%);">
+            <div style="position:absolute; bottom:0; left:0; right:0; height:74px; background:var(--surface); border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around; padding:0 10px;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--gold-deep);"><span class="ic" data-ic="home" style="width:23px;height:23px"></span><span style="font-size:10px; font-weight:700;">Accueil</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted);"><span class="ic" data-ic="wallet" style="width:23px;height:23px"></span><span style="font-size:10px; font-weight:600;">Wallet</span></div>
+              <div style="width:60px;"></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted);"><span class="ic" data-ic="chart" style="width:23px;height:23px"></span><span style="font-size:10px; font-weight:600;">Insights</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted);"><span class="ic" data-ic="user" style="width:23px;height:23px"></span><span style="font-size:10px; font-weight:600;">Profil</span></div>
+            </div>
+            <!-- center scanner FAB -->
+            <div style="position:absolute; bottom:40px; left:50%; transform:translateX(-50%); width:62px; height:62px; border-radius:20px; background:linear-gradient(150deg,#E6C658,#CDA02E); display:flex; align-items:center; justify-content:center; color:#15140F; box-shadow:0 12px 24px -8px rgba(205,160,46,.6); border:3px solid var(--bg);">
+              <span class="ic" data-ic="scan" style="width:26px;height:26px"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--/PHONE-->
+      <div class="annot">
+        <h3>Comprendre son argent en moins de 3 secondes.</h3>
+        <div class="anrow"><div class="k">Héros</div><div class="v">La <b>carte portefeuille noire</b> domine l'écran. Solde lisible immédiatement, œil pour masquer, statut compte en clair.</div></div>
+        <div class="anrow"><div class="k">KYC = levier</div><div class="v">Le <b>plafond</b> vit sur la carte : capacité restante <b>auto-calculée</b> + « Déplafonner ». Juste dessous, la projection <b>200 000 → 2 000 000</b> / 10M/mois.</div></div>
+        <div class="anrow"><div class="k">Actions &lt;1s</div><div class="v"><b>Envoyer · Mon QR · Scanner</b> directement sous la carte ; puis <b>Déposer · Payer · Transport · Tontine</b>.</div></div>
+        <div class="anrow"><div class="k">Confiance</div><div class="v">Signes <b>corrigés</b> (paiement = −), montants tabulaires, statuts clairs. Plus aucune incohérence.</div></div>
+        <div class="anrow"><div class="k">Or rare</div><div class="v">Une seule respiration dorée : le solde et le bouton Scanner. Le reste reste neutre et premium.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer style="background:var(--ink); color:var(--muted2); padding:34px 0;">
+  <div class="wrap" style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+    <svg style="width:30px;height:30px" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#23211A"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <span class="wordmark" style="color:#fff; font-size:15px;">GODE V2</span>
+    <span class="mono" style="font-size:12px; margin-left:auto;">Lot 1 · Design System &amp; Wallet · 2026</span>
+  </div>
+</footer>
+
+<script>
+  const ICONS = {
+    'home':'<path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M5.6 10v9.6h12.8V10"/>',
+    'wallet':'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 9.6h18"/><circle cx="16.4" cy="13" r="1.3" fill="currentColor" stroke="none"/>',
+    'send':'<path d="M21 3.6 2.7 11.1c-.5.2-.5.9 0 1l6.4 2.1 2.1 6.4c.2.5.8.5 1 0z"/><path d="M21 3.6 9.2 14"/>',
+    'receive':'<path d="M12 4v10"/><path d="M7.2 11 12 15.8 16.8 11"/><path d="M5 20h14"/>',
+    'deposit':'<circle cx="12" cy="12" r="8.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
+    'withdraw':'<circle cx="12" cy="12" r="8.4"/><path d="M8.2 12h7.6"/>',
+    'scan':'<path d="M4 8V5.6A1.6 1.6 0 0 1 5.6 4H8"/><path d="M16 4h2.4A1.6 1.6 0 0 1 20 5.6V8"/><path d="M20 16v2.4a1.6 1.6 0 0 1-1.6 1.6H16"/><path d="M8 20H5.6A1.6 1.6 0 0 1 4 18.4V16"/><path d="M7.5 12h9"/>',
+    'qr':'<rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><path d="M13.5 13.5h2.5v2.5M20 13.5v.01M16 20h-2.5M20 16.5V20h-2.5"/>',
+    'bell':'<path d="M6 9.5a6 6 0 0 1 12 0c0 4.8 2 6 2 6H4s2-1.2 2-6"/><path d="M10.4 19a1.7 1.7 0 0 0 3.2 0"/>',
+    'settings':'<circle cx="12" cy="12" r="3"/><path d="M12 2.6v2.2M12 19.2v2.2M21.4 12h-2.2M4.8 12H2.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6M18.5 18.5l-1.6-1.6M7.1 7.1 5.5 5.5"/>',
+    'eye':'<path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12"/><circle cx="12" cy="12" r="3"/>',
+    'eye-off':'<path d="M4 4l16 16"/><path d="M9.6 5.9A9.5 9.5 0 0 1 12 5.6c6 0 9.4 6.4 9.4 6.4a16 16 0 0 1-2.4 3.1M6.3 7.3A15.6 15.6 0 0 0 2.6 12S6 18.4 12 18.4a9.4 9.4 0 0 0 2.8-.4"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/>',
+    'chevron-right':'<path d="M9 5.5 15.5 12 9 18.5"/>',
+    'arrow-right':'<path d="M4.5 12h15M13 5.5 19.5 12 13 18.5"/>',
+    'shield':'<path d="M12 3 5.2 6v5.4c0 4.4 2.9 7.4 6.8 8.8 3.9-1.4 6.8-4.4 6.8-8.8V6z"/><path d="M9 12l2.2 2.2L15.2 10"/>',
+    'users':'<circle cx="9" cy="9" r="3.1"/><path d="M3.6 19a5.4 5.4 0 0 1 10.8 0"/><path d="M16 6.2a3.1 3.1 0 0 1 0 5.6M17.6 19a5.4 5.4 0 0 0-3-4.8"/>',
+    'bus':'<rect x="4" y="5" width="16" height="11.5" rx="2.4"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="19" r="1.5" fill="currentColor" stroke="none"/>',
+    'bolt':'<path d="M13 3 5.5 13H11l-1 8 8.5-10.5H13z"/>',
+    'phone':'<path d="M6 3h3.5l1.6 5-2.1 1.5a12.5 12.5 0 0 0 5 5L21 14v3.5a2 2 0 0 1-2.1 2A16 16 0 0 1 4.5 5 2 2 0 0 1 6 3"/>',
+    'check':'<path d="M5 12.5 10 17.5 19.2 7"/>',
+    'lock':'<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    'search':'<circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/>',
+    'copy':'<rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4.2A1.2 1.2 0 0 1 3 13.8V4.2A1.2 1.2 0 0 1 4.2 3h9.6A1.2 1.2 0 0 1 15 4.2V5"/>',
+    'gift':'<rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M4 13.2h16M12 9v11"/><path d="M12 9C11 6.5 9.6 4.6 8 5.1 6.6 5.6 7 8.4 9.4 9M12 9c1-2.5 2.4-4.4 4-3.9 1.4.5 1 3.3-1.4 3.9"/>',
+    'chart':'<path d="M4 19.2h16"/><path d="M7 19V13M12 19V6M17 19v-8"/>',
+    'user':'<circle cx="12" cy="8.4" r="3.7"/><path d="M5 19.4a7 7 0 0 1 14 0"/>',
+    'card':'<rect x="3" y="6" width="18" height="12" rx="2.6"/><path d="M3 10h18"/>',
+    'grid':'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+    'arrow-up-right':'<path d="M7 17 17 7M8 7h9v9"/>',
+    'arrow-down-left':'<path d="M17 7 7 17M16 17H7V8"/>',
+    'clock':'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/>',
+    'plus':'<path d="M12 5v14M5 12h14"/>',
+    'x':'<path d="M6 6l12 12M18 6 6 18"/>',
+    'sliders':'<path d="M4 7h12M19 7h1M4 12h2M9 12h11M4 17h7M14 17h6"/><circle cx="17.5" cy="7" r="1.6"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="12.5" cy="17" r="1.6"/>'
+  };
+  function svgFor(name){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||'')+'</svg>';
+  }
+  document.querySelectorAll('[data-ic]').forEach(el=>{ el.innerHTML = svgFor(el.getAttribute('data-ic')); });
+  // icon grid showcase
+  const showcase = ['home','wallet','send','receive','deposit','withdraw','scan','qr','users','card','bus','bolt','phone','gift','chart','user','bell','settings','shield','lock','clock','search','copy','grid'];
+  const labels = {home:'Accueil',wallet:'Wallet',send:'Envoyer',receive:'Recevoir',deposit:'Déposer',withdraw:'Retirer',scan:'Scanner',qr:'Mon QR',users:'Tontines',card:'Payer',bus:'Transport',bolt:'Énergie',phone:'Crédit',gift:'Parrainage',chart:'Insights',user:'Profil',bell:'Alertes',settings:'Réglages',shield:'Sécurité',lock:'PIN',clock:'Historique',search:'Recherche',copy:'Copier',grid:'Plus'};
+  const ig = document.getElementById('iconGrid');
+  if(ig){ showcase.forEach(n=>{ const d=document.createElement('div'); d.className='icob'; d.innerHTML='<span class="ic">'+svgFor(n)+'</span><span>'+(labels[n]||n)+'</span>'; ig.appendChild(d); }); }
+
+  // auto-calc plafond / capacité restante (KYC)
+  (function(){
+    const PLAFOND=200000, USED=142500;
+    const fmt=n=>n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+    const left=Math.max(0,PLAFOND-USED), pct=Math.min(100,Math.round(USED/PLAFOND*100));
+    const cu=document.getElementById('capUsed'), cb=document.getElementById('capBar'), cl=document.getElementById('capLeft');
+    if(cu) cu.innerHTML=fmt(USED)+' <span style="color:rgba(255,255,255,.45);font-weight:500;">/ '+fmt(PLAFOND)+'</span>';
+    if(cb) cb.style.width=pct+'%';
+    if(cl) cl.innerHTML='Il vous reste <b style="color:var(--gold); font-weight:700;">'+fmt(left)+' FCFA</b> avant votre plafond';
+  })();
+
+  // eye toggle on hero balance
+  (function(){
+    const btn=document.getElementById('eyeBtn'), amt=document.getElementById('balAmt');
+    if(!btn||!amt) return; let hidden=false; const real=amt.innerHTML;
+    btn.addEventListener('click',()=>{ hidden=!hidden;
+      amt.innerHTML = hidden ? '••• ••• <span style="font-size:19px;color:var(--gold);">FCFA</span>' : real;
+      btn.querySelector('.ic').innerHTML = svgFor(hidden?'eye-off':'eye');
+    });
+  })();
+</script>
+</body>
+</html>

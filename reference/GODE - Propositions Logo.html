@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE — Propositions Logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111111; --gold:#D4AF37; --green:#1FA971; --white:#FFFFFF;
+    --paper:#F7F6F2; --soft:#161616; --soft2:#1E1E1C;
+    --line:#E6E2D8; --line2:#D9D4C8; --muted:#76736B; --muted2:#9A968C;
+    --display:'Jost', sans-serif; --body:'Hanken Grotesk', sans-serif; --mono:'JetBrains Mono', monospace;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--body);
+        -webkit-font-smoothing:antialiased; line-height:1.55; }
+  svg{ display:block; }
+  .mono{ font-family:var(--mono); }
+
+  /* ---------- layout ---------- */
+  .band{ width:100%; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 56px; }
+  .section{ padding:120px 0; }
+  .rule{ height:1px; background:var(--line); width:100%; }
+
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow .dot{ color:var(--gold); }
+
+  h1,h2,h3,h4{ font-family:var(--display); font-weight:500; margin:0; letter-spacing:-.01em; }
+  p{ margin:0; }
+
+  /* ---------- mark ---------- */
+  .mark{ width:100%; height:100%; color:var(--ink); }
+  .on-dark .mark{ color:var(--white); }
+
+  /* ---------- wordmark ---------- */
+  .wordmark{ font-family:var(--display); font-weight:600; letter-spacing:.14em; }
+
+  /* ---------- swatches ---------- */
+  .swatches{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  .swatch{ border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
+  .swatch .chip{ height:120px; }
+  .swatch .meta{ padding:14px 16px; }
+  .swatch .name{ font-family:var(--display); font-weight:600; font-size:15px; }
+  .swatch .hex{ font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:3px; }
+
+  /* ---------- generic cards ---------- */
+  .stage{ border-radius:20px; display:flex; align-items:center; justify-content:center; }
+  .stage-dark{ background:var(--ink); }
+  .stage-light{ background:var(--white); border:1px solid var(--line); }
+
+  /* ---------- spec list ---------- */
+  .speclabel{ font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+  .lede{ font-family:var(--display); font-weight:300; font-size:23px; line-height:1.4; letter-spacing:-.01em; color:var(--ink); }
+
+  .proscons{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .proscons > div{ padding:26px 28px; }
+  .proscons .pros{ background:#fff; }
+  .proscons .cons{ background:#FBFAF6; border-left:1px solid var(--line); }
+  .pc-h{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:14px; }
+  .pc-h.p{ color:var(--green); } .pc-h.c{ color:var(--muted); }
+  .pc-li{ display:flex; gap:12px; padding:9px 0; font-size:15px; align-items:baseline; }
+  .pc-li .b{ flex:0 0 auto; width:6px; height:6px; border-radius:50%; margin-top:7px; }
+  .pros .b{ background:var(--green); } .cons .b{ background:var(--line2); }
+
+  /* ---------- phone mock ---------- */
+  .phone{ width:236px; height:478px; border-radius:36px; background:#0b0b0b; padding:9px;
+          box-shadow:0 30px 60px -28px rgba(0,0,0,.45); flex:0 0 auto; }
+  .phone-screen{ width:100%; height:100%; border-radius:28px; overflow:hidden; position:relative; background:var(--paper); }
+  .pstatus{ display:flex; justify-content:space-between; align-items:center; padding:14px 20px 6px; font-family:var(--mono); font-size:11px; color:var(--ink); }
+  .ptop{ display:flex; align-items:center; gap:9px; padding:10px 20px 4px; }
+  .pbal{ margin:14px 16px 0; border-radius:20px; padding:20px; color:#fff; position:relative; overflow:hidden; }
+  .pbal .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; opacity:.7; }
+  .pbal .amt{ font-family:var(--display); font-weight:600; font-size:30px; margin-top:8px; letter-spacing:-.01em; }
+  .pbal .cur{ font-size:15px; opacity:.7; font-weight:400; }
+  .pacts{ display:flex; gap:10px; margin:14px 16px 0; }
+  .pact{ flex:1; border-radius:13px; padding:11px 0; text-align:center; font-family:var(--display); font-weight:600; font-size:13px; }
+  .ptx{ margin:18px 16px 0; }
+  .ptx-row{ display:flex; align-items:center; gap:12px; padding:9px 0; }
+  .ptx-ic{ width:34px; height:34px; border-radius:10px; background:#ECE8DE; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:600; font-size:14px; color:var(--ink);}
+  .ptx-nm{ font-size:13px; font-weight:600; }
+  .ptx-sb{ font-size:11px; color:var(--muted); }
+  .ptx-am{ margin-left:auto; font-family:var(--mono); font-size:12px; }
+  .home-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px 14px; padding:22px 22px; }
+  .home-ic{ aspect-ratio:1; border-radius:14px; background:#dad6cb; }
+
+  /* ---------- browser mock ---------- */
+  .browser{ border-radius:14px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 60px -34px rgba(0,0,0,.4); background:#fff; }
+  .bbar{ height:40px; background:#EFECE4; display:flex; align-items:center; gap:7px; padding:0 16px; border-bottom:1px solid var(--line); }
+  .bdot{ width:11px; height:11px; border-radius:50%; background:#cfcabd; }
+  .burl{ margin-left:14px; height:22px; flex:1; max-width:320px; background:#fff; border-radius:6px; border:1px solid var(--line); display:flex; align-items:center; padding:0 12px; font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .bnav{ display:flex; align-items:center; gap:30px; padding:20px 34px; border-bottom:1px solid var(--line); }
+  .bnav .links{ margin-left:auto; display:flex; gap:26px; font-size:13px; color:var(--ink); align-items:center; }
+  .bnav .cta{ background:var(--ink); color:#fff; border-radius:9px; padding:9px 16px; font-family:var(--display); font-weight:600; font-size:13px; white-space:nowrap; }
+  .bhero{ padding:64px 34px 72px; display:grid; grid-template-columns:1.1fr .9fr; gap:30px; align-items:center; background:linear-gradient(180deg,#fff, #FBFAF6); }
+  .bhero h3{ font-size:46px; font-weight:500; line-height:1.02; letter-spacing:-.025em; }
+  .bhero .sub{ color:var(--muted); margin-top:18px; font-size:15px; max-width:330px; }
+
+  /* ---------- business card ---------- */
+  .bizrow{ display:flex; gap:24px; flex-wrap:wrap; }
+  .biz{ width:340px; height:202px; border-radius:14px; padding:26px; position:relative; box-shadow:0 24px 44px -30px rgba(0,0,0,.45); overflow:hidden; }
+  .biz.front{ background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .biz.back{ background:var(--paper); border:1px solid var(--line); color:var(--ink); display:flex; flex-direction:column; }
+  .biz .nm{ font-family:var(--display); font-weight:600; font-size:18px; }
+  .biz .ro{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .biz .ct{ margin-top:auto; font-family:var(--mono); font-size:11px; color:var(--muted); line-height:1.9; }
+
+  /* ---------- construction ---------- */
+  .construct{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:8px; }
+
+  /* ---------- nav dots ---------- */
+  .topnav{ position:fixed; top:0; left:0; right:0; height:60px; z-index:50; background:rgba(247,246,242,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); display:flex; align-items:center; }
+  .topnav .wrap{ display:flex; align-items:center; width:100%; }
+  .topnav a{ font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-decoration:none; }
+  .topnav .links{ margin-left:auto; display:flex; gap:28px; }
+  .topnav .links a:hover{ color:var(--ink); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
+  .grid2-wide{ display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; }
+
+  @media (max-width:920px){
+    .wrap{ padding:0 26px; } .section{ padding:84px 0; }
+    .grid2,.grid2-wide,.bhero{ grid-template-columns:1fr; }
+    .swatches{ grid-template-columns:repeat(2,1fr); }
+    .topnav .links{ display:none; }
+  }
+
+  @media print{
+    .topnav{ display:none; } .section{ padding:48px 0; break-inside:avoid; }
+    body{ background:#fff; }
+    .prop{ break-before:page; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SYMBOL DEFINITIONS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- P1 : Carte / le slot — light (ink) -->
+  <symbol id="markP1" viewBox="0 0 100 100">
+    <path d="M 79 35 A 33 33 0 1 0 79 65" fill="none" stroke="#111111" stroke-width="13" stroke-linecap="round"/>
+    <rect x="50" y="43.5" width="38" height="13" rx="6.5" fill="#D4AF37"/>
+  </symbol>
+  <!-- P1 — dark (white) -->
+  <symbol id="markP1d" viewBox="0 0 100 100">
+    <path d="M 79 35 A 33 33 0 1 0 79 65" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+    <rect x="50" y="43.5" width="38" height="13" rx="6.5" fill="#D4AF37"/>
+  </symbol>
+  <!-- P3 : Rabat / le portefeuille — light (ink) -->
+  <symbol id="markP3" viewBox="0 0 100 100">
+    <path d="M 79 36 A 32 32 0 1 0 79 64" fill="none" stroke="#111111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 52 44 L 82 44 L 82 60" fill="none" stroke="#D4AF37" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <!-- P3 — dark (white) -->
+  <symbol id="markP3d" viewBox="0 0 100 100">
+    <path d="M 79 36 A 32 32 0 1 0 79 64" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 52 44 L 82 44 L 82 60" fill="none" stroke="#D4AF37" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<!-- ============ TOP NAV ============ -->
+<div class="topnav">
+  <div class="wrap">
+    <span class="wordmark" style="font-size:17px;">GODE</span>
+    <div class="links">
+      <a href="#systeme">Système</a>
+      <a href="#p1">01 · Carte</a>
+      <a href="#p2">02 · Tuile</a>
+      <a href="#p3">03 · Rabat</a>
+      <a href="#reco" style="color:var(--ink)">Recommandation</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COVER ============ -->
+<header class="band" style="background:var(--ink); color:#fff; padding-top:60px;">
+  <div class="wrap" style="padding-top:96px; padding-bottom:96px;">
+    <div class="eyebrow" style="color:var(--muted2);">Direction artistique · Identité de marque <span class="dot">●</span> Fintech</div>
+    <div style="display:flex; align-items:flex-end; gap:34px; margin-top:40px; flex-wrap:wrap;">
+      <svg class="mark on-dark" style="width:96px;height:96px;color:#fff"><use href="#markP1d"/></svg>
+      <div>
+        <div class="wordmark" style="font-size:88px; line-height:.9; color:#fff;">GODE</div>
+      </div>
+    </div>
+    <h1 style="font-weight:300; font-size:40px; line-height:1.08; margin-top:46px; max-width:760px; color:#fff;">
+      Trois propositions de logo<br><span style="color:var(--gold);">pour le portefeuille numérique africain.</span>
+    </h1>
+    <p style="color:var(--muted2); max-width:560px; margin-top:24px; font-size:16px;">
+      « GODE » — le portefeuille que l'on portait dans sa poche, réinventé en portefeuille que chacun porte
+      dans son téléphone. Un symbole « G » qui évoque la carte, le rabat et la sécurité d'un portefeuille moderne.
+    </p>
+
+    <div style="display:flex; gap:48px; margin-top:64px; flex-wrap:wrap; font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:var(--muted2);">
+      <div><div style="color:#fff; font-size:13px; margin-bottom:6px;">CONCEPT</div>Version A — G Portefeuille</div>
+      <div><div style="color:#fff; font-size:13px; margin-bottom:6px;">PALETTE</div>Noir · Or · Blanc · Vert</div>
+      <div><div style="color:#fff; font-size:13px; margin-bottom:6px;">TYPO</div>Campton (maquette : Jost)</div>
+      <div><div style="color:#fff; font-size:13px; margin-bottom:6px;">SLOGAN</div>Votre portefeuille, réinventé.</div>
+    </div>
+  </div>
+</header>
+
+<!-- three-up teaser -->
+<div class="band" style="background:var(--soft);">
+  <div class="wrap" style="padding:0;">
+    <div style="display:grid; grid-template-columns:repeat(3,1fr);">
+      <a href="#p1" style="text-decoration:none; padding:54px 24px; display:flex; flex-direction:column; align-items:center; gap:22px; border-right:1px solid #262624;">
+        <svg class="mark" style="width:80px;height:80px;color:#fff"><use href="#markP1d"/></svg>
+        <div style="text-align:center;"><div class="wordmark" style="color:#fff; font-size:15px;">01 · CARTE</div><div class="mono" style="color:var(--muted2); font-size:11px; margin-top:5px;">le slot</div></div>
+      </a>
+      <a href="#p2" style="text-decoration:none; padding:54px 24px; display:flex; flex-direction:column; align-items:center; gap:22px; border-right:1px solid #262624;">
+        <div style="width:80px;height:80px;border-radius:20px;background:var(--gold);display:flex;align-items:center;justify-content:center;">
+          <svg style="width:80px;height:80px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg>
+        </div>
+        <div style="text-align:center;"><div class="wordmark" style="color:#fff; font-size:15px;">02 · TUILE</div><div class="mono" style="color:var(--muted2); font-size:11px; margin-top:5px;">l'icône</div></div>
+      </a>
+      <a href="#p3" style="text-decoration:none; padding:54px 24px; display:flex; flex-direction:column; align-items:center; gap:22px;">
+        <svg class="mark" style="width:80px;height:80px;color:#fff"><use href="#markP3d"/></svg>
+        <div style="text-align:center;"><div class="wordmark" style="color:#fff; font-size:15px;">03 · RABAT</div><div class="mono" style="color:var(--muted2); font-size:11px; margin-top:5px;">le portefeuille</div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BRAND SYSTEM ============ -->
+<section class="section" id="systeme">
+  <div class="wrap">
+    <div class="eyebrow">Système de marque <span class="dot">●</span> Fondations</div>
+    <div class="grid2-wide" style="margin-top:28px;">
+      <h2 style="font-size:42px; line-height:1.05; font-weight:300;">Une base commune :<br>noir d'encre, or premium,<br>géométrie maîtrisée.</h2>
+      <p style="color:var(--muted); font-size:16px;">
+        Les trois pistes partagent la même grammaire — un « G » construit sur le cercle, une touche d'or
+        unique comme signal de valeur, et le vert réservé aux confirmations dans l'application. Objectif :
+        une présence calme et internationale, à la hauteur de Revolut, Wise ou Wave.
+      </p>
+    </div>
+
+    <div style="height:56px;"></div>
+    <div class="speclabel">Palette officielle</div>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#111111;"></div><div class="meta"><div class="name">Noir GODE</div><div class="hex">#111111</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#D4AF37;"></div><div class="meta"><div class="name">Or premium</div><div class="hex">#D4AF37</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#FFFFFF; border-bottom:1px solid var(--line);"></div><div class="meta"><div class="name">Blanc</div><div class="hex">#FFFFFF</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#1FA971;"></div><div class="meta"><div class="name">Vert succès</div><div class="hex">#1FA971</div></div></div>
+    </div>
+
+    <div style="height:56px;"></div>
+    <div class="grid2">
+      <div>
+        <div class="speclabel">Typographie</div>
+        <div class="wordmark" style="font-size:56px;">GODE</div>
+        <div style="font-family:var(--display); font-weight:300; font-size:30px; margin-top:6px;">Campton — géométrique, premium</div>
+        <p class="mono" style="font-size:12px; color:var(--muted); margin-top:14px;">Aa Bb Cc · 0123456789 · La maquette utilise Jost, substitut géométrique libre. Remplacer par Campton dans les fichiers finaux.</p>
+      </div>
+      <div>
+        <div class="speclabel">Principe du symbole</div>
+        <p style="font-size:16px; color:var(--ink);">Le « G » se lit immédiatement comme une lettre — et, au second regard, comme un portefeuille :
+        l'anneau est le contenant, la touche d'or est la <strong>carte</strong> ou le <strong>rabat</strong>. Aucun cliché : ni pièce, ni billet, ni main.</p>
+        <div style="display:flex; gap:16px; margin-top:22px;">
+          <div class="stage stage-light" style="width:90px;height:90px;"><svg class="mark" style="width:54px;height:54px;"><use href="#markP1"/></svg></div>
+          <div class="stage stage-dark" style="width:90px;height:90px;"><svg class="mark on-dark" style="width:54px;height:54px;color:#fff;"><use href="#markP1d"/></svg></div>
+          <div class="stage" style="width:90px;height:90px;background:var(--gold);"><svg style="width:54px;height:54px" viewBox="0 0 100 100"><path d="M 79 35 A 33 33 0 1 0 79 65" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round"/><rect x="50" y="43.5" width="38" height="13" rx="6.5" fill="#111"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ==================== PROPOSITION 01 — CARTE ==================== -->
+<section class="prop" id="p1">
+  <!-- hero -->
+  <div class="band" style="background:var(--ink); color:#fff;">
+    <div class="wrap section" style="padding:104px 56px;">
+      <div class="eyebrow" style="color:var(--muted2);">Proposition 01 <span class="dot">●</span> « le slot »</div>
+      <div class="grid2-wide" style="margin-top:30px;">
+        <div>
+          <h2 style="font-size:60px; color:#fff; font-weight:400; line-height:1;">Carte</h2>
+          <p class="lede" style="color:var(--muted2); margin-top:22px; max-width:440px;">
+            Un « G » ouvert au trait géométrique. Sa barre horizontale n'est pas une barre : c'est une <span style="color:var(--gold)">carte</span>, glissée dans l'anneau comme dans la fente d'un portefeuille.</p>
+        </div>
+        <div style="display:flex; gap:18px; align-items:center; justify-content:flex-end;">
+          <div class="stage stage-dark" style="width:200px;height:200px;border:1px solid #2a2a28;"><svg class="mark on-dark" style="width:118px;height:118px;color:#fff"><use href="#markP1d"/></svg></div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="stage stage-light" style="width:91px;height:91px;"><svg class="mark" style="width:54px;height:54px"><use href="#markP1"/></svg></div>
+            <div style="width:48px;height:48px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;"><svg style="width:38px;height:38px;color:#fff" class="mark"><use href="#markP1d"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- documentation -->
+  <div class="wrap section" style="padding-top:96px;">
+    <div class="grid2">
+      <div>
+        <div class="speclabel">01 · Description du concept</div>
+        <p style="font-size:16px;">La piste la plus directe et la plus universelle. Le symbole repose sur un cercle parfait, ouvert à droite, traversé par une carte dorée qui en devient la barre du « G ». Léger, aéré, résolument moderne — le vocabulaire des néo-banques.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">02 · Signification du symbole</div>
+        <p style="font-size:16px;">L'anneau est le <strong>portefeuille</strong> : un contenant fermé, une boucle de confiance. La carte d'or est la <strong>valeur</strong> qui entre et sort — l'argent qui circule. Le mouvement d'insertion traduit la <strong>rapidité</strong>.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">03 · Structure graphique</div>
+        <p style="font-size:16px;">Anneau : trait 13/100 sur cercle Ø66, ouverture à 3 h. Carte : rectangle au ratio carte bancaire, rayon 6,5, débordant l'anneau pour signifier l'insertion. Tout est aligné sur une grille au cercle.</p>
+      </div>
+      <div>
+        <div class="construct" style="margin-bottom:30px;">
+          <svg viewBox="0 0 100 100" style="width:100%; max-width:300px; margin:0 auto; display:block;">
+            <circle cx="50" cy="50" r="33" fill="none" stroke="#E6E2D8" stroke-width="0.6"/>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#EFE" stroke-width="0"/>
+            <line x1="2" y1="50" x2="98" y2="50" stroke="#E6E2D8" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <line x1="50" y1="2" x2="50" y2="98" stroke="#E6E2D8" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <path d="M 79 35 A 33 33 0 1 0 79 65" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round"/>
+            <rect x="50" y="43.5" width="38" height="13" rx="6.5" fill="#D4AF37"/>
+          </svg>
+        </div>
+        <div class="speclabel">04 · Palette utilisée</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">● Noir #111111</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;"><span style="color:var(--gold)">●</span> Or #D4AF37</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">○ Blanc #FFFFFF</span>
+        </div>
+        <p style="font-size:14px; color:var(--muted); margin-top:16px;">Logo monochrome possible (carte en noir/blanc) ; l'or reste la version premium. Le vert n'apparaît que sur les états de succès dans l'app.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- en contexte -->
+  <div class="band" style="background:#FBFAF6; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+    <div class="wrap section" style="padding:84px 56px;">
+      <div class="speclabel">05–07 · En contexte</div>
+      <div style="display:flex; gap:48px; flex-wrap:wrap; align-items:flex-start; margin-top:24px;">
+
+        <!-- mobile -->
+        <div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="pstatus"><span>9:41</span><span>GODE</span></div>
+              <div class="ptop"><svg class="mark" style="width:26px;height:26px"><use href="#markP1"/></svg><span class="wordmark" style="font-size:15px;">GODE</span></div>
+              <div class="pbal" style="background:linear-gradient(135deg,#1a1a1a,#111);">
+                <div class="lab">Solde disponible</div>
+                <div class="amt">248 500 <span class="cur">FCFA</span></div>
+                <svg class="mark on-dark" style="width:40px;height:40px;color:rgba(212,175,55,.9);position:absolute;right:18px;bottom:16px"><use href="#markP1d"/></svg>
+              </div>
+              <div class="pacts">
+                <div class="pact" style="background:var(--green); color:#fff;">Envoyer</div>
+                <div class="pact" style="background:#ECE8DE; color:var(--ink);">Recevoir</div>
+              </div>
+              <div class="ptx">
+                <div class="ptx-row"><div class="ptx-ic">A</div><div><div class="ptx-nm">Awa Diop</div><div class="ptx-sb">Transfert reçu</div></div><div class="ptx-am" style="color:var(--green)">+15 000</div></div>
+                <div class="ptx-row"><div class="ptx-ic">O</div><div><div class="ptx-nm">Orange Money</div><div class="ptx-sb">Recharge</div></div><div class="ptx-am">−5 000</div></div>
+                <div class="ptx-row"><div class="ptx-ic">M</div><div><div class="ptx-nm">Marché Sandaga</div><div class="ptx-sb">Paiement QR</div></div><div class="ptx-am">−2 300</div></div>
+              </div>
+            </div>
+          </div>
+          <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px; text-align:center;">Application mobile</p>
+        </div>
+
+        <!-- web + card stacked -->
+        <div style="flex:1; min-width:340px; display:flex; flex-direction:column; gap:40px;">
+          <div>
+            <div class="browser">
+              <div class="bbar"><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="burl">gode.africa</span></div>
+              <div class="bnav">
+                <span style="display:flex;align-items:center;gap:9px;"><svg class="mark" style="width:24px;height:24px"><use href="#markP1"/></svg><span class="wordmark" style="font-size:15px;">GODE</span></span>
+                <span class="links"><span>Particuliers</span><span>Entreprises</span><span>Tarifs</span><span class="cta">Ouvrir un compte</span></span>
+              </div>
+              <div class="bhero">
+                <div>
+                  <h3>Votre portefeuille,<br>réinventé.</h3>
+                  <p class="sub">Envoyez, recevez et payez à travers l'Afrique en quelques secondes. Sans frais cachés.</p>
+                </div>
+                <div class="stage stage-dark" style="height:150px;border-radius:16px;"><svg class="mark on-dark" style="width:80px;height:80px;color:#fff"><use href="#markP1d"/></svg></div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Site web</p>
+          </div>
+          <div>
+            <div class="bizrow">
+              <div class="biz front"><svg class="mark on-dark" style="width:52px;height:52px;color:#fff"><use href="#markP1d"/></svg></div>
+              <div class="biz back">
+                <svg class="mark" style="width:30px;height:30px"><use href="#markP1"/></svg>
+                <div style="margin-top:16px;"><div class="nm">Awa Diallo</div><div class="ro">Directrice Générale</div></div>
+                <div class="ct">awa@gode.africa<br>+221 77 000 00 00<br>gode.africa</div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Carte de visite — gaufrage or sur noir mat</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- pros / cons -->
+  <div class="wrap section" style="padding:84px 56px;">
+    <div class="proscons">
+      <div class="pros">
+        <div class="pc-h p">08 · Avantages</div>
+        <div class="pc-li"><span class="b"></span><span>La métaphore « carte » la plus immédiate et la plus universelle.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Léger, moderne, parfaitement dans les codes des néo-banques.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Fonctionne en une seule couleur ; décline en or pour le premium.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Reste lisible et identifiable jusqu'à 48 × 48 px.</span></div>
+      </div>
+      <div class="cons">
+        <div class="pc-h c">09 · Inconvénients</div>
+        <div class="pc-li"><span class="b"></span><span>Le trait fin demande de la vigilance en très petite impression.</span></div>
+        <div class="pc-li"><span class="b"></span><span>L'ouverture du « G » doit être protégée par un espacement généreux.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Vocabulaire proche d'autres fintechs « cercle » — différenciation par l'or.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ==================== PROPOSITION 02 — TUILE ==================== -->
+<section class="prop" id="p2">
+  <!-- hero -->
+  <div class="band" style="background:var(--ink); color:#fff;">
+    <div class="wrap section" style="padding:104px 56px;">
+      <div class="eyebrow" style="color:var(--muted2);">Proposition 02 <span class="dot">●</span> « l'icône »</div>
+      <div class="grid2-wide" style="margin-top:30px;">
+        <div>
+          <h2 style="font-size:60px; color:#fff; font-weight:400; line-height:1;">Tuile</h2>
+          <p class="lede" style="color:var(--muted2); margin-top:22px; max-width:440px;">
+            Le système pensé d'abord pour l'écran d'accueil. Un <span style="color:var(--gold)">bloc d'or</span> qui devient un repère de marque — à la manière des grandes fintech — avec le « G » posé, plein et stable.</p>
+        </div>
+        <div style="display:flex; gap:18px; align-items:center; justify-content:flex-end;">
+          <div style="width:200px;height:200px;border-radius:46px;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 26px 50px -24px rgba(212,175,55,.6);">
+            <svg style="width:150px;height:150px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="width:91px;height:91px;border-radius:22px;background:#000;display:flex;align-items:center;justify-content:center;"><svg style="width:80px;height:80px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#D4AF37"/></svg></div>
+            <div style="width:48px;height:48px;border-radius:12px;background:var(--gold);display:flex;align-items:center;justify-content:center;"><svg style="width:44px;height:44px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- documentation -->
+  <div class="wrap section" style="padding-top:96px;">
+    <div class="grid2">
+      <div>
+        <div class="speclabel">01 · Description du concept</div>
+        <p style="font-size:16px;">L'identité conçue à partir de la contrainte la plus exigeante : la grille d'applications. Un carré arrondi (squircle iOS) en or massif, couleur appropriable, dans lequel le « G » est posé plein et centré optiquement. La marque devient un bloc de couleur que l'œil retrouve instantanément.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">02 · Signification du symbole</div>
+        <p style="font-size:16px;">Le bloc d'or, c'est le <strong>coffre</strong> — la valeur, le statut, le premium. Le « G » plein affirme la <strong>solidité</strong> et la <strong>confiance</strong>. La fente de carte en réserve rappelle l'usage : payer, garder, faire circuler.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">03 · Structure graphique</div>
+        <p style="font-size:16px;">Squircle (superellipse) à rayon continu, conforme aux gabarits iOS/Android. Anneau trait 10/100 et carte en réserve, centrés sur l'axe optique de la tuile. Marges de sécurité ≥ 12 % du côté.</p>
+      </div>
+      <div>
+        <div class="construct" style="margin-bottom:30px; display:flex; gap:8px;">
+          <svg viewBox="0 0 100 100" style="width:50%;"><rect x="6" y="6" width="88" height="88" rx="24" fill="none" stroke="#E6E2D8" stroke-width="0.6"/><rect x="18" y="18" width="64" height="64" rx="16" fill="none" stroke="#E6E2D8" stroke-width="0.5" stroke-dasharray="2 2"/><rect x="0" y="0" width="100" height="100" rx="24" fill="#D4AF37"/><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg>
+          <svg viewBox="0 0 100 100" style="width:50%;"><rect x="0" y="0" width="100" height="100" rx="24" fill="#111"/><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#D4AF37"/></svg>
+        </div>
+        <div class="speclabel">04 · Palette utilisée</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;"><span style="color:var(--gold)">●</span> Tuile or #D4AF37</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">● G noir #111111</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">Nuit · tuile #111 / G ○</span>
+        </div>
+        <p style="font-size:14px; color:var(--muted); margin-top:16px;">La tuile or sert d'avatar social et de favicon ; la variante nuit (tuile noire, carte or) prend le relais sur fonds clairs.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- en contexte -->
+  <div class="band" style="background:#FBFAF6; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+    <div class="wrap section" style="padding:84px 56px;">
+      <div class="speclabel">05–07 · En contexte</div>
+      <div style="display:flex; gap:48px; flex-wrap:wrap; align-items:flex-start; margin-top:24px;">
+
+        <!-- mobile : home screen showing the icon -->
+        <div>
+          <div class="phone">
+            <div class="phone-screen" style="background:linear-gradient(160deg,#23211c,#111);">
+              <div class="pstatus" style="color:#fff;"><span>9:41</span><span>GODE</span></div>
+              <div class="home-grid">
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:var(--gold);display:flex;align-items:center;justify-content:center;border-radius:18px;box-shadow:0 10px 22px -8px rgba(212,175,55,.7);"><svg style="width:48px;height:48px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+                <div class="home-ic" style="background:#3a3833;"></div>
+              </div>
+              <div style="text-align:center;margin-top:2px;color:#fff;font-size:11px;font-family:var(--display);font-weight:600;">GODE</div>
+              <div class="pbal" style="background:var(--gold); color:#111; margin-top:26px;">
+                <div class="lab" style="opacity:.6;">Solde disponible</div>
+                <div class="amt">248 500 <span class="cur" style="opacity:.6;">FCFA</span></div>
+                <svg style="width:40px;height:40px;position:absolute;right:16px;bottom:14px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="rgba(17,17,17,.35)" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="rgba(17,17,17,.35)"/></svg>
+              </div>
+            </div>
+          </div>
+          <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px; text-align:center;">Icône Android / iOS</p>
+        </div>
+
+        <!-- web + card -->
+        <div style="flex:1; min-width:340px; display:flex; flex-direction:column; gap:40px;">
+          <div>
+            <div class="browser">
+              <div class="bbar"><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="burl">gode.africa</span></div>
+              <div class="bnav">
+                <span style="display:flex;align-items:center;gap:9px;"><span style="width:26px;height:26px;border-radius:7px;background:var(--gold);display:flex;align-items:center;justify-content:center;"><svg style="width:24px;height:24px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></span><span class="wordmark" style="font-size:15px;">GODE</span></span>
+                <span class="links"><span>Particuliers</span><span>Entreprises</span><span>Tarifs</span><span class="cta" style="background:var(--gold);color:#111;">Ouvrir un compte</span></span>
+              </div>
+              <div class="bhero">
+                <div>
+                  <h3>Votre portefeuille,<br>réinventé.</h3>
+                  <p class="sub">L'application qui tient dans votre poche, et dans votre écran d'accueil.</p>
+                </div>
+                <div style="height:150px;border-radius:16px;background:var(--gold);display:flex;align-items:center;justify-content:center;"><svg style="width:96px;height:96px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Site web · favicon</p>
+          </div>
+          <div>
+            <div class="bizrow">
+              <div class="biz front" style="background:var(--gold);"><svg style="width:60px;height:60px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></div>
+              <div class="biz back">
+                <span style="width:30px;height:30px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;"><svg style="width:28px;height:28px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg></span>
+                <div style="margin-top:16px;"><div class="nm">Awa Diallo</div><div class="ro">Directrice Générale</div></div>
+                <div class="ct">awa@gode.africa<br>+221 77 000 00 00<br>gode.africa</div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Carte de visite — pastille or, dos noir</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- pros / cons -->
+  <div class="wrap section" style="padding:84px 56px;">
+    <div class="proscons">
+      <div class="pros">
+        <div class="pc-h p">08 · Avantages</div>
+        <div class="pc-li"><span class="b"></span><span>Couleur de marque appropriable : un bloc d'or qu'on repère en un instant.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Imbattable en grille d'applications et en avatar réseaux sociaux.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Contraste maximal, lisibilité parfaite à très petite taille.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Forme stable et « bancaire » : rassurante, premium.</span></div>
+      </div>
+      <div class="cons">
+        <div class="pc-h c">09 · Inconvénients</div>
+        <div class="pc-li"><span class="b"></span><span>Dépend d'un contenant — moins souple en filigrane ou en gravure fine.</span></div>
+        <div class="pc-li"><span class="b"></span><span>L'or en grand aplat exige un calage colorimétrique soigné à l'impression.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Moins « signature » seul : c'est avant tout une icône, pas un logo horizontal.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ==================== PROPOSITION 03 — RABAT ==================== -->
+<section class="prop" id="p3">
+  <!-- hero -->
+  <div class="band" style="background:var(--ink); color:#fff;">
+    <div class="wrap section" style="padding:104px 56px;">
+      <div class="eyebrow" style="color:var(--muted2);">Proposition 03 <span class="dot">●</span> « le portefeuille »</div>
+      <div class="grid2-wide" style="margin-top:30px;">
+        <div>
+          <h2 style="font-size:60px; color:#fff; font-weight:400; line-height:1;">Rabat</h2>
+          <p class="lede" style="color:var(--muted2); margin-top:22px; max-width:440px;">
+            Le plus sculptural. La barre du « G » se replie en équerre : un <span style="color:var(--gold)">rabat</span> qui se referme sur l'ouverture — le geste de ranger, de mettre à l'abri.</p>
+        </div>
+        <div style="display:flex; gap:18px; align-items:center; justify-content:flex-end;">
+          <div class="stage stage-dark" style="width:200px;height:200px;border:1px solid #2a2a28;"><svg class="mark on-dark" style="width:118px;height:118px;color:#fff"><use href="#markP3d"/></svg></div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="stage stage-light" style="width:91px;height:91px;"><svg class="mark" style="width:54px;height:54px"><use href="#markP3"/></svg></div>
+            <div style="width:48px;height:48px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;"><svg style="width:38px;height:38px;color:#fff" class="mark"><use href="#markP3d"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- documentation -->
+  <div class="wrap section" style="padding-top:96px;">
+    <div class="grid2">
+      <div>
+        <div class="speclabel">01 · Description du concept</div>
+        <p style="font-size:16px;">La piste la plus narrative et la plus distinctive. Le « G » garde son anneau ouvert, mais sa barre se prolonge et se plie à angle droit pour former un rabat doré — la patte d'un portefeuille qui se rabat et se ferme. Un seul détail, et la lettre raconte une histoire.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">02 · Signification du symbole</div>
+        <p style="font-size:16px;">Le rabat d'or, c'est la <strong>sécurité</strong> : l'argent rangé, mis à l'abri. L'anneau resté ouvert, c'est l'<strong>accessibilité</strong>. Le logo tient les deux en tension — ouvert pour entrer, fermé pour protéger. C'est exactement la promesse d'un portefeuille de confiance.</p>
+        <div style="height:30px;"></div>
+        <div class="speclabel">03 · Structure graphique</div>
+        <p style="font-size:16px;">Anneau trait 11/100, ouverture à 3 h. Le rabat est une polyligne en « L » aux jonctions arrondies, prolongeant l'axe de la barre puis descendant sur l'ouverture. Même épaisseur que l'anneau pour l'unité du trait.</p>
+      </div>
+      <div>
+        <div class="construct" style="margin-bottom:30px;">
+          <svg viewBox="0 0 100 100" style="width:100%; max-width:300px; margin:0 auto; display:block;">
+            <circle cx="50" cy="50" r="32" fill="none" stroke="#E6E2D8" stroke-width="0.6"/>
+            <line x1="2" y1="50" x2="98" y2="50" stroke="#E6E2D8" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <line x1="82" y1="2" x2="82" y2="98" stroke="#E6E2D8" stroke-width="0.5" stroke-dasharray="2 2"/>
+            <path d="M 79 36 A 32 32 0 1 0 79 64" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 52 44 L 82 44 L 82 60" fill="none" stroke="#D4AF37" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="speclabel">04 · Palette utilisée</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">● Anneau #111111</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;"><span style="color:var(--gold)">●</span> Rabat #D4AF37</span>
+          <span class="mono" style="font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:20px;">○ Négatif #FFFFFF</span>
+        </div>
+        <p style="font-size:14px; color:var(--muted); margin-top:16px;">Le rabat d'or est l'élément signature ; il peut rester en or même quand l'anneau passe en blanc sur fond sombre.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- en contexte -->
+  <div class="band" style="background:#FBFAF6; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+    <div class="wrap section" style="padding:84px 56px;">
+      <div class="speclabel">05–07 · En contexte</div>
+      <div style="display:flex; gap:48px; flex-wrap:wrap; align-items:flex-start; margin-top:24px;">
+
+        <!-- mobile -->
+        <div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="pstatus"><span>9:41</span><span>GODE</span></div>
+              <div class="ptop"><svg class="mark" style="width:26px;height:26px"><use href="#markP3"/></svg><span class="wordmark" style="font-size:15px;">GODE</span></div>
+              <div class="pbal" style="background:linear-gradient(135deg,#1a1a1a,#111);">
+                <div class="lab">Solde disponible</div>
+                <div class="amt">248 500 <span class="cur">FCFA</span></div>
+                <svg class="mark on-dark" style="width:42px;height:42px;color:#fff;position:absolute;right:16px;bottom:14px"><use href="#markP3d"/></svg>
+              </div>
+              <div class="pacts">
+                <div class="pact" style="background:var(--green); color:#fff;">Envoyer</div>
+                <div class="pact" style="background:#ECE8DE; color:var(--ink);">Recevoir</div>
+              </div>
+              <div class="ptx">
+                <div class="ptx-row"><div class="ptx-ic">A</div><div><div class="ptx-nm">Awa Diop</div><div class="ptx-sb">Transfert reçu</div></div><div class="ptx-am" style="color:var(--green)">+15 000</div></div>
+                <div class="ptx-row"><div class="ptx-ic">O</div><div><div class="ptx-nm">Orange Money</div><div class="ptx-sb">Recharge</div></div><div class="ptx-am">−5 000</div></div>
+                <div class="ptx-row"><div class="ptx-ic">M</div><div><div class="ptx-nm">Marché Sandaga</div><div class="ptx-sb">Paiement QR</div></div><div class="ptx-am">−2 300</div></div>
+              </div>
+            </div>
+          </div>
+          <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px; text-align:center;">Application mobile</p>
+        </div>
+
+        <!-- web + card -->
+        <div style="flex:1; min-width:340px; display:flex; flex-direction:column; gap:40px;">
+          <div>
+            <div class="browser">
+              <div class="bbar"><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="burl">gode.africa</span></div>
+              <div class="bnav">
+                <span style="display:flex;align-items:center;gap:9px;"><svg class="mark" style="width:24px;height:24px"><use href="#markP3"/></svg><span class="wordmark" style="font-size:15px;">GODE</span></span>
+                <span class="links"><span>Particuliers</span><span>Entreprises</span><span>Tarifs</span><span class="cta">Ouvrir un compte</span></span>
+              </div>
+              <div class="bhero">
+                <div>
+                  <h3>Votre portefeuille,<br>réinventé.</h3>
+                  <p class="sub">La sécurité d'un coffre, la liberté d'un mobile. Partout en Afrique.</p>
+                </div>
+                <div class="stage stage-dark" style="height:150px;border-radius:16px;"><svg class="mark on-dark" style="width:80px;height:80px;color:#fff"><use href="#markP3d"/></svg></div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Site web</p>
+          </div>
+          <div>
+            <div class="bizrow">
+              <div class="biz front"><svg class="mark on-dark" style="width:52px;height:52px;color:#fff"><use href="#markP3d"/></svg></div>
+              <div class="biz back">
+                <svg class="mark" style="width:30px;height:30px"><use href="#markP3"/></svg>
+                <div style="margin-top:16px;"><div class="nm">Awa Diallo</div><div class="ro">Directrice Générale</div></div>
+                <div class="ct">awa@gode.africa<br>+221 77 000 00 00<br>gode.africa</div>
+              </div>
+            </div>
+            <p class="mono" style="font-size:11px; color:var(--muted); margin-top:14px;">Carte de visite — rabat or gaufré</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- pros / cons -->
+  <div class="wrap section" style="padding:84px 56px;">
+    <div class="proscons">
+      <div class="pros">
+        <div class="pc-h p">08 · Avantages</div>
+        <div class="pc-li"><span class="b"></span><span>La silhouette la plus distinctive et la plus appropriable des trois.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Raconte le mieux l'idée de « portefeuille » — un vrai récit de marque.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Mémorable : un détail unique qui se reconnaît au premier coup d'œil.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Le rabat d'or fonctionne comme une signature constante.</span></div>
+      </div>
+      <div class="cons">
+        <div class="pc-h c">09 · Inconvénients</div>
+        <div class="pc-li"><span class="b"></span><span>Concept qui gagne à être expliqué — moins immédiat que la carte.</span></div>
+        <div class="pc-li"><span class="b"></span><span>En très petit, le « L » peut paraître décoratif s'il n'est pas calé.</span></div>
+        <div class="pc-li"><span class="b"></span><span>Demande un cadrage généreux pour que le geste du rabat reste lisible.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ==================== RECOMMANDATION ==================== -->
+<section class="section" id="reco">
+  <div class="wrap">
+    <div class="eyebrow">Recommandation finale <span class="dot">●</span> Le verdict</div>
+    <div class="grid2-wide" style="margin-top:28px; align-items:start;">
+      <h2 style="font-size:46px; line-height:1.04; font-weight:300;">Proposition&nbsp;01 — <strong style="font-weight:600;">Carte</strong><br>comme logo maître,<br><span style="color:var(--gold);">Proposition&nbsp;02 — Tuile</span> comme icône.</h2>
+      <p style="color:var(--muted); font-size:16px;">Ce ne sont pas deux pistes concurrentes, mais <strong>un seul système</strong> : le même « G » et la même carte d'or. La piste 01 vit en horizontal et en vertical sur tous les supports ; la piste 02 est sa forme native sur l'écran d'accueil. La piste 03 — Rabat — reste l'alternative de caractère, à garder en réserve pour une signature plus audacieuse.</p>
+    </div>
+
+    <!-- scorecard -->
+    <div style="height:56px;"></div>
+    <div class="speclabel">Évaluation comparée</div>
+    <div style="border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fff;">
+      <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding:16px 24px; border-bottom:1px solid var(--line); background:#FBFAF6;">
+        <span>Critère</span><span style="text-align:center;">01 · Carte</span><span style="text-align:center;">02 · Tuile</span><span style="text-align:center;">03 · Rabat</span>
+      </div>
+      <div class="scrow">
+        <span>Lisibilité à 48 px</span><span data-s="5"></span><span data-s="5"></span><span data-s="4"></span>
+      </div>
+      <div class="scrow">
+        <span>Récit « portefeuille »</span><span data-s="4"></span><span data-s="3"></span><span data-s="5"></span>
+      </div>
+      <div class="scrow">
+        <span>Mémorabilité / signature</span><span data-s="4"></span><span data-s="4"></span><span data-s="5"></span>
+      </div>
+      <div class="scrow">
+        <span>Polyvalence des supports</span><span data-s="5"></span><span data-s="3"></span><span data-s="4"></span>
+      </div>
+      <div class="scrow">
+        <span>Allure premium / internationale</span><span data-s="5"></span><span data-s="5"></span><span data-s="4"></span>
+      </div>
+    </div>
+
+    <!-- argumentaire -->
+    <div style="height:64px;"></div>
+    <div class="grid2">
+      <div>
+        <div class="speclabel">Argumentaire détaillé</div>
+        <h4 style="font-size:21px; margin-bottom:8px;">1. La métaphore la plus universelle</h4>
+        <p style="font-size:16px; color:var(--muted); margin-bottom:24px;">Une carte qui se glisse dans un portefeuille se comprend partout, sans légende — au Sénégal comme à Londres. C'est la condition d'une marque qui vise plusieurs pays.</p>
+        <h4 style="font-size:21px; margin-bottom:8px;">2. Un seul système, deux formes</h4>
+        <p style="font-size:16px; color:var(--muted); margin-bottom:24px;">Le logo maître (01) et l'icône (02) partagent le même ADN. On ne disperse pas la marque : on la décline. Cohérence maximale entre site, app et réseaux.</p>
+        <h4 style="font-size:21px; margin-bottom:8px;">3. Robuste à toutes les échelles</h4>
+        <p style="font-size:16px; color:var(--muted);">Identifiable à 48 px en icône, élégant en gaufrage sur une carte de visite, lisible en une seule couleur. Aucun compromis entre le digital et l'imprimé.</p>
+      </div>
+      <div>
+        <div class="speclabel">Système final — déclinaisons</div>
+        <!-- horizontal -->
+        <div class="stage stage-light" style="height:130px; justify-content:flex-start; padding-left:40px; gap:24px; margin-bottom:18px;">
+          <svg class="mark" style="width:62px;height:62px"><use href="#markP1"/></svg>
+          <span class="wordmark" style="font-size:46px;">GODE</span>
+        </div>
+        <div style="display:flex; gap:18px; margin-bottom:18px;">
+          <!-- vertical -->
+          <div class="stage stage-dark" style="flex:1; height:200px; flex-direction:column; gap:18px;">
+            <svg class="mark on-dark" style="width:70px;height:70px;color:#fff"><use href="#markP1d"/></svg>
+            <span class="wordmark" style="font-size:26px; color:#fff;">GODE</span>
+          </div>
+          <!-- icon -->
+          <div style="flex:0 0 auto; width:200px; height:200px; border-radius:46px; background:var(--gold); display:flex; align-items:center; justify-content:center;">
+            <svg style="width:150px;height:150px" viewBox="0 0 100 100"><path d="M 71 39 A 22 22 0 1 0 71 61" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><rect x="48" y="45" width="26" height="10" rx="5" fill="#111"/></svg>
+          </div>
+        </div>
+        <p class="mono" style="font-size:11px; color:var(--muted);">Horizontal · Vertical · Icône — un système, cinq déclinaisons (fond clair / fond sombre).</p>
+      </div>
+    </div>
+
+    <!-- verdict callout -->
+    <div style="height:64px;"></div>
+    <div class="band" style="background:var(--ink); color:#fff; border-radius:22px; padding:54px 48px;">
+      <div style="display:flex; align-items:center; gap:30px; flex-wrap:wrap;">
+        <svg class="mark on-dark" style="width:84px;height:84px;color:#fff;flex:0 0 auto"><use href="#markP1d"/></svg>
+        <div style="flex:1; min-width:280px;">
+          <div class="eyebrow" style="color:var(--gold);">En une phrase</div>
+          <p style="font-family:var(--display); font-weight:300; font-size:27px; line-height:1.3; margin-top:14px; color:#fff;">
+            GODE adopte un « G » qui est aussi une carte dans un portefeuille — clair, premium et international,
+            avec une tuile d'or comme icône pour s'imposer sur chaque écran d'accueil.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scrow{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; align-items:center; padding:15px 24px; border-bottom:1px solid var(--line); font-size:15px; }
+  .scrow:last-child{ border-bottom:0; }
+  .scrow span[data-s]{ display:flex; gap:5px; justify-content:center; }
+  .scrow span[data-s]::before{
+    content:""; }
+  .scrow span[data-s]{ font-family:var(--mono); }
+  .scrow span[data-s="5"]::after{ content:"●●●●●"; letter-spacing:3px; color:var(--gold); }
+  .scrow span[data-s="4"]::after{ content:"●●●●○"; letter-spacing:3px; color:var(--gold); }
+  .scrow span[data-s="3"]::after{ content:"●●●○○"; letter-spacing:3px; color:var(--muted2); }
+</style>
+
+<footer class="band" style="background:var(--ink); color:var(--muted2); padding:40px 0;">
+  <div class="wrap" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+    <svg class="mark" style="width:32px;height:32px;color:#fff"><use href="#markP1d"/></svg>
+    <span class="wordmark" style="color:#fff; font-size:15px;">GODE</span>
+    <span class="mono" style="font-size:12px; margin-left:auto;">Votre portefeuille, réinventé. · Propositions logo · 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

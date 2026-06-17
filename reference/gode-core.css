@@ -1,0 +1,89 @@
+/* GODE V2 — core design system (tokens + components + device frame)
+   Référence visuelle : écran Home validé. Police officielle : Campton (maquette : Jost). */
+:root{
+  --bg:#F4F1E9; --bg2:#ECE7DB; --surface:#FFFFFF; --surface2:#FBF9F4;
+  --ink:#16150F; --ink2:#403D33; --muted:#8B8779; --muted2:#B7B2A2;
+  --line:#E8E3D6; --line2:#DCD6C6;
+  --gold:#D4AF37; --gold-deep:#9C7A16; --gold-soft:#F3E9C8;
+  --green:#1FA971; --green-deep:#178A5B; --green-soft:#E2F3EA;
+  --red:#C5402F; --red-soft:#F8E5E1;
+  --cardink:#15140F; --cardink2:#23211A;
+  --display:'Jost',sans-serif; --body:'Hanken Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); -webkit-font-smoothing:antialiased; line-height:1.5; }
+svg{ display:block; }
+.mono{ font-family:var(--mono); }
+h1,h2,h3,h4{ font-family:var(--display); font-weight:500; margin:0; letter-spacing:-.015em; }
+p{ margin:0; }
+.wordmark{ font-family:var(--display); font-weight:600; letter-spacing:.14em; }
+.ic{ display:inline-flex; width:24px; height:24px; color:inherit; }
+.ic svg{ width:100%; height:100%; }
+
+/* buttons */
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; height:52px; padding:0 22px; border-radius:14px; font-family:var(--display); font-weight:600; font-size:15px; border:none; cursor:pointer; width:100%; white-space:nowrap; }
+.btn:disabled{ opacity:.4; cursor:default; }
+.btn-ink{ background:var(--ink); color:#fff; }
+.btn-gold{ background:var(--gold); color:#161310; }
+.btn-out{ background:transparent; color:var(--ink); border:1.5px solid var(--line2); }
+.btn-ghost{ background:var(--bg2); color:var(--ink); }
+
+/* inputs */
+.field{ background:var(--surface2); border:1.5px solid var(--line); border-radius:14px; height:54px; display:flex; align-items:center; padding:0 16px; gap:10px; color:var(--muted); font-size:15px; }
+.field.focus{ border-color:var(--gold); background:#fff; box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+.pin{ display:flex; gap:12px; }
+.pin i{ width:14px; height:14px; border-radius:50%; background:var(--line2); display:block; }
+.pin i.on{ background:var(--gold); }
+
+/* pills / badges */
+.pill{ display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:30px; font-size:12px; font-weight:600; white-space:nowrap; }
+.pill .ic{ width:14px; height:14px; }
+.pill-green{ background:var(--green-soft); color:var(--green-deep); }
+.pill-gold{ background:var(--gold-soft); color:var(--gold-deep); }
+.pill-ink{ background:var(--bg2); color:var(--ink2); }
+.pill-red{ background:var(--red-soft); color:var(--red); }
+
+/* segmented */
+.seg{ display:flex; background:var(--bg2); border-radius:13px; padding:4px; gap:4px; }
+.seg div{ flex:1; text-align:center; padding:9px 0; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+.seg div.on{ background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+
+/* list row */
+.row{ display:flex; align-items:center; gap:13px; padding:12px 0; }
+.row > div:nth-child(2){ flex:1; min-width:0; }
+.row .av{ width:42px; height:42px; border-radius:12px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; }
+.row .av .ic{ width:20px; height:20px; }
+.row .t{ font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row .s{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row .amt{ margin-left:auto; font-family:var(--body); font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; flex:0 0 auto; padding-left:10px; }
+.pos{ color:var(--green-deep); } .neg{ color:var(--ink); }
+
+/* avatar (initials) */
+.avatar{ border-radius:50%; background:linear-gradient(150deg,#E6C658,#C49A28); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; color:#15140F; flex:0 0 auto; }
+
+/* meter */
+.meter{ height:7px; border-radius:6px; background:var(--line2); overflow:hidden; }
+.meter > i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold),#E6C658); border-radius:6px; }
+
+/* ---- device frame ---- */
+.phone{ width:392px; flex:0 0 auto; border-radius:52px; background:#0B0B0B; padding:11px; box-shadow:0 50px 90px -40px rgba(20,18,10,.55), 0 0 0 1px rgba(0,0,0,.04); }
+.screen{ width:370px; height:800px; border-radius:42px; overflow:hidden; background:var(--bg); position:relative; }
+.scl{ position:absolute; inset:0; overflow-y:auto; }
+.scl::-webkit-scrollbar{ width:0; }
+.sb{ display:flex; justify-content:space-between; align-items:center; padding:14px 26px 4px; font-size:13px; font-weight:700; }
+.sb .r{ display:flex; gap:6px; align-items:center; color:var(--ink); }
+
+/* app header (back + title) */
+.appbar{ display:flex; align-items:center; gap:12px; padding:8px 18px 8px; }
+.appbar .bk{ width:40px; height:40px; border-radius:50%; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink2); cursor:pointer; flex:0 0 auto; }
+.appbar h4{ font-size:18px; font-weight:600; }
+.appbar .sub{ font-size:12px; color:var(--muted); }
+
+/* hero black wallet card (reusable) */
+.heroCard{ border-radius:26px; color:#fff; position:relative; overflow:hidden;
+  background:repeating-linear-gradient(135deg, rgba(255,255,255,.015) 0 1.5px, rgba(255,255,255,0) 1.5px 4px), linear-gradient(122deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.055) 49%, rgba(255,255,255,0) 59%), radial-gradient(130% 100% at 86% -16%, rgba(212,175,55,.34), rgba(212,175,55,0) 50%), linear-gradient(158deg,#2B2618 0%,#1A1710 46%,#0F0D08 100%);
+  box-shadow:0 30px 52px -24px rgba(20,16,6,.66), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(212,175,55,.14); }
+
+/* tap targets */
+.tap{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.tap:active{ transform:scale(.985); }

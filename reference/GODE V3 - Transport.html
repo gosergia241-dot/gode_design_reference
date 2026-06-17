@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Transport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+  .ic-cust{ display:inline-flex; } .ic-cust svg{ display:block; }
+
+  /* mode cards */
+  .modes{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:14px 16px 0; }
+  .mode{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 4px; display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; box-shadow:0 8px 18px -14px rgba(20,16,6,.3); }
+  .mode .cir{ width:42px; height:42px; border-radius:13px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink); }
+  .mode .cir svg, .mode .cir .ic{ width:22px; height:22px; }
+  .mode.gold .cir{ background:linear-gradient(150deg,#E6C658,#CDA02E); color:#15140F; }
+  .mode .l{ font-size:11.5px; font-weight:600; }
+  .mode .p{ font-size:9.5px; color:var(--muted); }
+
+  /* recent trips */
+  .triprow{ display:flex; align-items:center; gap:13px; padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .triprow:last-child{ border-bottom:none; }
+  .triprow .ic0{ width:42px; height:42px; border-radius:12px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; }
+  .triprow .ic0 svg, .triprow .ic0 .ic{ width:21px; height:21px; }
+  .triprow .t{ font-size:14px; font-weight:600; } .triprow .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .triprow .amt{ margin-left:auto; text-align:right; flex:0 0 auto; } .triprow .amt .a{ font-weight:700; font-variant-numeric:tabular-nums; font-size:13.5px; } .triprow .amt .g{ font-size:10.5px; color:var(--muted); }
+  .listcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+
+  /* active ticket banner */
+  .ticketban{ margin:14px 16px 0; border-radius:18px; padding:16px; color:#fff; cursor:pointer; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.28), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 22px 40px -22px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.14); }
+  .ticketban .top{ display:flex; align-items:center; gap:9px; }
+  .ticketban .tag{ margin-left:auto; font-size:10px; font-weight:800; color:#15140F; background:var(--gold); padding:3px 9px; border-radius:20px; }
+  .ticketban .rt{ font-family:var(--display); font-weight:600; font-size:18px; margin-top:12px; display:flex; align-items:center; gap:9px; }
+  .ticketban .meta{ font-size:11.5px; color:rgba(255,255,255,.6); margin-top:4px; }
+
+  /* map */
+  .map{ position:relative; height:240px; border-radius:0; overflow:hidden;
+    background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px); background-size:28px 28px; background-color:#ECE9E0; }
+  .map.rounded{ border-radius:18px; margin:0 16px; height:200px; border:1px solid var(--line); }
+  .map .road{ position:absolute; inset:0; }
+  .mpin{ position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; }
+  .mpin .dot{ width:30px; height:30px; border-radius:50% 50% 50% 2px; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 14px -6px rgba(20,16,6,.5); }
+  .mpin .dot > *{ transform:rotate(-45deg); }
+  .mpin .dot.a{ background:#15140F; color:#fff; } .mpin .dot.b{ background:var(--gold); color:#15140F; }
+  .mcar{ position:absolute; transform:translate(-50%,-50%); width:38px; height:38px; border-radius:50%; background:#fff; box-shadow:0 6px 14px -4px rgba(20,16,6,.5); display:flex; align-items:center; justify-content:center; color:#15140F; border:2px solid var(--gold); }
+  .mcar svg{ width:20px; height:20px; }
+
+  /* route fields */
+  .route{ margin:14px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:6px 16px; position:relative; }
+  .rfield{ display:flex; align-items:center; gap:13px; padding:14px 0; }
+  .rfield:first-child{ border-bottom:1px solid var(--line); }
+  .rfield .dotc{ width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+  .rfield .dotc.a{ background:var(--ink); } .rfield .dotc.b{ background:var(--gold); border-radius:3px; }
+  .rfield .v{ font-size:14.5px; font-weight:600; } .rfield .v.ph{ color:var(--muted2); font-weight:500; }
+  .rfield .lab{ font-size:10.5px; color:var(--muted); font-family:var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+  .route .dash{ position:absolute; left:21px; top:34px; bottom:34px; width:0; border-left:2px dotted var(--line2); }
+
+  /* vehicle options */
+  .veh{ display:flex; align-items:center; gap:13px; margin:0 16px 10px; background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; }
+  .veh.on{ border-color:var(--ink); box-shadow:0 0 0 3px rgba(22,21,15,.06); }
+  .veh .cir{ width:44px; height:44px; border-radius:13px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink); flex:0 0 auto; }
+  .veh .cir svg{ width:24px; height:24px; }
+  .veh .t{ font-size:14.5px; font-weight:600; } .veh .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .veh .price{ margin-left:auto; text-align:right; flex:0 0 auto; font-family:var(--display); font-weight:600; font-size:17px; font-variant-numeric:tabular-nums; }
+  .veh.on .price{ color:var(--gold-deep); }
+
+  /* driver card */
+  .driver{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; align-items:center; gap:13px; }
+  .driver .av{ width:54px; height:54px; border-radius:50%; background:linear-gradient(150deg,#9AA0A6,#6B7075); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:20px; flex:0 0 auto; }
+  .driver .nm{ font-family:var(--display); font-weight:600; font-size:16px; } .driver .s{ font-size:12px; color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:6px; }
+  .driver .star{ color:var(--gold-deep); font-weight:700; }
+  .driver .plate{ margin-left:auto; text-align:right; flex:0 0 auto; } .driver .plate .p{ font-family:var(--mono); font-weight:600; font-size:13px; background:var(--bg2); padding:5px 9px; border-radius:8px; } .driver .plate .c{ font-size:11px; color:var(--muted); margin-top:4px; }
+  .dactions{ display:flex; gap:9px; margin:12px 16px 0; }
+  .dactions .da{ flex:1; background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:12px 0; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+  .dactions .da .ic{ width:20px; height:20px; color:var(--ink); } .dactions .da span{ font-size:11.5px; font-weight:600; }
+
+  .etabar{ display:flex; align-items:center; gap:12px; margin:0 16px; background:#15140F; color:#fff; border-radius:16px; padding:15px 16px; }
+  .etabar .big{ font-family:var(--display); font-weight:600; font-size:22px; } .etabar .l{ font-size:11px; color:rgba(255,255,255,.6); }
+  .etabar .status{ margin-left:auto; font-size:12px; font-weight:700; color:var(--gold); display:flex; align-items:center; gap:7px; }
+  .etabar .pulse{ width:9px; height:9px; border-radius:50%; background:var(--gold); animation:pl 1.6s infinite; }
+  @keyframes pl{ 0%{box-shadow:0 0 0 0 rgba(212,175,55,.5)} 70%{box-shadow:0 0 0 8px rgba(212,175,55,0)} 100%{box-shadow:0 0 0 0 rgba(212,175,55,0)} }
+
+  /* premium ticket */
+  .ticket{ margin:16px 16px 0; border-radius:24px; padding:22px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 80% at 85% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 50%), linear-gradient(160deg,#2B2618,#15140F 60%,#0F0D08);
+    box-shadow:0 30px 52px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .ticket .tk-top{ display:flex; align-items:center; gap:9px; padding-bottom:16px; }
+  .ticket .tk-top .wordmark{ color:#fff; font-size:13px; } .ticket .tk-top .tag{ margin-left:auto; font-size:10px; font-weight:800; color:#15140F; background:var(--gold); padding:3px 9px; border-radius:20px; }
+  .tk-route{ display:flex; align-items:center; gap:12px; }
+  .tk-route .c{ flex:1; } .tk-route .city{ font-family:var(--display); font-weight:600; font-size:20px; } .tk-route .time{ font-size:11.5px; color:rgba(255,255,255,.6); margin-top:2px; }
+  .tk-route .arrow{ color:var(--gold); flex:0 0 auto; } .tk-route .c.r{ text-align:right; }
+  .tk-perf{ display:flex; align-items:center; gap:8px; margin:18px -22px; }
+  .tk-perf .line{ flex:1; border-top:1.5px dashed rgba(255,255,255,.22); } .tk-perf .notch{ width:18px; height:18px; border-radius:50%; background:var(--bg); } .tk-perf .notch.l{ margin-left:-9px; } .tk-perf .notch.r{ margin-right:-9px; }
+  .tk-info{ display:flex; gap:14px; }
+  .tk-info .c .k{ font-size:9.5px; font-family:var(--mono); letter-spacing:.12em; color:rgba(255,255,255,.5); } .tk-info .c .v{ font-weight:700; font-size:14px; margin-top:2px; }
+  .tk-qr{ background:#fff; border-radius:16px; padding:14px; width:180px; height:180px; margin:18px auto 0; position:relative; }
+  .tk-qr .qg{ width:100%; height:100%; } .tk-qr .glogo{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:40px; height:40px; border-radius:11px; background:#15140F; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 5px #fff; }
+  .tk-present{ text-align:center; font-size:12px; color:rgba(255,255,255,.65); margin-top:14px; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 9 <b>● Transport</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Se déplacer, payé par GODE</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="bus"></span>Se déplacer</div>
+      <div class="chips"><div class="chip" data-go="home">Accueil</div><div class="chip" data-go="course">Course taxi</div><div class="chip" data-go="suivi">Suivi</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="qr"></span>Mes trajets</div>
+      <div class="chips"><div class="chip" data-go="billet">Billet / QR</div><div class="chip" data-go="carte">Carte</div><div class="chip" data-go="histo">Historique</div></div>
+    </div>
+  </div>
+
+  <div style="margin:0 0 20px;"><a href="GODE V3 - Flotte Transport.html" style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--gold-deep); text-decoration:none; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:11px; padding:9px 14px;"><span class="ic" data-ic="arrow-up-right" style="width:15px;height:15px"></span>Console Flotte Transport (B2B) →</a></div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL TRANSPORT ============ -->
+        <div class="view on" id="home" data-screen-label="Accueil Transport">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:19px; margin-left:6px;">Transport</span>
+            <div class="bk tap" data-go="histo" style="margin-left:auto;"><span class="ic" data-ic="clock" style="width:19px;height:19px"></span></div>
+          </div>
+          <div class="vbody">
+            <!-- search bar -->
+            <div style="margin:14px 16px 0;" class="tap" data-go="course">
+              <div style="display:flex; align-items:center; gap:11px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; box-shadow:0 8px 20px -16px rgba(20,16,6,.3);">
+                <span class="ic" data-ic="search" style="width:20px;height:20px;color:var(--gold-deep)"></span>
+                <span style="font-size:14.5px; color:var(--muted2); font-weight:500;">Où allez-vous ?</span>
+              </div>
+            </div>
+
+            <div class="modes">
+              <div class="mode tap" data-go="course"><div class="cir" id="mcTaxi"></div><div class="l">Taxi</div><div class="p">dès 1 500 F</div></div>
+              <div class="mode tap" data-go="course"><div class="cir" id="mcMoto"></div><div class="l">Moto</div><div class="p">dès 800 F</div></div>
+              <div class="mode gold tap" data-go="carte"><div class="cir"><span class="ic" data-ic="bus"></span></div><div class="l">Bus</div><div class="p">150 F · QR</div></div>
+              <div class="mode tap" data-go="billet"><div class="cir" id="mcInter"></div><div class="l">Interville</div><div class="p">dès 8 000 F</div></div>
+            </div>
+
+            <!-- transport card entry -->
+            <div style="margin:12px 16px 0;" class="tap" data-go="carte">
+              <div style="display:flex; align-items:center; gap:13px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px;">
+                <div style="width:42px;height:42px;border-radius:12px;background:#15140F;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;"><span class="ic" data-ic="card" style="width:21px;height:21px"></span></div>
+                <div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:600;">Carte de transport</div><div style="font-size:12px; color:var(--muted);">Bus &amp; moto · paiement par QR</div></div>
+                <div style="text-align:right; flex:0 0 auto;"><div style="font-family:var(--display); font-weight:600; font-size:16px; font-variant-numeric:tabular-nums;">3 200 <span style="font-size:11px; color:var(--gold-deep)">F</span></div><div style="font-size:10.5px; color:var(--gold-deep); font-weight:700;">Recharger</div></div>
+              </div>
+            </div>
+
+            <!-- active ticket -->
+            <div class="ticketban tap" data-go="billet">
+              <div class="top"><span class="ic" data-ic="qr" style="width:18px;height:18px;color:var(--gold)"></span><span style="font-weight:700; font-size:13px;">Billet actif</span><span class="tag">Aujourd'hui</span></div>
+              <div class="rt">Brazzaville <span style="color:var(--gold)">→</span> Pointe-Noire</div>
+              <div class="meta">Départ 14:30 · Siège 12B · présentez le QR à l'embarquement</div>
+            </div>
+
+            <div class="sectlabel">Trajets récents <span class="more" data-go="histo">Tout voir</span></div>
+            <div class="listcard">
+              <div class="triprow tap" data-go="course"><div class="ic0" id="t1"></div><div style="flex:1; min-width:0;"><div class="t">Bureau · Centre-ville</div><div class="s">Taxi · il y a 2 jours</div></div><div class="amt"><div class="a">2 500</div><div class="g">FCFA</div></div></div>
+              <div class="triprow tap" data-go="course"><div class="ic0"><span class="ic" data-ic="bus"></span></div><div style="flex:1; min-width:0;"><div class="t">Ligne 7 · Bacongo</div><div class="s">Bus urbain · il y a 3 jours</div></div><div class="amt"><div class="a">250</div><div class="g">FCFA</div></div></div>
+              <div class="triprow tap" data-go="billet"><div class="ic0" id="t3"></div><div style="flex:1; min-width:0;"><div class="t">Brazzaville → Dolisie</div><div class="s">Interurbain · semaine dernière</div></div><div class="amt"><div class="a">9 000</div><div class="g">FCFA</div></div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ COURSE TAXI ============ -->
+        <div class="view" id="course" data-screen-label="Course taxi">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Votre course</h4><div class="sub">Choisissez un véhicule</div></div></div>
+          <div class="vbody">
+            <div class="map" id="courseMap">
+              <svg class="road" viewBox="0 0 340 240" preserveAspectRatio="none"><path d="M70 60 C 140 90, 160 150, 250 180" fill="none" stroke="#15140F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 9" opacity=".5"/></svg>
+              <div class="mpin" style="left:70px; top:60px;"><div class="dot a"><span class="ic" data-ic="user" style="width:14px;height:14px"></span></div></div>
+              <div class="mpin" style="left:250px; top:180px;"><div class="dot b" id="cmPin"></div></div>
+            </div>
+            <div class="route">
+              <div class="dash"></div>
+              <div class="rfield"><span class="dotc a"></span><div><div class="lab">Départ</div><div class="v">Ma position · Plateau</div></div></div>
+              <div class="rfield"><span class="dotc b"></span><div><div class="lab">Destination</div><div class="v">Aéroport Maya-Maya</div></div></div>
+            </div>
+            <div class="sectlabel">Véhicules disponibles</div>
+            <div class="veh on" data-veh="eco" data-price="2500"><div class="cir" id="vEco"></div><div style="flex:1; min-width:0;"><div class="t">GODE Éco</div><div class="s">4 places · 4 min</div></div><div class="price">2 500 F</div></div>
+            <div class="veh" data-veh="confort" data-price="3800"><div class="cir" id="vConf"></div><div style="flex:1; min-width:0;"><div class="t">GODE Confort</div><div class="s">4 places · clim · 6 min</div></div><div class="price">3 800 F</div></div>
+            <div class="veh" data-veh="moto" data-price="1500"><div class="cir" id="vMoto"></div><div style="flex:1; min-width:0;"><div class="t">GODE Moto</div><div class="s">1 place · 2 min · le + rapide</div></div><div class="price">1 500 F</div></div>
+            <div style="height:8px;"></div>
+          </div>
+          <div class="vfoot">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; padding:0 4px;">
+              <span class="ic" data-ic="wallet" style="width:20px;height:20px;color:var(--ink2)"></span>
+              <div style="font-size:13px;"><span style="color:var(--muted)">Payé via</span> <b>Solde GODE</b> · 285 000 F</div>
+              <span class="ic" data-ic="chevron-down" style="width:16px;height:16px;color:var(--muted2);margin-left:auto"></span>
+            </div>
+            <button class="btn btn-ink tap" id="orderBtn" data-go="suivi"><span class="ic" data-ic="check"></span>Commander · <span id="orderPrice">2 500 FCFA</span></button>
+          </div>
+        </div>
+
+        <!-- ============ SUIVI EN DIRECT ============ -->
+        <div class="view" id="suivi" data-screen-label="Suivi en direct">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="course"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Chauffeur en route</h4><div class="sub">GODE Éco · course en cours</div></div></div>
+          <div class="vbody">
+            <div class="map" id="suiviMap" style="height:260px;">
+              <svg class="road" viewBox="0 0 340 260" preserveAspectRatio="none"><path d="M60 200 C 120 150, 180 120, 270 70" fill="none" stroke="#15140F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 9" opacity=".5"/></svg>
+              <div class="mpin" style="left:270px; top:70px;"><div class="dot b"><span class="ic" data-ic="user" style="width:14px;height:14px"></span></div></div>
+              <div class="mcar" id="suiviCar" style="left:150px; top:135px;"></div>
+            </div>
+            <div class="etabar" style="margin-top:14px;">
+              <div><div class="l">Arrivée estimée</div><div class="big">4 min</div></div>
+              <div class="status"><span class="pulse"></span>En approche</div>
+            </div>
+            <div class="sectlabel">Votre chauffeur</div>
+            <div class="driver">
+              <div class="av">M</div>
+              <div style="flex:1; min-width:0;"><div class="nm">Maxime O.</div><div class="s"><span class="star">★ 4,9</span> · 1 240 courses</div></div>
+              <div class="plate"><div class="p">BZ 4821</div><div class="c">Toyota Corolla · grise</div></div>
+            </div>
+            <div class="dactions">
+              <div class="da tap" data-toast="Appel du chauffeur"><span class="ic" data-ic="phone"></span><span>Appeler</span></div>
+              <div class="da tap" data-toast="Message au chauffeur"><span class="ic" data-ic="message"></span><span>Message</span></div>
+              <div class="da tap" data-toast="Partage du trajet en direct"><span class="ic" data-ic="share"></span><span>Partager</span></div>
+            </div>
+            <div style="margin:14px 16px 0; display:flex; align-items:center; gap:10px; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:14px; padding:13px 15px;">
+              <span class="ic" data-ic="wallet" style="width:18px;height:18px;color:var(--gold-deep);flex:0 0 auto;"></span>
+              <div style="font-size:12.5px; color:var(--ink2);">Course <b>prépayée 2 500 F</b> via votre solde GODE. Rien à régler à l'arrivée.</div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-out tap" data-toast="Annulation de la course">Annuler la course</button>
+          </div>
+        </div>
+
+        <!-- ============ BILLET / QR ============ -->
+        <div class="view" id="billet" data-screen-label="Billet QR">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mon billet</h4><div class="sub">Interurbain · à présenter</div></div></div>
+          <div class="vbody">
+            <div class="ticket">
+              <div class="tk-top"><svg style="width:22px;height:22px" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span class="wordmark">GODE TRANSPORT</span><span class="tag">Payé</span></div>
+              <div class="tk-route">
+                <div class="c"><div class="city">Brazzaville</div><div class="time">Départ · 14:30</div></div>
+                <div class="arrow"><span class="ic" data-ic="arrow-right" style="width:22px;height:22px"></span></div>
+                <div class="c r"><div class="city">Pointe-Noire</div><div class="time">Arrivée · 19:45</div></div>
+              </div>
+              <div class="tk-perf"><div class="notch l"></div><div class="line"></div><div class="notch r"></div></div>
+              <div class="tk-info">
+                <div class="c"><div class="k">DATE</div><div class="v">9 juin 2026</div></div>
+                <div class="c"><div class="k">SIÈGE</div><div class="v">12B</div></div>
+                <div class="c"><div class="k">COMPAGNIE</div><div class="v">Océan du Sud</div></div>
+                <div class="c"><div class="k">PRIX</div><div class="v">11 000 F</div></div>
+              </div>
+              <div class="tk-qr"><div class="qg" id="billetQR"></div><div class="glogo"><svg width="26" height="26" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg></div></div>
+              <div class="tk-present">Présentez ce QR à l'embarquement · réf. TR-2026-4821</div>
+            </div>
+            <div class="dactions" style="margin-top:16px;">
+              <div class="da tap" data-toast="Billet téléchargé"><span class="ic" data-ic="download"></span><span>Télécharger</span></div>
+              <div class="da tap" data-toast="Billet partagé"><span class="ic" data-ic="share"></span><span>Partager</span></div>
+              <div class="da tap" data-toast="Ajout au calendrier"><span class="ic" data-ic="clock"></span><span>Rappel</span></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ HISTORIQUE ============ -->
+        <div class="view" id="histo" data-screen-label="Historique">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mes trajets</h4></div></div>
+          <div class="vbody">
+            <div style="margin:14px 16px 0; display:flex; gap:10px;">
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center;"><div style="font-family:var(--display); font-weight:600; font-size:20px;">38</div><div style="font-size:11px; color:var(--muted);">trajets ce mois</div></div>
+              <div style="flex:1; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center;"><div style="font-family:var(--display); font-weight:600; font-size:20px;">47 250</div><div style="font-size:11px; color:var(--muted);">FCFA dépensés</div></div>
+            </div>
+            <div class="sectlabel">Juin 2026</div>
+            <div class="listcard">
+              <div class="triprow tap" data-go="billet"><div class="ic0" id="h1"></div><div style="flex:1; min-width:0;"><div class="t">Brazzaville → Pointe-Noire</div><div class="s">Interurbain · aujourd'hui · 14:30</div></div><div class="amt"><div class="a">11 000</div><div class="g">FCFA</div></div></div>
+              <div class="triprow"><div class="ic0" id="h2"></div><div style="flex:1; min-width:0;"><div class="t">Bureau · Centre-ville</div><div class="s">Taxi · 7 juin · 08:12</div></div><div class="amt"><div class="a">2 500</div><div class="g">FCFA</div></div></div>
+              <div class="triprow"><div class="ic0"><span class="ic" data-ic="bus"></span></div><div style="flex:1; min-width:0;"><div class="t">Ligne 7 · Bacongo</div><div class="s">Bus urbain · 6 juin · 17:40</div></div><div class="amt"><div class="a">250</div><div class="g">FCFA</div></div></div>
+              <div class="triprow"><div class="ic0" id="h4"></div><div style="flex:1; min-width:0;"><div class="t">Aéroport Maya-Maya</div><div class="s">Taxi · 4 juin · 06:30</div></div><div class="amt"><div class="a">3 800</div><div class="g">FCFA</div></div></div>
+              <div class="triprow tap" data-go="billet"><div class="ic0" id="h5"></div><div style="flex:1; min-width:0;"><div class="t">Brazzaville → Dolisie</div><div class="s">Interurbain · 1 juin · 09:00</div></div><div class="amt"><div class="a">9 000</div><div class="g">FCFA</div></div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ CARTE DE TRANSPORT ============ -->
+        <div class="view" id="carte" data-screen-label="Carte de transport">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Carte de transport</h4><div class="sub">Bus &amp; moto-taxi · paiement par QR</div></div></div>
+          <div class="vbody">
+            <div class="ticket" style="margin-top:14px;">
+              <div class="tk-top"><svg style="width:22px;height:22px" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span class="wordmark">GODE TRANSPORT</span><span class="tag">Active</span></div>
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-top:6px;">
+                <div><div style="font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55);">SOLDE CARTE</div><div style="font-family:var(--display); font-weight:600; font-size:30px; margin-top:5px; font-variant-numeric:tabular-nums;">3 200 <span style="font-size:15px; color:var(--gold)">FCFA</span></div></div>
+                <div style="width:64px; height:64px; background:#fff; border-radius:12px; padding:7px;"><div class="qg" id="carteQR" style="width:100%;height:100%;"></div></div>
+              </div>
+              <div style="font-family:var(--mono); font-size:12px; color:rgba(255,255,255,.6); margin-top:14px; letter-spacing:.14em;">••••  ••••  7731</div>
+            </div>
+
+            <div class="sectlabel">Recharger ma carte</div>
+            <div class="qchips" id="rcChips" style="display:flex; gap:8px; margin:0 16px;">
+              <div class="q tap" data-rc="1000" style="flex:1; text-align:center; background:var(--surface); border:1.5px solid var(--line2); border-radius:11px; padding:11px 0; font-size:14px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums;">1 000</div>
+              <div class="q on tap" data-rc="2000" style="flex:1; text-align:center; background:var(--ink); color:#fff; border:1.5px solid var(--ink); border-radius:11px; padding:11px 0; font-size:14px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums;">2 000</div>
+              <div class="q tap" data-rc="5000" style="flex:1; text-align:center; background:var(--surface); border:1.5px solid var(--line2); border-radius:11px; padding:11px 0; font-size:14px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums;">5 000</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; margin:12px 16px 0; padding:0 4px; font-size:12.5px; color:var(--muted);"><span class="ic" data-ic="wallet" style="width:17px;height:17px;color:var(--ink2)"></span>Depuis Solde GODE · frais <b style="color:var(--ink2)">1,5%</b> <span id="rcTotal" style="margin-left:auto; color:var(--ink2); font-weight:700;">total 2 030 F</span></div>
+            <div style="margin:14px 16px 0;"><button class="btn btn-ink tap" id="rcBtn"><span class="ic" data-ic="plus"></span>Recharger <span id="rcBtnVal">2 000</span> FCFA</button></div>
+
+            <div class="sectlabel">Abonnement</div>
+            <div style="margin:0 16px; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:16px; display:flex; align-items:center; gap:13px;">
+              <div style="width:42px;height:42px;border-radius:12px;background:#15140F;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto;"><span class="ic" data-ic="bus" style="width:22px;height:22px"></span></div>
+              <div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:700;">Pass Mensuel Bus</div><div style="font-size:12px; color:var(--ink2);">Trajets illimités sur toutes les lignes</div></div>
+              <button class="tap" data-toast="Souscription au Pass Mensuel" style="flex:0 0 auto; background:#15140F; color:#fff; border:none; border-radius:10px; padding:9px 13px; font-size:12.5px; font-weight:700; font-family:var(--display); cursor:pointer;">5 000 F</button>
+            </div>
+
+            <div class="sectlabel">Dernières validations</div>
+            <div class="listcard">
+              <div class="triprow"><div class="ic0"><span class="ic" data-ic="bus"></span></div><div style="flex:1; min-width:0;"><div class="t">Ligne 7 · Bacongo</div><div class="s">Aujourd'hui · 08:14</div></div><div class="amt"><div class="a">−150</div></div></div>
+              <div class="triprow"><div class="ic0" id="cv2"></div><div style="flex:1; min-width:0;"><div class="t">Moto · Marché Total</div><div class="s">Hier · 18:42</div></div><div class="amt"><div class="a">−800</div></div></div>
+              <div class="triprow"><div class="ic0"><span class="ic" data-ic="bus"></span></div><div style="flex:1; min-width:0;"><div class="t">Ligne 3 · Centre</div><div class="s">Hier · 07:55</div></div><div class="amt"><div class="a">−150</div></div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Se déplacer, payé par GODE.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="bus"></span><div><b>Accueil</b> : 3 modes (Taxi, Bus urbain QR, Interurbain), recherche « Où allez-vous ? », billet actif et trajets récents.</div></div>
+        <div class="li"><span class="ic" data-ic="search"></span><div><b>Course taxi</b> : carte d'itinéraire, choix du véhicule (Éco/Confort/Moto) avec prix, paiement via solde GODE.</div></div>
+        <div class="li"><span class="ic" data-ic="phone"></span><div><b>Suivi en direct</b> : carte, chauffeur (note, plaque), ETA, course prépayée — rien à régler à l'arrivée.</div></div>
+        <div class="li"><span class="ic" data-ic="qr"></span><div><b>Billet / QR</b> premium (carte noire à or) à présenter, et <b>historique</b> des trajets.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+  // custom line icons (trait 1.9, currentColor)
+  const CAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 6 7.6A2 2 0 0 1 7.9 6.2h8.2A2 2 0 0 1 18 7.6l1.5 4.9"/><path d="M3.6 12.5h16.8v4.2a1 1 0 0 1-1 1H18a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1z"/><circle cx="7.2" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="16.8" cy="15" r=".9" fill="currentColor" stroke="none"/></svg>';
+  const MOTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5h6l3.5-5h3M9 11.5h4l2 5M14.5 7.5h2.5l1 2.5"/></svg>';
+  const VAN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h9.3a2 2 0 0 1 1.6.8l2.9 3.7h1.7A1.5 1.5 0 0 1 21 13v3.5h-2"/><path d="M3 8.5V16.5h2"/><path d="M9 16.5h6"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M14 8v3.5h4.5"/></svg>';
+  function setCust(id,svg){ const e=document.getElementById(id); if(e){ e.classList.add('ic-cust'); e.innerHTML=svg; } }
+  ['mcTaxi','vEco','t1','h2','suiviCar','cmPin'].forEach(id=>setCust(id,CAR));
+  ['mcInter','t3','h1','h5'].forEach(id=>setCust(id,VAN));
+  setCust('vConf',CAR); setCust('vMoto',MOTO); setCust('h4',CAR);
+  setCust('mcMoto',MOTO); setCust('cv2',MOTO);
+
+  const notes={ home:'Se déplacer, payé par GODE.', course:'Choisir son véhicule, prix transparent.', suivi:'Le chauffeur arrive — course prépayée.', billet:'Le billet premium à présenter.', histo:'Tous vos trajets, au même endroit.' };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+    if(id==='suivi') animateCar();
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+
+  document.addEventListener('click',e=>{
+    const v=e.target.closest('[data-veh]'); if(v){ document.querySelectorAll('.veh').forEach(x=>x.classList.toggle('on',x===v)); const p=parseInt(v.getAttribute('data-price'),10); document.getElementById('orderPrice').textContent=fmt(p)+' FCFA'; return; }
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+  });
+
+  // animate car along route on suivi
+  let carT;
+  function animateCar(){
+    const car=document.getElementById('suiviCar'); if(!car) return;
+    clearTimeout(carT);
+    car.style.transition='none'; car.style.left='90px'; car.style.top='178px';
+    carT=setTimeout(()=>{ car.style.transition='left 2.6s ease, top 2.6s ease'; car.style.left='210px'; car.style.top='98px'; },120);
+  }
+
+  // QR
+  window.godeQR(document.getElementById('billetQR'), {seed:482, n:29});
+  window.godeQR(document.getElementById('carteQR'), {seed:773, n:21});
+
+  // recharge carte
+  let rcAmt=2000;
+  document.querySelectorAll('#rcChips .q').forEach(q=>q.addEventListener('click',()=>{
+    document.querySelectorAll('#rcChips .q').forEach(x=>{ x.classList.remove('on'); x.style.background='var(--surface)'; x.style.color='var(--ink)'; x.style.borderColor='var(--line2)'; });
+    q.classList.add('on'); q.style.background='var(--ink)'; q.style.color='#fff'; q.style.borderColor='var(--ink)';
+    rcAmt=parseInt(q.getAttribute('data-rc'),10);
+    document.getElementById('rcTotal').textContent='total '+fmt(Math.round(rcAmt*1.015))+' F';
+    document.getElementById('rcBtnVal').textContent=fmt(rcAmt);
+  }));
+  document.getElementById('rcBtn').addEventListener('click',()=>showToast('Carte rechargée de '+fmt(rcAmt)+' F · frais '+fmt(Math.round(rcAmt*0.015))+' F'));
+
+  window.injectIcons(document.body);
+  go('home');
+})();
+</script>
+</body>
+</html>

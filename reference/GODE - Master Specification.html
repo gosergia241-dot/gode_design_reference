@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE — Master Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ background:#E7E2D5; padding:34px 18px 80px; }
+  .doc{ max-width:880px; margin:0 auto; display:flex; flex-direction:column; gap:30px; }
+
+  /* sheet = printable page */
+  .sheet{ background:var(--surface); border-radius:14px; box-shadow:0 30px 60px -38px rgba(20,18,10,.45); border:1px solid var(--line2); padding:64px 66px; position:relative; }
+  .sheet.dark{ background:linear-gradient(158deg,#23201A 0%,#16140E 52%,#0E0C08 100%); color:#fff; border:none; }
+
+  /* running header */
+  .rh{ display:flex; align-items:center; gap:11px; font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:34px; }
+  .rh .lg{ width:22px; height:22px; }
+  .rh .sp{ flex:1; }
+
+  h1,h2,h3,h4{ text-wrap:balance; }
+  .eyebrow{ font-family:var(--mono); font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold-deep); margin-bottom:14px; }
+  .dark .eyebrow{ color:var(--gold); }
+  .secnum{ font-family:var(--mono); font-size:12px; color:var(--gold-deep); letter-spacing:.1em; }
+  h2.sec{ font-size:30px; font-weight:600; letter-spacing:-.02em; margin:6px 0 10px; }
+  .lead{ font-size:15.5px; color:var(--ink2); line-height:1.62; max-width:62ch; }
+  .dark .lead{ color:rgba(255,255,255,.78); }
+  p.body{ font-size:14px; color:var(--ink2); line-height:1.66; margin-top:12px; max-width:64ch; }
+
+  .divider{ height:1px; background:var(--line); margin:30px 0; }
+  .label{ font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:30px 0 14px; display:flex; align-items:center; gap:12px; }
+  .label::after{ content:''; flex:1; height:1px; background:var(--line); }
+
+  /* cover */
+  .cover{ min-height:760px; display:flex; flex-direction:column; }
+  .cover .brandrow{ display:flex; align-items:center; gap:14px; }
+  .cover .wm{ font-family:var(--display); font-weight:600; letter-spacing:.18em; font-size:20px; }
+  .cover .tag{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:var(--gold); margin-top:2px; }
+  .cover .mid{ margin-top:auto; }
+  .cover h1{ font-size:58px; font-weight:600; line-height:1.02; letter-spacing:-.03em; }
+  .cover h1 .g{ color:var(--gold); }
+  .cover .subtitle{ font-size:17px; color:rgba(255,255,255,.72); margin-top:20px; max-width:48ch; line-height:1.6; }
+  .cover .meta{ margin-top:46px; display:flex; gap:46px; flex-wrap:wrap; }
+  .cover .meta .k{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.5); }
+  .cover .meta .v{ font-size:15px; font-weight:600; margin-top:6px; }
+  .cover .foot{ margin-top:40px; padding-top:22px; border-top:1px solid rgba(255,255,255,.14); font-size:12px; color:rgba(255,255,255,.5); display:flex; gap:8px; align-items:center; }
+  .chipv{ display:inline-flex; align-items:center; gap:7px; background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.3); color:var(--gold); border-radius:30px; padding:6px 13px; font-size:11.5px; font-weight:600; }
+
+  /* values trio */
+  .trio{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px; }
+  .vtile{ border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:18px; background:rgba(255,255,255,.03); }
+  .vtile .ic{ width:22px; height:22px; color:var(--gold); }
+  .vtile .t{ font-family:var(--display); font-weight:600; font-size:17px; margin-top:12px; }
+  .vtile .d{ font-size:12.5px; color:rgba(255,255,255,.6); margin-top:5px; line-height:1.5; }
+
+  /* TOC */
+  .toc{ display:flex; flex-direction:column; gap:2px; }
+  .toc a{ display:flex; align-items:baseline; gap:14px; padding:13px 4px; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  .toc a:last-child{ border-bottom:none; }
+  .toc .n{ font-family:var(--mono); font-size:12px; color:var(--gold-deep); width:30px; flex:0 0 auto; }
+  .toc .tt{ font-family:var(--display); font-weight:500; font-size:17px; }
+  .toc .ds{ font-size:12.5px; color:var(--muted); margin-left:6px; }
+  .toc .dots{ flex:1; border-bottom:1.5px dotted var(--line2); transform:translateY(-4px); }
+  .toc .pg{ font-family:var(--mono); font-size:12px; color:var(--muted); }
+
+  /* module catalogue grid */
+  .modgrid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .modcard{ border:1px solid var(--line); border-radius:16px; padding:17px 18px; background:var(--surface2); }
+  .modcard .hd{ display:flex; align-items:center; gap:12px; }
+  .modcard .mi{ width:40px; height:40px; border-radius:11px; background:var(--cardink); color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .modcard .mi .ic{ width:20px; height:20px; }
+  .modcard .nm{ font-family:var(--display); font-weight:600; font-size:16px; }
+  .modcard .rl{ font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-deep); margin-top:1px; }
+  .modcard .ds{ font-size:12.5px; color:var(--ink2); line-height:1.55; margin-top:11px; }
+  .modcard .scr{ margin-top:11px; display:flex; flex-wrap:wrap; gap:5px; }
+  .modcard .scr span{ font-family:var(--mono); font-size:10px; background:var(--bg2); color:var(--muted); padding:3px 7px; border-radius:6px; }
+
+  /* role cards */
+  .rolewrap{ display:flex; flex-direction:column; gap:13px; }
+  .rolerow{ border:1px solid var(--line); border-radius:16px; padding:18px 20px; display:flex; gap:18px; align-items:flex-start; }
+  .rolerow .ri{ width:46px; height:46px; border-radius:13px; background:linear-gradient(150deg,#E6C658,#C49A28); color:#15140F; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .rolerow .ri .ic{ width:23px; height:23px; }
+  .rolerow .rn{ font-family:var(--display); font-weight:600; font-size:17px; }
+  .rolerow .rd{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .rolerow .caps{ margin-top:11px; display:flex; flex-wrap:wrap; gap:6px; }
+  .rolerow .caps span{ font-size:11.5px; font-weight:600; background:var(--bg2); color:var(--ink2); padding:5px 11px; border-radius:30px; }
+
+  /* journey */
+  .flow{ display:flex; flex-direction:column; gap:18px; }
+  .jcard{ border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .jcard .jh{ display:flex; align-items:center; gap:11px; padding:14px 18px; background:var(--surface2); border-bottom:1px solid var(--line); }
+  .jcard .jh .ji{ width:32px; height:32px; border-radius:9px; background:var(--cardink); color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .jcard .jh .ji .ic{ width:17px; height:17px; }
+  .jcard .jh .jt{ font-family:var(--display); font-weight:600; font-size:15.5px; }
+  .jcard .jh .jf{ margin-left:auto; }
+  .steps{ display:flex; flex-wrap:wrap; padding:16px 18px; gap:0; counter-reset:s; }
+  .step{ display:flex; align-items:center; gap:10px; padding:6px 0; }
+  .step .sn{ width:24px; height:24px; border-radius:50%; background:var(--gold-soft); color:var(--gold-deep); font-family:var(--mono); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .step .st{ font-size:13px; font-weight:600; color:var(--ink2); }
+  .step .arr{ color:var(--muted2); margin:0 12px; }
+
+  /* rules */
+  .rule{ display:flex; gap:15px; padding:17px 0; border-bottom:1px solid var(--line); }
+  .rule:last-child{ border-bottom:none; }
+  .rule .rn{ font-family:var(--mono); font-size:12px; color:var(--gold-deep); flex:0 0 auto; width:34px; padding-top:2px; }
+  .rule .rb{ flex:1; }
+  .rule .rt{ font-family:var(--display); font-weight:600; font-size:16px; }
+  .rule .rx{ font-size:13px; color:var(--ink2); line-height:1.6; margin-top:5px; max-width:62ch; }
+  .rule .rx b{ color:var(--ink); }
+
+  .callout{ display:flex; gap:13px; border-radius:15px; padding:16px 18px; font-size:13.5px; line-height:1.58; margin-top:22px; }
+  .callout .ic{ width:19px; height:19px; flex:0 0 auto; margin-top:1px; }
+  .callout.gold{ background:var(--gold-soft); border:1px solid #E9D9A8; color:#6F5A1C; }
+  .callout.gold b{ color:#54430F; }
+  .callout.green{ background:var(--green-soft); border:1px solid #BFE6D2; color:#155F43; }
+  .callout.green b{ color:#0E4A33; }
+
+  /* tables */
+  table.t{ width:100%; border-collapse:collapse; margin-top:6px; }
+  table.t th{ text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:500; padding:0 14px 11px; border-bottom:1.5px solid var(--line2); }
+  table.t td{ padding:13px 14px; border-bottom:1px solid var(--line); font-size:13.5px; color:var(--ink2); vertical-align:top; }
+  table.t tr:last-child td{ border-bottom:none; }
+  table.t td .pm{ font-family:var(--display); font-weight:600; color:var(--ink); }
+  table.t td.num{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink); white-space:nowrap; }
+  .fee{ font-family:var(--display); font-weight:700; color:var(--gold-deep); font-size:15px; white-space:nowrap; }
+  .free{ color:var(--green-deep); font-weight:700; }
+
+  /* screens inventory */
+  .scrgrid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .scritem{ display:flex; align-items:center; gap:11px; border:1px solid var(--line); border-radius:11px; padding:11px 13px; font-size:13px; }
+  .scritem .si{ width:30px; height:30px; border-radius:8px; background:var(--bg2); color:var(--ink2); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .scritem .si .ic{ width:16px; height:16px; }
+  .scritem .sn{ font-weight:600; }
+  .scritem .sx{ font-size:11px; color:var(--muted); font-family:var(--mono); }
+
+  .endnote{ text-align:center; color:var(--muted); font-size:12.5px; line-height:1.7; }
+  .pageno{ position:absolute; bottom:26px; right:40px; font-family:var(--mono); font-size:10.5px; color:var(--muted2); }
+  .matrix-note{ font-size:12px; color:var(--muted); margin-top:12px; display:flex; gap:18px; flex-wrap:wrap; }
+
+  @media print{
+    body{ background:#fff; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .doc{ gap:0; max-width:none; }
+    .sheet{ box-shadow:none; border-radius:0; border:none; page-break-after:always; padding:46px 48px; min-height:auto; }
+    .cover{ min-height:92vh; }
+  }
+  @media (max-width:680px){
+    .sheet{ padding:34px 24px; }
+    .modgrid,.scrgrid,.trio{ grid-template-columns:1fr; }
+    .cover h1{ font-size:42px; }
+  }
+</style>
+</head>
+<body>
+<div class="doc" id="doc">
+
+  <!-- ============ COVER ============ -->
+  <section class="sheet dark cover">
+    <div class="brandrow">
+      <svg style="width:42px;height:42px" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#23211A"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+      <div><div class="wm">GODE</div><div class="tag">CONFIANCE · RAPIDITÉ · FINANCE</div></div>
+    </div>
+    <div class="mid">
+      <div class="eyebrow">Document de référence officiel</div>
+      <h1>GODE <span class="g">Master</span><br>Specification</h1>
+      <p class="subtitle">La référence unique de l'écosystème GODE — tous les modules, parcours, rôles, règles métier, frais, plafonds et écrans conçus à ce jour.</p>
+      <div class="meta">
+        <div><div class="k">Version</div><div class="v">V1 · Lot complet</div></div>
+        <div><div class="k">Date</div><div class="v">Juin 2026</div></div>
+        <div><div class="k">Statut</div><div class="v">Pré-validation · 95 %</div></div>
+        <div><div class="k">Destinataires</div><div class="v">Dév · Partenaires · Investisseurs</div></div>
+      </div>
+      <div class="foot"><span class="chipv">Confidentiel</span><span>Diffusion restreinte — ne pas distribuer sans autorisation GODE.</span></div>
+    </div>
+    <div class="pageno" style="color:rgba(255,255,255,.35)">GODE · MASTER SPEC</div>
+  </section>
+
+  <!-- ============ SOMMAIRE ============ -->
+  <section class="sheet">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>Sommaire</span></div>
+    <div class="eyebrow">Table des matières</div>
+    <h2 class="sec">Sommaire</h2>
+    <div class="toc" style="margin-top:24px;">
+      <a href="#s1"><span class="n">01</span><span class="tt">Vue d'ensemble<span class="ds">— mission, valeurs, périmètre</span></span><span class="dots"></span><span class="pg">03</span></a>
+      <a href="#s2"><span class="n">02</span><span class="tt">Catalogue des modules<span class="ds">— les 14 modules GODE</span></span><span class="dots"></span><span class="pg">04</span></a>
+      <a href="#s3"><span class="n">03</span><span class="tt">Cartographie des rôles<span class="ds">— 5 profils + back office</span></span><span class="dots"></span><span class="pg">06</span></a>
+      <a href="#s4"><span class="n">04</span><span class="tt">Parcours utilisateurs<span class="ds">— flux clés bout-en-bout</span></span><span class="dots"></span><span class="pg">07</span></a>
+      <a href="#s5"><span class="n">05</span><span class="tt">Règles métier consolidées<span class="ds">— décisions arrêtées</span></span><span class="dots"></span><span class="pg">08</span></a>
+      <a href="#s6"><span class="n">06</span><span class="tt">Grille tarifaire & plafonds<span class="ds">— frais, limites, KYC</span></span><span class="dots"></span><span class="pg">09</span></a>
+      <a href="#s7"><span class="n">07</span><span class="tt">Back Office<span class="ds">— console d'exploitation</span></span><span class="dots"></span><span class="pg">10</span></a>
+      <a href="#s8"><span class="n">08</span><span class="tt">Inventaire des écrans<span class="ds">— maquettes livrées</span></span><span class="dots"></span><span class="pg">11</span></a>
+    </div>
+    <div class="callout gold" style="margin-top:38px;"><span class="ic" data-ic="info"></span><div><b>Police officielle&nbsp;: Campton.</b> Les maquettes utilisent <b>Jost</b> comme substitut géométrique ; Campton sera substitué dans les fichiers finaux. Identité&nbsp;: noir #111111, or #D4AF37, blanc, vert succès #1FA971.</div></div>
+    <div class="pageno">02</div>
+  </section>
+
+  <!-- ============ 01 VUE D'ENSEMBLE ============ -->
+  <section class="sheet" id="s1">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>01 · Vue d'ensemble</span></div>
+    <div class="secnum">01</div>
+    <h2 class="sec">Vue d'ensemble</h2>
+    <p class="lead">GODE est une néobanque mobile premium pour l'Afrique centrale&nbsp;: un wallet, un réseau d'agents cash, des paiements marchands, l'épargne, la tontine digitale, le micro-crédit, l'investissement et le transport — réunis dans une seule application, pilotés par un back office unique.</p>
+    <p class="body">La perception recherchée est celle d'une finance de confiance, rapide et haut de gamme — esprit Apple&nbsp;Card / Revolut&nbsp;Premium&nbsp;: thème clair crème, grande carte portefeuille noire en héros, or utilisé avec parcimonie (soldes et actions clés). Pas de Mobile&nbsp;Money classique, pas de surcharge visuelle.</p>
+
+    <div class="label">Valeurs directrices</div>
+    <div class="trio" style="filter:invert(0);">
+      <div class="vtile" style="background:var(--surface2); border-color:var(--line);"><span class="ic" data-ic="shield" style="color:var(--gold-deep)"></span><div class="t" style="color:var(--ink)">Confiance</div><div class="d" style="color:var(--muted)">Séquestre des fonds, KYC, anti-fraude, journalisation des actions sensibles.</div></div>
+      <div class="vtile" style="background:var(--surface2); border-color:var(--line);"><span class="ic" data-ic="bolt" style="color:var(--gold-deep)"></span><div class="t" style="color:var(--ink)">Rapidité</div><div class="d" style="color:var(--muted)">Dépôt/retrait instantanés en agence, envois immédiats, paiement QR.</div></div>
+      <div class="vtile" style="background:var(--surface2); border-color:var(--line);"><span class="ic" data-ic="wallet" style="color:var(--gold-deep)"></span><div class="t" style="color:var(--ink)">Finance</div><div class="d" style="color:var(--muted)">Épargne, crédit, investissement géré et tontine — un écosystème complet.</div></div>
+    </div>
+
+    <div class="label">Périmètre fonctionnel</div>
+    <p class="body" style="margin-top:0;">L'écosystème couvre <b>14 modules applicatifs</b> côté clients & partenaires et <b>une console back office</b> de 22 modules d'exploitation. Quatre priorités gouvernent chaque décision&nbsp;: <b>simplicité, confiance, rapidité, perception premium</b>.</p>
+    <div class="pageno">03</div>
+  </section>
+
+  <!-- ============ 02 CATALOGUE MODULES ============ -->
+  <section class="sheet" id="s2">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>02 · Catalogue</span></div>
+    <div class="secnum">02</div>
+    <h2 class="sec">Catalogue complet des modules</h2>
+    <p class="lead">Quatorze modules forment l'expérience GODE. Chacun s'appuie sur le même design system et le même moteur de frais & de sécurité.</p>
+    <div class="modgrid" id="modgrid" style="margin-top:26px;"></div>
+    <div class="pageno">04 — 05</div>
+  </section>
+
+  <!-- ============ 03 CARTOGRAPHIE DES RÔLES ============ -->
+  <section class="sheet" id="s3">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>03 · Rôles</span></div>
+    <div class="secnum">03</div>
+    <h2 class="sec">Cartographie des rôles</h2>
+    <p class="lead">Cinq profils interagissent avec l'écosystème, plus l'administration. Chaque profil ne voit que les écrans correspondant à ses droits.</p>
+    <div class="rolewrap" id="rolewrap" style="margin-top:24px;"></div>
+
+    <div class="label">Sous-rôles du back office · principe du moindre privilège</div>
+    <table class="t"><thead><tr><th>Rôle admin</th><th>Périmètre</th><th>Accès complet</th></tr></thead>
+      <tbody>
+        <tr><td class="pm">Super Admin</td><td>Gestion des rôles, paramètres système, tous les modules</td><td>Tout</td></tr>
+        <tr><td class="pm">Finance</td><td>Revenus, tarification, distributions, rapprochements</td><td>Finance · Investir · Rapports</td></tr>
+        <tr><td class="pm">KYC</td><td>Validation des identités, plafonds</td><td>Supervision (KYC)</td></tr>
+        <tr><td class="pm">Crédit</td><td>Octroi, suivi, rééchelonnement, recouvrement</td><td>Services financiers (Crédit)</td></tr>
+        <tr><td class="pm">Support</td><td>Tickets, litiges, relation client</td><td>Support · Notifications</td></tr>
+        <tr><td class="pm">Commercial</td><td>Agents, marchands, flottes</td><td>Services fin. · Transport</td></tr>
+        <tr><td class="pm">Opérations</td><td>Transactions, transport, système</td><td>Supervision · Transport · Système</td></tr>
+      </tbody>
+    </table>
+    <div class="matrix-note">
+      <span><span class="pill pill-green">Complet</span> création & modification</span>
+      <span><span class="pill pill-gold">Lecture</span> consultation seule</span>
+      <span><b style="color:var(--muted2)">—</b> aucun accès</span>
+    </div>
+    <div class="pageno">06</div>
+  </section>
+
+  <!-- ============ 04 PARCOURS ============ -->
+  <section class="sheet" id="s4">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>04 · Parcours</span></div>
+    <div class="secnum">04</div>
+    <h2 class="sec">Parcours utilisateurs</h2>
+    <p class="lead">Les flux bout-en-bout qui structurent l'application. Chaque parcours applique les règles de frais et de sécurité de la section 05.</p>
+    <div class="flow" id="flow" style="margin-top:24px;"></div>
+    <div class="pageno">07</div>
+  </section>
+
+  <!-- ============ 05 RÈGLES MÉTIER ============ -->
+  <section class="sheet" id="s5">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>05 · Règles métier</span></div>
+    <div class="secnum">05</div>
+    <h2 class="sec">Règles métier consolidées</h2>
+    <p class="lead">Les décisions arrêtées qui gouvernent GODE. Elles sont pilotables depuis le back office (Tarification & Paramètres) sans intervention technique.</p>
+
+    <div style="margin-top:22px;">
+      <div class="rule"><div class="rn">R1</div><div class="rb"><div class="rt">Frais GODE standard — 1,5 %</div><div class="rx">Appliqué aux opérations payantes&nbsp;: <b>envoi P2P, paiement marchand, paiement de factures & recharges, billet/course transport, souscription d'investissement et opérations de tontine.</b> Le dépôt et le retrait d'espèces en sont exclus (voir R3).</div></div></div>
+      <div class="rule"><div class="rn">R2</div><div class="rb"><div class="rt">Plafonds KYC</div><div class="rx">Compte <b>Standard</b>&nbsp;: plafond <b>200 000 FCFA</b>. Compte <b>Vérifié</b>&nbsp;: solde max <b>2 000 000 FCFA</b>, cumul mensuel de réception <b>10 000 000 FCFA</b>. La validation KYC fait basculer Standard → Vérifié.</div></div></div>
+      <div class="rule"><div class="rn">R3</div><div class="rb"><div class="rt">Dépôt & retrait d'espèces — gratuits pour le client</div><div class="rx">Le client paie <b>0 franc</b>. La commission agent de <b>0,25 %</b> (dépôt & retrait) est <b>prise en charge par GODE</b>, jamais facturée à l'utilisateur. Cette commission est paramétrable côté back office.</div></div></div>
+      <div class="rule"><div class="rn">R4</div><div class="rb"><div class="rt">Présence physique (anti-fraude)</div><div class="rx">Le dépôt n'est gratuit que si l'application du client est <b>détectée à proximité de l'agent (rayon ≈ 10 m)</b>. Si le bénéficiaire n'est pas physiquement présent, l'opération est <b>requalifiée en Envoi</b> → frais 1,5 %.</div></div></div>
+      <div class="rule"><div class="rn">R5</div><div class="rb"><div class="rt">Tontines</div><div class="rx">Cotisations <b>bloquées automatiquement</b> (séquestre GODE) jusqu'au tour du bénéficiaire. <b>Distribution automatique</b> à l'échéance. Frais de <b>1,5 %</b> sur chaque opération de tontine. Tout litige gèle la cagnotte jusqu'à résolution.</div></div></div>
+      <div class="rule"><div class="rn">R6</div><div class="rb"><div class="rt">Investir</div><div class="rx">Les fonds sont gérés par des <b>partenaires professionnels</b>. GODE assure le <b>suivi et la distribution</b> des gains. <b>Pas d'investissement direct en bourse</b> par l'utilisateur. Frais d'entrée 1,5 % à la souscription.</div></div></div>
+      <div class="rule"><div class="rn">R7</div><div class="rb"><div class="rt">Crédit</div><div class="rx">Micro-crédit adossé au <b>Trust Score</b> GODE (éligibilité dès 60/100). Plafond selon le score. <b>Pénalité de retard 2 %/semaine</b> d'impayé. Rééchelonnement possible côté back office.</div></div></div>
+      <div class="rule"><div class="rn">R8</div><div class="rb"><div class="rt">Transport</div><div class="rx">Paiement par <b>QR</b>, <b>réservation</b> et <b>paiement wallet</b>. Supervision par lignes/opérateurs et <b>gestion de flottes</b> (une flotte n'est pas qu'un bus&nbsp;: bus, taxis, motos, logistique, transport privé).</div></div></div>
+    </div>
+
+    <div class="callout green"><span class="ic" data-ic="shield"></span><div><b>Règle protégée.</b> Dépôt & retrait restent gratuits pour le client en toute circonstance ; la commission agent 0,25 % ne peut jamais être répercutée à l'utilisateur.</div></div>
+    <div class="pageno">08</div>
+  </section>
+
+  <!-- ============ 06 TARIFS & PLAFONDS ============ -->
+  <section class="sheet" id="s6">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>06 · Tarifs & plafonds</span></div>
+    <div class="secnum">06</div>
+    <h2 class="sec">Grille tarifaire & plafonds</h2>
+
+    <div class="label">Frais par opération</div>
+    <table class="t"><thead><tr><th>Opération</th><th>Frais client</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td class="pm">Dépôt d'espèces (agent)</td><td><span class="free">0 F · gratuit</span></td><td>Commission 0,25 % prise en charge par GODE</td></tr>
+        <tr><td class="pm">Retrait d'espèces (agent)</td><td><span class="free">0 F · gratuit</span></td><td>Commission 0,25 % prise en charge par GODE</td></tr>
+        <tr><td class="pm">Envoi P2P</td><td><span class="fee">1,5 %</span></td><td>À l'expéditeur</td></tr>
+        <tr><td class="pm">Paiement marchand (QR)</td><td><span class="fee">1,5 %</span></td><td>Commission marchand</td></tr>
+        <tr><td class="pm">Factures & recharges</td><td><span class="fee">1,5 %</span></td><td>Services partenaires</td></tr>
+        <tr><td class="pm">Transport (billet / course)</td><td><span class="fee">1,5 %</span></td><td>Paiement wallet / QR</td></tr>
+        <tr><td class="pm">Tontine (par opération)</td><td><span class="fee">1,5 %</span></td><td>Cotisation & distribution</td></tr>
+        <tr><td class="pm">Investissement (souscription)</td><td><span class="fee">1,5 %</span></td><td>Frais d'entrée fonds</td></tr>
+        <tr><td class="pm">Crédit · pénalité de retard</td><td><span class="fee">2 % / sem.</span></td><td>Sur montant impayé</td></tr>
+      </tbody>
+    </table>
+
+    <div class="label">Plafonds par niveau KYC</div>
+    <table class="t"><thead><tr><th>Niveau</th><th>Solde maximum</th><th>Réception / mois</th><th>Conditions</th></tr></thead>
+      <tbody>
+        <tr><td class="pm">Standard</td><td class="num">200 000 F</td><td class="num">—</td><td>Compte non vérifié</td></tr>
+        <tr><td class="pm">Vérifié</td><td class="num">2 000 000 F</td><td class="num">10 000 000 F</td><td>Après validation KYC (pièce + selfie)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout gold"><span class="ic" data-ic="sliders"></span><div>Toute la grille est <b>modifiable sans code</b> depuis le back office (module <b>Tarification</b>), avec journalisation dans Audit & Sécurité.</div></div>
+    <div class="pageno">09</div>
+  </section>
+
+  <!-- ============ 07 BACK OFFICE ============ -->
+  <section class="sheet" id="s7">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>07 · Back Office</span></div>
+    <div class="secnum">07</div>
+    <h2 class="sec">Back Office — console d'exploitation</h2>
+    <p class="lead">Une console unique pilote l'ensemble de l'écosystème, organisée en sept sections. Toutes les actions sensibles sont journalisées.</p>
+    <div id="bogrid" style="margin-top:24px; display:flex; flex-direction:column; gap:16px;"></div>
+    <div class="pageno">10</div>
+  </section>
+
+  <!-- ============ 08 ÉCRANS ============ -->
+  <section class="sheet" id="s8">
+    <div class="rh"><svg class="lg" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span>GODE Master Specification</span><span class="sp"></span><span>08 · Écrans</span></div>
+    <div class="secnum">08</div>
+    <h2 class="sec">Inventaire des écrans livrés</h2>
+    <p class="lead">Les maquettes haute-fidélité produites à ce jour, fidèles à l'identité GODE (Jost en substitut de Campton).</p>
+    <div class="scrgrid" id="scrgrid" style="margin-top:24px;"></div>
+
+    <div class="divider"></div>
+    <p class="endnote">GODE Master Specification · V1 — Juin 2026 · Document de référence officiel.<br>Maquettes en <b>Jost</b> (substitut de <b>Campton</b>) · données de démonstration · performances d'investissement illustratives.<br>Confidentiel — diffusion restreinte.</p>
+    <div class="pageno">11</div>
+  </section>
+
+</div>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#15140F"/><path d="M 68 40 A 22 22 0 1 0 68 60" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="48" y="46" width="26" height="9" rx="4.5" fill="#D4AF37"/></svg>
+</template>
+
+<script src="gode-icons.js"></script>
+<script>
+  const MODULES = [
+    {ic:'wallet', nm:'Wallet', rl:'Cœur · utilisateur', ds:'Portefeuille principal — solde, dépôt, retrait, envoi & réception, carte noire premium, historique unifié.', scr:['Accueil','Carte','Historique']},
+    {ic:'user-plus', nm:'Agents', rl:'Réseau cash', ds:'Cash-in / cash-out d\'espèces. Dépôt & retrait gratuits pour le client ; commission agent 0,25 % portée par GODE. Détection de présence ≤ 10 m.', scr:['Cash-in','Cash-out','Clientèle']},
+    {ic:'store', nm:'Marchands', rl:'Acceptation', ds:'Encaissement par QR GODE. Paiement marchand à 1,5 %. Suivi du chiffre d\'affaires et des paiements.', scr:['QR','Encaissement','Historique']},
+    {ic:'lock', nm:'Coffres', rl:'Épargne', ds:'Tirelires numériques — coffre libre, à objectif, verrouillé, commun et arrondi automatique. Progression vers l\'objectif.', scr:['Coffres','Objectif','Verrouillé']},
+    {ic:'users', nm:'Tontines', rl:'Épargne collective', ds:'Tontine digitale — cagnottes séquestrées, rotation des bénéficiaires, distribution automatique, 1,5 % par opération.', scr:['Cagnotte','Rotation','Membres']},
+    {ic:'card', nm:'Crédit', rl:'Financement', ds:'Micro-prêts adossés au Trust Score (mini-prêt express, avance salaire, avance tontine). Pénalité de retard 2 %/sem.', scr:['Éligibilité','Demande','Échéancier']},
+    {ic:'chart', nm:'Investir', rl:'Placement', ds:'Fonds gérés par partenaires professionnels. GODE assure suivi & distribution. Pas d\'investissement direct. Souscription 1,5 %.', scr:['Fonds','Portefeuille','Distribution']},
+    {ic:'bus', nm:'Transport', rl:'Mobilité', ds:'Bus urbains, taxi, moto-taxi, interurbain. Réservation, billet & paiement wallet/QR.', scr:['Lignes','Réservation','Billet QR']},
+    {ic:'building', nm:'Flottes', rl:'Partenaire pro', ds:'Sociétés de bus, taxis, motos, logistique, transport privé. Véhicules, chauffeurs, revenus, QR.', scr:['Flotte','Chauffeurs','Revenus']},
+    {ic:'gauge', nm:'Insights', rl:'Pilotage perso', ds:'Analyse des dépenses & revenus de l\'utilisateur — catégories, tendances, budget.', scr:['Dépenses','Tendances']},
+    {ic:'receipt', nm:'Factures', rl:'Services', ds:'Paiement de factures & recharges (énergie, eau, télécom). Frais 1,5 %.', scr:['Factures','Recharges']},
+    {ic:'sliders', nm:'Paramètres', rl:'Compte', ds:'Profil, sécurité (PIN, 2FA), KYC, préférences et limites du compte.', scr:['Profil','Sécurité','KYC']},
+    {ic:'message', nm:'Support', rl:'Relation client', ds:'Tickets, litiges et FAQ. Suivi par statut et catégorie.', scr:['Tickets','Litiges','FAQ']},
+    {ic:'grid', nm:'Back Office', rl:'Exploitation', ds:'Console d\'administration de tout l\'écosystème — 22 modules en 7 sections. Voir section 07.', scr:['Dashboard','22 modules']}
+  ];
+  const ROLES = [
+    {ic:'user', nm:'Utilisateur', rd:'Le client final de l\'application GODE', caps:['Wallet','Tontine','Coffre','Crédit','Investir','Transport','Factures']},
+    {ic:'user-plus', nm:'Agent', rd:'Point de cash physique du réseau GODE', caps:['Dépôt','Retrait','Gestion clientèle','Historique','Commissions']},
+    {ic:'store', nm:'Marchand', rd:'Commerce acceptant les paiements GODE', caps:['Encaissement','Historique','QR']},
+    {ic:'building', nm:'Gestionnaire de flotte', rd:'Opérateur de transport partenaire', caps:['Chauffeurs','Véhicules','Revenus','QR']},
+    {ic:'shield', nm:'Administrateur', rd:'Supervision globale via le back office', caps:['Supervision globale','7 sous-rôles','Audit']}
+  ];
+  const FLOWS = [
+    {ic:'shield', nm:'Onboarding & KYC', fee:'gratuit', steps:['Téléphone','OTP','Création PIN','Pièce + selfie','Compte Vérifié']},
+    {ic:'deposit', nm:'Dépôt d\'espèces', fee:'0 F', steps:['Agent','Présence ≤ 10 m','Montant','Crédit instantané']},
+    {ic:'withdraw', nm:'Retrait d\'espèces', fee:'0 F', steps:['Code retrait','Agent','Remise espèces','Débit wallet']},
+    {ic:'send', nm:'Envoi P2P', fee:'1,5 %', steps:['Bénéficiaire','Montant','PIN','Transfert immédiat']},
+    {ic:'qr', nm:'Paiement marchand', fee:'1,5 %', steps:['Scan QR','Montant','PIN','Reçu']},
+    {ic:'users', nm:'Tontine', fee:'1,5 %', steps:['Cotisation','Séquestre','Tour','Distribution auto']},
+    {ic:'card', nm:'Crédit', fee:'selon score', steps:['Trust Score','Demande','Octroi','Échéancier']},
+    {ic:'chart', nm:'Investir', fee:'1,5 %', steps:['Choix du fonds','Souscription','Suivi','Distribution']}
+  ];
+  const BO_SECTIONS = [
+    {t:'Supervision', items:['Dashboard','Utilisateurs','KYC','Agents','Marchands']},
+    {t:'Services financiers', items:['Transactions','Coffres','Tontines','Crédit','Investissements','Fonds']},
+    {t:'Transport', items:['Transport','Flottes']},
+    {t:'Finance', items:['Finance GODE','Tarification']},
+    {t:'Risque', items:['Fraude & Alertes','Audit & Sécurité']},
+    {t:'Exploitation', items:['Notifications','Rapports','Rôles & Permissions']},
+    {t:'Système', items:['Paramètres','Support']}
+  ];
+  const SCREENS = [
+    ['Onboarding & Auth','shield','GODE V3 - Onboarding & Auth'],
+    ['Wallet · Accueil','wallet','GODE V2 · V3'],
+    ['Coffre','lock','GODE V3 - Coffre'],
+    ['Tontine','users','GODE V3 - Tontine'],
+    ['Crédit','card','GODE V3 - Crédit'],
+    ['Investir','chart','GODE V3 - Investir'],
+    ['Transport','bus','GODE V3 - Transport'],
+    ['Flotte Transport','building','GODE V3 - Flotte Transport'],
+    ['Factures','receipt','GODE V3 - Factures'],
+    ['Insights','gauge','GODE V3 - Insights'],
+    ['Profil','sliders','GODE V3 - Profil'],
+    ['Marchands','store','GODE V3 - Marchands'],
+    ['Agents','user-plus','GODE V3 - Agents'],
+    ['Admin','grid','GODE V3 - Admin'],
+    ['Admin Investir','chart','GODE V3 - Admin Investir'],
+    ['Back Office','grid','GODE V3 - Back Office'],
+    ['Écrans métier','copy','GODE V3 - Écrans métier'],
+    ['Propositions Logo','bookmark','GODE - Propositions Logo']
+  ];
+
+  document.getElementById('modgrid').innerHTML = MODULES.map((m,i)=>`
+    <div class="modcard">
+      <div class="hd"><div class="mi"><span class="ic" data-ic="${m.ic}"></span></div><div><div class="nm">${m.nm}</div><div class="rl">${String(i+1).padStart(2,'0')} · ${m.rl}</div></div></div>
+      <div class="ds">${m.ds}</div>
+      <div class="scr">${m.scr.map(s=>`<span>${s}</span>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('rolewrap').innerHTML = ROLES.map(r=>`
+    <div class="rolerow">
+      <div class="ri"><span class="ic" data-ic="${r.ic}"></span></div>
+      <div style="flex:1; min-width:0;"><div class="rn">${r.nm}</div><div class="rd">${r.rd}</div>
+        <div class="caps">${r.caps.map(c=>`<span>${c}</span>`).join('')}</div></div>
+    </div>`).join('');
+
+  document.getElementById('flow').innerHTML = FLOWS.map(f=>`
+    <div class="jcard">
+      <div class="jh"><div class="ji"><span class="ic" data-ic="${f.ic}"></span></div><div class="jt">${f.nm}</div>
+        <div class="jf"><span class="pill ${f.fee==='0 F'||f.fee==='gratuit'?'pill-green':'pill-gold'}">${f.fee==='0 F'||f.fee==='gratuit'?'Gratuit':'Frais '+f.fee}</span></div></div>
+      <div class="steps">${f.steps.map((s,i)=>`${i>0?'<span class="arr">→</span>':''}<div class="step"><span class="sn">${i+1}</span><span class="st">${s}</span></div>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('bogrid').innerHTML = BO_SECTIONS.map(s=>`
+    <div>
+      <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-deep); margin-bottom:9px;">${s.t}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">${s.items.map(it=>`<span style="font-size:13px; font-weight:600; background:var(--surface2); border:1px solid var(--line); color:var(--ink2); padding:8px 13px; border-radius:10px;">${it}</span>`).join('')}</div>
+    </div>`).join('');
+
+  document.getElementById('scrgrid').innerHTML = SCREENS.map(s=>`
+    <div class="scritem"><div class="si"><span class="ic" data-ic="${s[1]}"></span></div><div style="min-width:0;"><div class="sn">${s[0]}</div><div class="sx">${s[2]}</div></div></div>`).join('');
+
+  if(window.injectIcons) window.injectIcons(document.body);
+</script>
+</body>
+</html>

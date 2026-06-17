@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Onboarding & Auth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  /* view router */
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:16px 20px calc(18px + env(safe-area-inset-bottom)); }
+  .hint{ font-size:12.5px; color:var(--muted); text-align:center; margin-top:14px; }
+  .hint b{ color:var(--gold-deep); font-weight:700; cursor:pointer; }
+  .topnav{ display:flex; align-items:center; padding:8px 16px 0; min-height:40px; }
+  .topnav .bk{ cursor:pointer; }
+  .topnav .skip{ margin-left:auto; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; padding:8px 4px; }
+
+  /* WELCOME */
+  .wel{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 26px; }
+  .wel-hero{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; }
+  .wel-card{ width:230px; border-radius:24px; padding:20px; color:#fff; position:relative; overflow:hidden; transform:rotate(-4deg);
+    background:radial-gradient(120% 90% at 85% -10%, rgba(212,175,55,.32), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);
+    box-shadow:0 34px 56px -24px rgba(20,16,6,.66), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .wel-card .top{ display:flex; align-items:center; gap:8px; }
+  .wel-card .num{ font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:rgba(255,255,255,.55); margin-top:24px; }
+  .wel-card .bal{ font-family:var(--display); font-weight:600; font-size:25px; margin-top:4px; }
+  .wel-card .bal .cur{ font-size:13px; color:var(--gold); }
+  .wel-logobig{ width:74px; height:74px; margin-bottom:22px; filter:drop-shadow(0 16px 26px rgba(20,16,6,.28)); }
+  .wel h1{ font-family:var(--display); font-weight:600; font-size:30px; letter-spacing:-.02em; margin-top:6px; }
+  .wel p.tag{ font-size:15px; color:var(--muted); margin-top:10px; max-width:280px; line-height:1.55; }
+  .wel .wordmark{ font-size:20px; }
+
+  /* ONBOARDING */
+  .onb-stage{ flex:1; display:flex; flex-direction:column; }
+  .onb-track{ flex:1; display:flex; transition:transform .42s cubic-bezier(.22,1,.36,1); }
+  .onb-slide{ min-width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; padding:6px 30px 0; }
+  .onb-art{ flex:1; display:flex; align-items:center; justify-content:center; width:100%; min-height:240px; }
+  .onb-title{ font-family:var(--display); font-weight:600; font-size:25px; letter-spacing:-.015em; }
+  .onb-sub{ font-size:14.5px; color:var(--muted); margin-top:10px; line-height:1.55; max-width:300px; padding-bottom:8px; }
+  .dots{ display:flex; gap:8px; justify-content:center; padding:16px 0 4px; }
+  .dots i{ width:7px; height:7px; border-radius:50%; background:var(--line2); transition:.3s; }
+  .dots i.on{ width:22px; border-radius:6px; background:var(--gold); }
+
+  /* onboarding art pieces */
+  .art-card{ width:200px; border-radius:22px; padding:18px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 85% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);
+    box-shadow:0 30px 50px -24px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .art-card .row2{ display:flex; gap:8px; margin-top:16px; }
+  .art-chip{ flex:1; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px 0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; color:rgba(255,255,255,.7); }
+  .art-chip .ic{ width:20px; height:20px; color:var(--gold); }
+  .upgrade{ display:flex; align-items:center; gap:14px; }
+  .upgrade .pill-big{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; text-align:left; box-shadow:0 12px 24px -16px rgba(20,16,6,.35); }
+  .upgrade .pill-big .k{ font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .upgrade .pill-big .v{ font-family:var(--display); font-weight:600; font-size:21px; font-variant-numeric:tabular-nums; }
+  .upgrade .pill-big.lo .v{ color:var(--muted2); }
+  .upgrade .pill-big.hi{ background:#15140F; border-color:#15140F; }
+  .upgrade .pill-big.hi .v{ color:#fff; } .upgrade .pill-big.hi .k{ color:var(--gold); }
+  .upgrade .arrowc{ width:42px;height:42px;border-radius:50%;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--gold-deep);flex:0 0 auto; }
+  .shieldwrap{ position:relative; }
+  .shieldwrap .sh{ width:96px;height:96px;border-radius:28px;background:#15140F;display:flex;align-items:center;justify-content:center;color:var(--gold); box-shadow:0 26px 44px -22px rgba(20,16,6,.6); }
+  .shieldwrap .sh .ic{ width:48px; height:48px; }
+  .agentmap{ width:236px; height:200px; border-radius:22px; background:var(--surface2); border:1px solid var(--line); position:relative; overflow:hidden;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:30px 30px; background-color:var(--surface2); }
+  .pin{ position:absolute; width:30px; height:30px; border-radius:50% 50% 50% 2px; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 14px -6px rgba(20,16,6,.5); }
+  .pin .ic{ transform:rotate(-45deg); width:15px; height:15px; }
+  .pin.gold{ background:var(--gold); color:#15140F; } .pin.ink{ background:#15140F; color:var(--gold); }
+
+  /* phone entry */
+  .auth-h{ padding:4px 24px 0; }
+  .auth-h h2{ font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:-.02em; }
+  .auth-h p{ font-size:14px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  .phonefield{ display:flex; align-items:center; gap:12px; margin:22px 24px 0; background:var(--surface2); border:1.5px solid var(--line); border-radius:16px; padding:0 16px; height:62px; }
+  .phonefield.focus{ border-color:var(--gold); background:#fff; box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+  .phonefield .cc{ display:flex; align-items:center; gap:8px; padding-right:13px; border-right:1px solid var(--line2); }
+  .phonefield .flag{ width:26px; height:18px; border-radius:3px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 0 0 1px rgba(0,0,0,.05); }
+  .phonefield .flag i{ flex:1; } .flag .g{ background:#009543; } .flag .y{ background:#FBDE4A; } .flag .r{ background:#DC241F; }
+  .phonefield .cc b{ font-weight:700; font-size:15px; }
+  .phonefield .num{ font-family:var(--display); font-weight:500; font-size:23px; letter-spacing:.02em; font-variant-numeric:tabular-nums; flex:1; color:var(--ink); }
+  .phonefield .num.ph{ color:var(--muted2); }
+  .phonefield .caret{ width:2px; height:26px; background:var(--gold); animation:blink 1.1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .cgu{ display:flex; align-items:flex-start; gap:11px; margin:18px 24px 0; cursor:pointer; }
+  .cgu .box{ width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px;transition:.2s; }
+  .cgu.on .box{ background:var(--ink); border-color:var(--ink); }
+  .cgu .box .ic{ width:14px;height:14px; opacity:0; } .cgu.on .box .ic{ opacity:1; }
+  .cgu .t{ font-size:12.5px; color:var(--muted); line-height:1.5; } .cgu .t b{ color:var(--ink2); font-weight:700; }
+
+  /* keypad */
+  .keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:6px 26px 2px; }
+  .key{ height:52px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:500; font-size:23px; color:var(--ink); border-radius:14px; cursor:pointer; user-select:none; }
+  .key:active{ background:var(--bg2); }
+  .key .ic{ width:23px; height:23px; }
+
+  /* OTP */
+  .otp{ display:flex; gap:11px; justify-content:center; margin:26px 24px 0; }
+  .otp .cell{ flex:1; max-width:54px; height:64px; border-radius:15px; background:var(--surface2); border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:600; font-size:27px; font-variant-numeric:tabular-nums; }
+  .otp .cell.fill{ border-color:var(--ink); background:#fff; }
+  .otp .cell.cur{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+  .otp .cell.err{ border-color:var(--red); background:var(--red-soft); animation:shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+  .resend{ text-align:center; font-size:13px; color:var(--muted); margin-top:20px; }
+  .resend b{ color:var(--gold-deep); font-weight:700; }
+  .resend .live{ color:var(--ink2); font-weight:700; font-variant-numeric:tabular-nums; }
+
+  /* handle */
+  .handlefield{ display:flex; align-items:center; gap:4px; margin:22px 24px 0; background:var(--surface2); border:1.5px solid var(--line); border-radius:16px; padding:0 16px; height:62px; }
+  .handlefield.ok{ border-color:var(--green); }
+  .handlefield.taken{ border-color:var(--red); }
+  .handlefield .at{ font-family:var(--display); font-weight:600; font-size:23px; color:var(--gold-deep); }
+  .handlefield .val{ font-family:var(--display); font-weight:500; font-size:22px; flex:1; color:var(--ink); }
+  .handlefield .val.ph{ color:var(--muted2); }
+  .handlefield .status .ic{ width:22px; height:22px; }
+  .handlefield .status.ok{ color:var(--green-deep); } .handlefield .status.taken{ color:var(--red); }
+  .availtxt{ font-size:12.5px; margin:10px 24px 0; min-height:18px; }
+  .availtxt.ok{ color:var(--green-deep); } .availtxt.taken{ color:var(--red); }
+  .sugglabel{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:22px 24px 10px; }
+  .suggs{ display:flex; flex-wrap:wrap; gap:8px; margin:0 24px; }
+  .sugg{ background:var(--surface); border:1px solid var(--line2); border-radius:11px; padding:9px 13px; font-size:13.5px; font-weight:600; cursor:pointer; color:var(--ink2); }
+  .sugg:hover{ border-color:var(--ink); }
+  .sugg b{ color:var(--gold-deep); }
+
+  /* success */
+  .succwrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px 28px; }
+  .succmark{ width:104px; height:104px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:24px; position:relative; background:var(--green-soft); color:var(--green-deep); }
+  .succmark .ic{ width:50px; height:50px; }
+  .succmark::after{ content:""; position:absolute; inset:-11px; border-radius:50%; border:1.5px solid currentColor; opacity:.25; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 4 <b>● Onboarding & Auth</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Première impression : du splash au @handle</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="bolt"></span>Découverte</div>
+      <div class="chips"><div class="chip" data-go="welcome">Welcome</div><div class="chip" data-go="onb">Onboarding</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="user-plus"></span>Accès</div>
+      <div class="chips"><div class="chip" data-go="register">Inscription</div><div class="chip" data-go="login">Connexion</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="shield"></span>Vérification</div>
+      <div class="chips"><div class="chip" data-go="verify">Code OTP</div><div class="chip" data-go="choose">Choix @handle</div><div class="chip" data-go="done">Bienvenue</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ WELCOME ============ -->
+        <div class="view on" id="welcome" data-screen-label="Welcome">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="wel">
+            <div class="wel-hero">
+              <div class="wel-card">
+                <div class="top"><svg style="width:22px;height:22px" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span class="wordmark" style="font-size:12px; color:#fff;">GODE</span></div>
+                <div class="num">•• •• •• 4242</div>
+                <div class="bal">285 000 <span class="cur">FCFA</span></div>
+              </div>
+              <svg class="wel-logobig" viewBox="0 0 100 100" style="margin-top:46px;"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+              <h1>Votre argent,<br>version premium.</h1>
+              <p class="tag">Envoyez, recevez et payez en quelques secondes. Le portefeuille mobile pensé pour le Congo.</p>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="onb"><span class="ic" data-ic="arrow-right"></span>Découvrir GODE</button>
+            <div class="hint">Déjà membre ? <b data-go="login">Se connecter</b></div>
+          </div>
+        </div>
+
+        <!-- ============ ONBOARDING ============ -->
+        <div class="view" id="onb" data-screen-label="Onboarding">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="topnav"><div class="bk tap" data-back="welcome"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="skip" data-go="register">Passer</div></div>
+          <div class="onb-stage">
+            <div class="onb-track" id="onbTrack">
+              <!-- slide 1 -->
+              <div class="onb-slide">
+                <div class="onb-art">
+                  <div class="art-card">
+                    <div class="top" style="display:flex;align-items:center;gap:8px;"><svg style="width:20px;height:20px" viewBox="0 0 100 100"><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg><span class="wordmark" style="font-size:11px;color:#fff;">GODE</span></div>
+                    <div style="font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.5);margin-top:18px;">SOLDE</div>
+                    <div style="font-family:var(--display);font-weight:600;font-size:22px;margin-top:3px;">285 000 <span style="font-size:12px;color:var(--gold)">FCFA</span></div>
+                    <div class="row2"><div class="art-chip"><span class="ic" data-ic="send"></span>Envoyer</div><div class="art-chip"><span class="ic" data-ic="receive"></span>Recevoir</div><div class="art-chip"><span class="ic" data-ic="qr"></span>Scanner</div></div>
+                  </div>
+                </div>
+                <div class="onb-title">Tout votre argent, en un geste</div>
+                <div class="onb-sub">Envoyez, recevez et payez en quelques secondes. Sans paperasse, sans agence.</div>
+              </div>
+              <!-- slide 2 -->
+              <div class="onb-slide">
+                <div class="onb-art">
+                  <div class="upgrade">
+                    <div class="pill-big lo"><div class="k">Standard</div><div class="v">200 K</div></div>
+                    <div class="arrowc"><span class="ic" data-ic="arrow-right"></span></div>
+                    <div class="pill-big hi"><div class="k">Vérifié</div><div class="v">2 M</div></div>
+                  </div>
+                </div>
+                <div class="onb-title">Déplafonné en 2 minutes</div>
+                <div class="onb-sub">Vérifiez votre identité 100% en ligne et passez à 2 000 000 FCFA, jusqu'à 10 M reçus par mois.</div>
+              </div>
+              <!-- slide 3 -->
+              <div class="onb-slide">
+                <div class="onb-art">
+                  <div class="agentmap">
+                    <div class="pin gold" style="top:40px;left:54px;"><span class="ic" data-ic="store"></span></div>
+                    <div class="pin ink" style="top:96px;left:150px;"><span class="ic" data-ic="store"></span></div>
+                    <div class="pin ink" style="top:132px;left:64px;"><span class="ic" data-ic="store"></span></div>
+                    <div class="pin gold" style="top:62px;left:174px;"><span class="ic" data-ic="store"></span></div>
+                  </div>
+                </div>
+                <div class="onb-title">Un agent GODE près de chez vous</div>
+                <div class="onb-sub">Déposez et retirez du cash dans des centaines de points partout au Congo.</div>
+              </div>
+            </div>
+            <div class="dots" id="onbDots"><i class="on"></i><i></i><i></i></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="onbNext">Suivant<span class="ic" data-ic="arrow-right"></span></button>
+            <div class="hint">Déjà membre ? <b data-go="login">Se connecter</b></div>
+          </div>
+        </div>
+
+        <!-- ============ INSCRIPTION ============ -->
+        <div class="view" id="register" data-screen-label="Inscription">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="topnav"><div class="bk tap" data-back="onb"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div></div>
+          <div class="vbody">
+            <div class="auth-h"><h2>Créer mon compte</h2><p>Entrez votre numéro mobile. Nous vous enverrons un code de vérification par SMS.</p></div>
+            <div class="phonefield focus" id="regField">
+              <div class="cc"><div class="flag"><i class="g"></i><i class="y"></i><i class="r"></i></div><b>+242</b></div>
+              <div class="num ph" id="regPhone">06 000 00 00</div>
+              <div class="caret"></div>
+            </div>
+            <div class="cgu" id="cgu"><div class="box"><span class="ic" data-ic="check"></span></div><div class="t">J'accepte les <b>Conditions d'utilisation</b> et la <b>Politique de confidentialité</b> de GODE.</div></div>
+          </div>
+          <div class="keys" data-pad="reg">
+            <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+            <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+            <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+            <div class="key" style="visibility:hidden">·</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+          </div>
+          <div class="vfoot" style="padding-top:4px;">
+            <button class="btn btn-ink tap" id="regSubmit" disabled>Recevoir mon code</button>
+            <div class="hint">J'ai déjà un compte · <b data-go="login">Se connecter</b></div>
+          </div>
+        </div>
+
+        <!-- ============ CONNEXION ============ -->
+        <div class="view" id="login" data-screen-label="Connexion">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="topnav"><div class="bk tap" data-back="welcome"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div></div>
+          <div class="vbody">
+            <div class="auth-h"><h2>Bon retour 👋</h2><p>Connectez-vous avec le numéro associé à votre compte GODE.</p></div>
+            <div class="phonefield focus" id="logField">
+              <div class="cc"><div class="flag"><i class="g"></i><i class="y"></i><i class="r"></i></div><b>+242</b></div>
+              <div class="num ph" id="logPhone">06 000 00 00</div>
+              <div class="caret"></div>
+            </div>
+          </div>
+          <div class="keys" data-pad="log">
+            <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+            <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+            <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+            <div class="key" style="visibility:hidden">·</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+          </div>
+          <div class="vfoot" style="padding-top:4px;">
+            <button class="btn btn-ink tap" id="logSubmit" disabled>Recevoir mon code</button>
+            <div class="hint">Nouveau sur GODE ? · <b data-go="register">Créer un compte</b></div>
+          </div>
+        </div>
+
+        <!-- ============ CODE OTP ============ -->
+        <div class="view" id="verify" data-screen-label="Code OTP">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="topnav"><div class="bk tap" id="verifyBack"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div></div>
+          <div class="vbody">
+            <div class="auth-h"><h2>Entrez le code</h2><p>Code à 5 chiffres envoyé par SMS au <b style="color:var(--ink2);font-weight:700;" id="verifyNum">+242 06 44 55 66</b>.</p></div>
+            <div class="otp" id="otp">
+              <div class="cell cur"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            </div>
+            <div class="resend" id="resend">Renvoyer le code dans <span class="live" id="timer">0:45</span></div>
+          </div>
+          <div class="keys" data-pad="otp">
+            <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+            <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+            <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+            <div class="key" style="visibility:hidden">·</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+          </div>
+          <div class="vfoot" style="padding-top:4px;"><div class="hint">Astuce : le code de démo est <b id="demoFill">5&nbsp;5&nbsp;5&nbsp;5&nbsp;5</b> — touchez pour remplir.</div></div>
+        </div>
+
+        <!-- ============ CHOIX @HANDLE ============ -->
+        <div class="view" id="choose" data-screen-label="Choix du @handle">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="topnav"><div class="bk tap" data-back="verify"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div></div>
+          <div class="vbody">
+            <div class="auth-h"><h2>Choisissez votre @handle</h2><p>C'est votre identité GODE : vos proches l'utilisent pour vous envoyer de l'argent en un instant.</p></div>
+            <div class="handlefield" id="hField">
+              <span class="at">@</span><div class="val ph" id="hVal">votre.nom</div><div class="status" id="hStatus"></div>
+            </div>
+            <div class="availtxt" id="avail"></div>
+            <div class="sugglabel">Suggestions</div>
+            <div class="suggs" id="suggs">
+              <div class="sugg" data-h="john.kiaz">@<b>john.kiaz</b></div>
+              <div class="sugg" data-h="jkiaz">@<b>jkiaz</b></div>
+              <div class="sugg" data-h="john242">@<b>john242</b></div>
+              <div class="sugg" data-h="kiaz.j">@<b>kiaz.j</b></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="hSubmit" disabled>Continuer</button>
+            <div class="hint">Vous pourrez le modifier plus tard dans votre profil.</div>
+          </div>
+        </div>
+
+        <!-- ============ BIENVENUE ============ -->
+        <div class="view" id="done" data-screen-label="Bienvenue">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="succwrap">
+            <div class="succmark"><span class="ic" data-ic="check"></span></div>
+            <div style="font-family:var(--display); font-weight:600; font-size:27px; letter-spacing:-.01em;">Bienvenue sur GODE</div>
+            <div style="color:var(--muted); font-size:14.5px; margin-top:10px; max-width:280px;">Votre compte <b style="color:var(--gold-deep); font-weight:700;" id="doneHandle">@john.kiaz</b> est prêt. Il ne reste qu'à l'alimenter.</div>
+            <div style="margin-top:24px; width:100%; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 16px; display:flex; gap:11px; align-items:flex-start; text-align:left;">
+              <span class="ic" data-ic="shield" style="width:20px;height:20px;color:var(--gold-deep);flex:0 0 auto;margin-top:1px;"></span>
+              <div style="font-size:13px; color:var(--ink2);">Compte <b>Standard</b> · plafond 200 000 FCFA. Vérifiez votre identité pour passer à <b>2 000 000 FCFA</b>.</div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <a class="btn btn-gold tap" href="GODE V2.html" style="text-decoration:none;"><span class="ic" data-ic="wallet"></span>Entrer dans mon wallet</a>
+            <div class="hint">Vous y êtes presque — bienvenue dans la famille GODE.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Une première impression premium.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="bolt"></span><div><b>Welcome + Onboarding</b> : splash de marque, puis 3 promesses (instantané, déplafonnement KYC, réseau d'agents) avant l'inscription.</div></div>
+        <div class="li"><span class="ic" data-ic="user-plus"></span><div><b>Inscription / Connexion</b> : numéro <b>+242</b> au clavier maison, CGU, envoi du code SMS.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Code OTP</b> : 5 cases, timer de renvoi, vérification du vivant prête pour la suite KYC.</div></div>
+        <div class="li"><span class="ic" data-ic="check-circle"></span><div><b>@handle</b> : identité de réception avec contrôle de disponibilité, puis entrée dans le wallet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const AUTH={ phone:'', mode:'register', otp:'', handle:'' };
+  const notes={
+    welcome:'Une première impression premium.',
+    onb:'Trois promesses avant l\u2019inscription.',
+    register:'Inscription au num\u00e9ro, clavier maison.',
+    login:'Connexion d\u2019un membre existant.',
+    verify:'Code OTP \u00e0 5 chiffres.',
+    choose:'Le @handle, identit\u00e9 de r\u00e9ception.',
+    done:'Compte pr\u00eat \u2014 entr\u00e9e dans le wallet.'
+  };
+
+  // router
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+    if(id==='verify') startTimer();
+    if(id==='onb'){ onbIndex=0; renderOnb(); }
+  }
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-go]'); if(g){ if(g.tagName!=='A') e.preventDefault(); go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); }
+  });
+
+  // toast
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+
+  // ---- ONBOARDING pager ----
+  let onbIndex=0; const track=document.getElementById('onbTrack'); const dots=document.querySelectorAll('#onbDots i'); const onbNext=document.getElementById('onbNext');
+  function renderOnb(){
+    track.style.transform='translateX(-'+(onbIndex*100)+'%)';
+    dots.forEach((d,i)=>d.classList.toggle('on', i===onbIndex));
+    if(onbIndex===2){ onbNext.innerHTML='Créer mon compte<span class="ic" data-ic="arrow-right"></span>'; onbNext.classList.remove('btn-ink'); onbNext.classList.add('btn-gold'); }
+    else { onbNext.innerHTML='Suivant<span class="ic" data-ic="arrow-right"></span>'; onbNext.classList.remove('btn-gold'); onbNext.classList.add('btn-ink'); }
+    window.injectIcons(onbNext);
+  }
+  onbNext.addEventListener('click',()=>{ if(onbIndex<2){ onbIndex++; renderOnb(); } else { go('register'); } });
+
+  // ---- PHONE entry (shared reg/log) ----
+  function fmtPhone(d){ const p=[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean); return p.join(' '); }
+  function renderPhone(){
+    const disp=AUTH.phone? fmtPhone(AUTH.phone):'06 000 00 00';
+    ['regPhone','logPhone'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.textContent=disp; e.classList.toggle('ph', !AUTH.phone); } });
+    const ok=AUTH.phone.length>=9;
+    document.getElementById('regSubmit').disabled=!(ok && cguOn);
+    document.getElementById('logSubmit').disabled=!ok;
+  }
+  function phoneKey(v){ let s=AUTH.phone; if(v==='del') s=s.slice(0,-1); else if(s.length<9) s+=v; AUTH.phone=s; renderPhone(); }
+
+  // ---- CGU ----
+  let cguOn=false; const cgu=document.getElementById('cgu');
+  cgu.addEventListener('click',()=>{ cguOn=!cguOn; cgu.classList.toggle('on',cguOn); renderPhone(); });
+
+  // ---- OTP ----
+  const otpCells=document.querySelectorAll('#otp .cell');
+  function renderOtp(){
+    otpCells.forEach((c,i)=>{ c.textContent=AUTH.otp[i]||''; c.classList.remove('err'); c.classList.toggle('fill', !!AUTH.otp[i]); c.classList.toggle('cur', i===AUTH.otp.length); });
+  }
+  function otpKey(v){
+    if(v==='del'){ AUTH.otp=AUTH.otp.slice(0,-1); renderOtp(); return; }
+    if(AUTH.otp.length>=5) return;
+    AUTH.otp+=v; renderOtp();
+    if(AUTH.otp.length===5){
+      setTimeout(()=>{
+        if(AUTH.otp==='55555'){ showToast('Numéro vérifié ✓'); AUTH.otp=''; renderOtp(); go(AUTH.mode==='register'?'choose':'done'); }
+        else { otpCells.forEach(c=>c.classList.add('err')); showToast('Code incorrect · réessayez'); setTimeout(()=>{ AUTH.otp=''; renderOtp(); },600); }
+      },260);
+    }
+  }
+  // OTP timer
+  let timerInt; function startTimer(){
+    clearInterval(timerInt); let t=45; const tEl=document.getElementById('timer'); const rs=document.getElementById('resend');
+    rs.innerHTML='Renvoyer le code dans <span class="live" id="timer">0:'+String(t).padStart(2,'0')+'</span>';
+    timerInt=setInterval(()=>{ t--; const e=document.getElementById('timer');
+      if(t<=0){ clearInterval(timerInt); rs.innerHTML='Vous n\u2019avez rien reçu ? <b id="resendBtn">Renvoyer le code</b>';
+        const rb=document.getElementById('resendBtn'); if(rb) rb.addEventListener('click',()=>{ showToast('Nouveau code envoyé'); startTimer(); }); }
+      else if(e){ e.textContent='0:'+String(t).padStart(2,'0'); }
+    },1000);
+  }
+  document.getElementById('demoFill').addEventListener('click',()=>{ AUTH.otp='5555'; renderOtp(); setTimeout(()=>otpKey('5'),120); });
+  document.getElementById('verifyBack').addEventListener('click',()=>go(AUTH.mode==='register'?'register':'login'));
+
+  // keypad dispatch
+  document.querySelectorAll('.keys').forEach(pad=>{
+    const which=pad.getAttribute('data-pad');
+    pad.querySelectorAll('.key[data-k]').forEach(k=>k.addEventListener('click',()=>{
+      const v=k.getAttribute('data-k');
+      if(which==='otp') otpKey(v); else phoneKey(v);
+    }));
+  });
+
+  // submit phone -> verify
+  function toVerify(mode){
+    if(mode==='register' && (AUTH.phone.length<9 || !cguOn)) return;
+    if(mode==='login' && AUTH.phone.length<9) return;
+    AUTH.mode=mode; AUTH.otp='';
+    document.getElementById('verifyNum').textContent='+242 '+fmtPhone(AUTH.phone);
+    renderOtp(); go('verify');
+  }
+  document.getElementById('regSubmit').addEventListener('click',()=>toVerify('register'));
+  document.getElementById('logSubmit').addEventListener('click',()=>toVerify('login'));
+
+  // ---- HANDLE ----
+  const taken=['john','admin','gode','test'];
+  const hVal=document.getElementById('hVal'), hField=document.getElementById('hField'), hStatus=document.getElementById('hStatus'), avail=document.getElementById('avail'), hSubmit=document.getElementById('hSubmit');
+  function setHandle(h){
+    AUTH.handle=h;
+    hVal.textContent=h||'votre.nom'; hVal.classList.toggle('ph',!h);
+    hField.classList.remove('ok','taken'); hStatus.className='status'; hStatus.innerHTML=''; avail.className='availtxt'; avail.textContent='';
+    if(!h){ hSubmit.disabled=true; return; }
+    const isTaken=taken.includes(h.toLowerCase());
+    if(isTaken){ hField.classList.add('taken'); hStatus.className='status taken'; hStatus.innerHTML='<span class="ic" data-ic="x"></span>'; avail.className='availtxt taken'; avail.textContent='@'+h+' est déjà pris. Essayez une variante.'; hSubmit.disabled=true; }
+    else { hField.classList.add('ok'); hStatus.className='status ok'; hStatus.innerHTML='<span class="ic" data-ic="check-circle"></span>'; avail.className='availtxt ok'; avail.textContent='@'+h+' est disponible ✓'; hSubmit.disabled=false; }
+    window.injectIcons(hStatus);
+  }
+  document.querySelectorAll('#suggs .sugg').forEach(s=>s.addEventListener('click',()=>setHandle(s.getAttribute('data-h'))));
+  hSubmit.addEventListener('click',()=>{ if(hSubmit.disabled) return; document.getElementById('doneHandle').textContent='@'+AUTH.handle; go('done'); });
+
+  // init
+  renderPhone(); renderOtp(); renderOnb(); window.injectIcons(document.body);
+  go('welcome');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  /* view router */
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div:last-child{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+
+  /* profile header */
+  .phead{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:14px 24px 4px; }
+  .phead .av{ width:88px; height:88px; border-radius:50%; background:linear-gradient(150deg,#E6C658,#C49A28); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:600; font-size:36px; color:#15140F; position:relative; box-shadow:0 16px 30px -14px rgba(196,154,40,.7); }
+  .phead .av .cam{ position:absolute; right:-2px; bottom:-2px; width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; border:3px solid var(--bg); }
+  .phead .av .cam .ic{ width:14px; height:14px; }
+  .phead .nm{ font-family:var(--display); font-weight:600; font-size:23px; margin-top:14px; letter-spacing:-.01em; white-space:nowrap; line-height:1.2; }
+  .phead .hd{ font-family:var(--mono); font-size:13px; color:var(--gold-deep); margin-top:4px; line-height:1.2; }
+  .phead .pills{ display:flex; gap:8px; margin-top:12px; }
+
+  /* KYC banner */
+  .kycban{ display:flex; align-items:center; gap:13px; margin:18px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:18px; padding:15px 16px; cursor:pointer; }
+  .kycban .ic0{ width:42px; height:42px; border-radius:12px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .kycban .ic0 .ic{ width:22px; height:22px; }
+  .kycban .t{ font-weight:700; font-size:14.5px; }
+  .kycban .s{ font-size:12.5px; color:var(--ink2); margin-top:1px; }
+  .kycban .go{ margin-left:auto; color:var(--gold-deep); flex:0 0 auto; }
+
+  /* stat strip */
+  .pstats{ display:flex; gap:9px; padding:16px 16px 0; }
+  .pstats .sc{ flex:1; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px; text-align:center; }
+  .pstats .sc .v{ font-family:var(--display); font-weight:600; font-size:19px; }
+  .pstats .sc .k{ font-size:11px; color:var(--muted); margin-top:2px; }
+
+  /* settings groups */
+  .glabel{ font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:22px 22px 9px; }
+  .group{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:2px 16px; }
+  .item{ display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .item:last-child{ border-bottom:none; }
+  .item .ic0{ width:38px; height:38px; border-radius:11px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink); flex:0 0 auto; }
+  .item .ic0 .ic{ width:20px; height:20px; }
+  .item .ic0.gold{ background:var(--gold-soft); color:var(--gold-deep); }
+  .item .ic0.red{ background:var(--red-soft); color:var(--red); }
+  .item .lbl{ flex:1; min-width:0; }
+  .item .lbl .t{ font-size:14.5px; font-weight:600; }
+  .item .lbl .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .item .val{ font-size:13px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:7px; }
+  .item .go{ color:var(--muted2); flex:0 0 auto; }
+  .item .go .ic{ width:20px; height:20px; }
+  .item .tag{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; background:var(--gold-soft); color:var(--gold-deep); }
+  .frFlag{ width:20px; height:14px; border-radius:2px; overflow:hidden; display:inline-flex; box-shadow:0 0 0 1px rgba(0,0,0,.06); }
+  .frFlag i{ flex:1; } .frFlag .b{ background:#2152A0; } .frFlag .w{ background:#fff; } .frFlag .r{ background:#E1233B; }
+
+  /* switch */
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+
+  .version{ text-align:center; font-size:12px; color:var(--muted2); padding:22px 0 8px; }
+  .version .wordmark{ color:var(--muted); font-size:13px; }
+
+  /* edit fields */
+  .formlbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:18px 24px 8px; }
+  .input{ margin:0 24px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; height:54px; display:flex; align-items:center; padding:0 16px; gap:10px; font-size:15px; }
+  .input.focus{ border-color:var(--gold); background:#fff; box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+  .input .pre{ color:var(--gold-deep); font-weight:700; font-family:var(--display); }
+  .input .v{ flex:1; font-weight:600; } .input .v.ph{ color:var(--muted2); font-weight:500; }
+  .input .ic{ color:var(--muted); width:18px; height:18px; }
+
+  /* referral */
+  .refcard{ margin:8px 16px 0; border-radius:24px; padding:24px 22px; color:#fff; position:relative; overflow:hidden; text-align:center;
+    background:radial-gradient(120% 90% at 85% -10%, rgba(212,175,55,.34), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);
+    box-shadow:0 30px 52px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.18); }
+  .refcard .ic0{ width:54px; height:54px; border-radius:16px; background:rgba(212,175,55,.16); color:var(--gold); display:flex; align-items:center; justify-content:center; margin:0 auto; }
+  .refcard .ic0 .ic{ width:28px; height:28px; }
+  .refcard h2{ font-family:var(--display); font-weight:600; font-size:23px; margin-top:14px; }
+  .refcard p{ font-size:13.5px; color:rgba(255,255,255,.7); margin-top:8px; line-height:1.5; }
+  .refcode{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; background:rgba(255,255,255,.06); border:1px dashed rgba(212,175,55,.4); border-radius:14px; padding:13px 16px; }
+  .refcode .code{ font-family:var(--mono); font-size:19px; font-weight:500; letter-spacing:.12em; color:var(--gold); }
+  .refcode .cp{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#fff; cursor:pointer; }
+  .refcode .cp .ic{ width:15px; height:15px; }
+  .refprog{ margin:16px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .refprog .top{ display:flex; align-items:center; justify-content:space-between; }
+  .refprog .big{ font-family:var(--display); font-weight:600; font-size:24px; }
+  .refprog .big .cur{ font-size:14px; color:var(--gold-deep); }
+  .steprow{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .steprow:last-child{ border-bottom:none; }
+  .steprow .n{ width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-family:var(--display); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .steprow .t{ font-size:13.5px; font-weight:600; } .steprow .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+
+  /* device row */
+  .devrow{ display:flex; align-items:center; gap:13px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .devrow:last-child{ border-bottom:none; }
+  .devrow .ic0{ width:40px; height:40px; border-radius:11px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; }
+  .devrow .t{ font-size:14px; font-weight:600; } .devrow .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 5 <b>● Profil</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Le hub transverse du compte GODE</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="user"></span>Compte</div>
+      <div class="chips"><div class="chip" data-go="profil">Profil</div><div class="chip" data-go="edit">Modifier</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="shield"></span>Réglages</div>
+      <div class="chips"><div class="chip" data-go="secu">Sécurité</div><div class="chip" data-go="ref">Parrainage</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ PROFIL (HUB) ============ -->
+        <div class="view on" id="profil" data-screen-label="Profil">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:17px; margin-left:6px;">Profil</span>
+            <div class="bk tap" data-go="secu" style="margin-left:auto;"><span class="ic" data-ic="settings" style="width:20px;height:20px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="phead">
+              <div class="av tap" data-go="edit">JK<div class="cam"><span class="ic" data-ic="card"></span></div></div>
+              <div class="nm">John Kiaz</div>
+              <div class="hd">@john.kiaz</div>
+              <div class="pills">
+                <span class="pill pill-gold"><span class="ic" data-ic="lock"></span>Non vérifié</span>
+                <span class="pill pill-ink">Membre depuis 2024</span>
+              </div>
+            </div>
+
+            <div class="kycban tap" data-go-ext="GODE V3 - Écrans métier.html">
+              <div class="ic0"><span class="ic" data-ic="shield"></span></div>
+              <div style="flex:1;"><div class="t">Vérifiez votre identité</div><div class="s">Passez à 2 000 000 FCFA · 100% en ligne, 2 min</div></div>
+              <span class="go ic" data-ic="chevron-right" style="width:22px;height:22px"></span>
+            </div>
+
+            <div class="pstats">
+              <div class="sc"><div class="v">142</div><div class="k">Transactions</div></div>
+              <div class="sc"><div class="v">2</div><div class="k">Tontines</div></div>
+              <div class="sc"><div class="v">3</div><div class="k">Parrainés</div></div>
+            </div>
+
+            <div class="glabel">Mon compte</div>
+            <div class="group">
+              <div class="item tap" data-go="edit"><div class="ic0"><span class="ic" data-ic="user"></span></div><div class="lbl"><div class="t">Informations personnelles</div><div class="s">Nom, date de naissance, e-mail</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item tap" data-go="edit"><div class="ic0"><span class="ic" data-ic="qr"></span></div><div class="lbl"><div class="t">Mon @handle</div></div><div class="val">@john.kiaz</div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item tap" data-toast="Coordonnées bancaires"><div class="ic0"><span class="ic" data-ic="card"></span></div><div class="lbl"><div class="t">Coordonnées & IBAN</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item tap" data-toast="Limites & plafonds"><div class="ic0"><span class="ic" data-ic="sliders"></span></div><div class="lbl"><div class="t">Limites & plafonds</div></div><div class="val">Standard</div><span class="go ic" data-ic="chevron-right"></span></div>
+            </div>
+
+            <div class="glabel">Sécurité & confidentialité</div>
+            <div class="group">
+              <div class="item tap" data-go="secu"><div class="ic0"><span class="ic" data-ic="lock"></span></div><div class="lbl"><div class="t">Code PIN & connexion</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div class="lbl"><div class="t">Déverrouillage biométrique</div><div class="s">Face ID / empreinte</div></div><div class="sw on" data-sw></div></div>
+              <div class="item tap" data-go="secu"><div class="ic0"><span class="ic" data-ic="phone"></span></div><div class="lbl"><div class="t">Appareils connectés</div></div><div class="val">2</div><span class="go ic" data-ic="chevron-right"></span></div>
+            </div>
+
+            <div class="glabel">Préférences</div>
+            <div class="group">
+              <div class="item"><div class="ic0"><span class="ic" data-ic="bell"></span></div><div class="lbl"><div class="t">Notifications</div></div><div class="sw on" data-sw></div></div>
+              <div class="item tap" data-toast="Choix de la langue"><div class="ic0"><span class="ic" data-ic="message"></span></div><div class="lbl"><div class="t">Langue</div></div><div class="val"><span class="frFlag"><i class="b"></i><i class="w"></i><i class="r"></i></span>Français</div><span class="go ic" data-ic="chevron-right"></span></div>
+            </div>
+
+            <div class="glabel">GODE</div>
+            <div class="group">
+              <div class="item tap" data-go="ref"><div class="ic0 gold"><span class="ic" data-ic="gift"></span></div><div class="lbl"><div class="t">Parrainage</div><div class="s">Invitez et gagnez</div></div><span class="tag">+1 000 FCFA</span><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item tap" data-toast="Centre d'aide"><div class="ic0"><span class="ic" data-ic="message"></span></div><div class="lbl"><div class="t">Centre d'aide</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item tap" data-toast="À propos de GODE"><div class="ic0"><span class="ic" data-ic="info"></span></div><div class="lbl"><div class="t">À propos & conditions</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+            </div>
+
+            <div class="glabel" style="padding-bottom:9px;">&nbsp;</div>
+            <div class="group">
+              <div class="item tap" data-toast="Déconnexion…"><div class="ic0 red"><span class="ic" data-ic="arrow-right"></span></div><div class="lbl"><div class="t" style="color:var(--red)">Se déconnecter</div></div></div>
+            </div>
+
+            <div class="version"><span class="wordmark">GODE</span> · version 2.4.0</div>
+          </div>
+        </div>
+
+        <!-- ============ MODIFIER LE PROFIL ============ -->
+        <div class="view" id="edit" data-screen-label="Modifier le profil">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="profil"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div><h4>Modifier le profil</h4></div></div>
+          <div class="vbody">
+            <div class="phead" style="padding-top:8px;">
+              <div class="av tap" data-toast="Changer la photo">JK<div class="cam"><span class="ic" data-ic="card"></span></div></div>
+              <div class="hd tap" data-toast="Changer la photo" style="margin-top:12px; color:var(--gold-deep); font-family:var(--body); font-weight:700; font-size:13px;">Changer la photo</div>
+            </div>
+            <div class="formlbl">Nom complet</div>
+            <div class="input focus" data-field><span class="v">John Kiaz</span></div>
+            <div class="formlbl">@handle</div>
+            <div class="input" data-field><span class="pre">@</span><span class="v">john.kiaz</span><span class="ic" data-ic="check-circle" style="color:var(--green-deep); width:20px; height:20px;"></span></div>
+            <div class="formlbl">E-mail</div>
+            <div class="input" data-field><span class="v ph">Ajouter un e-mail</span></div>
+            <div class="formlbl">Date de naissance</div>
+            <div class="input" data-field><span class="v">12 / 03 / 1994</span></div>
+            <div class="formlbl">Téléphone</div>
+            <div class="input" data-field style="background:var(--bg2); border-color:transparent;"><span class="v" style="color:var(--ink2)">+242 06 44 55 66</span><span class="val" style="margin-left:auto; font-size:11px; color:var(--muted);">non modifiable</span></div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-back="profil" data-toast="Profil mis à jour ✓">Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- ============ SÉCURITÉ ============ -->
+        <div class="view" id="secu" data-screen-label="Sécurité">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="profil"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div><h4>Sécurité & confidentialité</h4></div></div>
+          <div class="vbody">
+            <div class="glabel">Connexion</div>
+            <div class="group">
+              <div class="item tap" data-toast="Modifier le code PIN"><div class="ic0"><span class="ic" data-ic="lock"></span></div><div class="lbl"><div class="t">Modifier mon code PIN</div><div class="s">Dernière modification il y a 3 mois</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+              <div class="item"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div class="lbl"><div class="t">Déverrouillage biométrique</div><div class="s">Face ID / empreinte</div></div><div class="sw on" data-sw></div></div>
+              <div class="item"><div class="ic0"><span class="ic" data-ic="send"></span></div><div class="lbl"><div class="t">Confirmer chaque paiement par PIN</div></div><div class="sw on" data-sw></div></div>
+            </div>
+
+            <div class="glabel">Appareils connectés</div>
+            <div class="group">
+              <div class="devrow"><div class="ic0"><span class="ic" data-ic="phone"></span></div><div style="flex:1;"><div class="t">iPhone 14 · cet appareil</div><div class="s">Brazzaville · actif maintenant</div></div><span class="pill pill-green">● Actuel</span></div>
+              <div class="devrow"><div class="ic0"><span class="ic" data-ic="phone"></span></div><div style="flex:1;"><div class="t">Samsung A52</div><div class="s">Pointe-Noire · il y a 4 jours</div></div><button class="mini" data-toast="Appareil déconnecté" style="height:32px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid #ECC9C2;background:var(--surface);color:var(--red);cursor:pointer;font-family:var(--display);">Déconnecter</button></div>
+            </div>
+
+            <div class="glabel">Confidentialité</div>
+            <div class="group">
+              <div class="item"><div class="ic0"><span class="ic" data-ic="eye"></span></div><div class="lbl"><div class="t">Masquer mon solde par défaut</div></div><div class="sw" data-sw></div></div>
+              <div class="item tap" data-toast="Données personnelles"><div class="ic0"><span class="ic" data-ic="download"></span></div><div class="lbl"><div class="t">Télécharger mes données</div></div><span class="go ic" data-ic="chevron-right"></span></div>
+            </div>
+            <div style="height:8px;"></div>
+            <div class="group" style="margin-top:18px;">
+              <div class="item tap" data-toast="Déconnexion de toutes les sessions"><div class="ic0 red"><span class="ic" data-ic="x"></span></div><div class="lbl"><div class="t" style="color:var(--red)">Déconnecter toutes les sessions</div></div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ PARRAINAGE ============ -->
+        <div class="view" id="ref" data-screen-label="Parrainage">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="profil"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div><h4>Parrainage</h4></div></div>
+          <div class="vbody">
+            <div class="refcard">
+              <div class="ic0"><span class="ic" data-ic="gift"></span></div>
+              <h2>Invitez, gagnez ensemble</h2>
+              <p>Vous et votre filleul recevez chacun <b style="color:var(--gold)">1 000 FCFA</b> dès sa première transaction.</p>
+              <div class="refcode">
+                <span class="code">JOHN-242</span>
+                <span class="cp tap" data-toast="Code copié ✓"><span class="ic" data-ic="copy"></span>Copier</span>
+              </div>
+            </div>
+            <div class="refprog">
+              <div class="top"><div><div style="font-size:12px; color:var(--muted);">Gains de parrainage</div><div class="big">3 000 <span class="cur">FCFA</span></div></div><span class="pill pill-green">3 filleuls</span></div>
+              <div class="meter" style="margin-top:12px;"><i style="width:60%"></i></div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:9px;">Plus que <b style="color:var(--gold-deep); font-weight:700;">2 filleuls</b> pour débloquer le badge Ambassadeur.</div>
+            </div>
+            <div class="glabel">Comment ça marche</div>
+            <div class="group">
+              <div class="steprow"><div class="n">1</div><div><div class="t">Partagez votre code</div><div class="s">Envoyez JOHN-242 à vos proches</div></div></div>
+              <div class="steprow"><div class="n">2</div><div><div class="t">Ils s'inscrivent</div><div class="s">Avec votre code à l'inscription</div></div></div>
+              <div class="steprow"><div class="n">3</div><div><div class="t">Vous gagnez tous les deux</div><div class="s">1 000 FCFA chacun, crédités automatiquement</div></div></div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-toast="Partage de l'invitation"><span class="ic" data-ic="share"></span>Partager mon invitation</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Le hub transverse du compte.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="user"></span><div><b>Profil</b> : en-tête identité (avatar, @handle, statut KYC), bannière de vérification, raccourcis vers tous les réglages.</div></div>
+        <div class="li"><span class="ic" data-ic="card"></span><div><b>Modifier</b> : nom, @handle (disponibilité), e-mail, date de naissance — le téléphone reste non modifiable.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Sécurité</b> : code PIN, biométrie, confirmation des paiements, appareils & sessions, confidentialité.</div></div>
+        <div class="li"><span class="ic" data-ic="gift"></span><div><b>Parrainage</b> : code, gains, progression vers le badge Ambassadeur — l'or pour la récompense.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const notes={
+    profil:'Le hub transverse du compte.',
+    edit:'Modifier ses informations.',
+    secu:'Sécurité & confidentialité.',
+    ref:'Parrainage — l\u2019or pour la récompense.'
+  };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1700); }
+
+  document.addEventListener('click',e=>{
+    const ext=e.target.closest('[data-go-ext]'); if(ext){ window.location.href=ext.getAttribute('data-go-ext'); return; }
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); }
+    const sw=e.target.closest('[data-sw]'); if(sw){ sw.classList.toggle('on'); }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+  });
+
+  window.injectIcons(document.body);
+  go('profil');
+})();
+</script>
+</body>
+</html>

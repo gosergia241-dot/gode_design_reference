@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Crédit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 8px; }
+
+  /* score hero */
+  .scorecard{ margin:14px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);
+    box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .scorecard .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+  .scorecard .avail{ font-family:var(--display); font-weight:600; font-size:32px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .scorecard .avail small{ font-size:16px; color:var(--gold); }
+  .scorecard .ceil{ font-size:11.5px; color:rgba(255,255,255,.6); margin-top:4px; }
+  .scorecard .scrow{ display:flex; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .scorecard .scgauge{ flex:1; }
+  .scorecard .scgauge .bar{ height:7px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .scorecard .scgauge .bar i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#E6C658,#CDA02E); }
+  .scorecard .scval{ text-align:right; } .scorecard .scval b{ font-family:var(--display); font-weight:600; font-size:20px; }
+  .scorecard .scval .sub{ font-size:10px; color:var(--gold); }
+
+  /* product cards */
+  .prod{ display:flex; align-items:center; gap:13px; margin:0 16px 11px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; cursor:pointer; box-shadow:0 8px 20px -16px rgba(20,16,6,.3); }
+  .prod .ic0{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .prod .ic0 .ic{ width:23px; height:23px; }
+  .prod .t{ font-family:var(--display); font-weight:600; font-size:16px; }
+  .prod .s{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .prod .fig{ font-size:12px; font-weight:700; color:var(--gold-deep); margin-top:5px; }
+  .prod .go{ color:var(--muted2); flex:0 0 auto; }
+
+  /* active loan banner */
+  .loanban{ margin:0 16px 0; background:#15140F; color:#fff; border-radius:18px; padding:16px; cursor:pointer; }
+  .loanban .top{ display:flex; align-items:center; gap:10px; }
+  .loanban .tag{ margin-left:auto; font-size:10.5px; font-weight:700; color:var(--gold); background:rgba(212,175,55,.16); padding:3px 9px; border-radius:20px; }
+  .loanban .big{ font-family:var(--display); font-weight:600; font-size:24px; margin-top:12px; font-variant-numeric:tabular-nums; }
+  .loanban .meta{ font-size:11.5px; color:rgba(255,255,255,.6); margin-top:3px; }
+
+  /* simulator */
+  .amtbig{ text-align:center; padding:14px 24px 0; }
+  .amtbig .v{ font-family:var(--display); font-weight:600; font-size:42px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .amtbig .v small{ font-size:20px; color:var(--gold-deep); }
+  .amtbig .lab{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .sldwrap{ margin:18px 26px 0; }
+  input[type=range].sld{ -webkit-appearance:none; appearance:none; width:100%; height:7px; border-radius:7px; outline:none; background:var(--line2); cursor:pointer; }
+  input[type=range].sld::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:28px; height:28px; border-radius:50%; background:#15140F; border:4px solid #fff; box-shadow:0 4px 12px -3px rgba(20,16,6,.5); cursor:pointer; }
+  input[type=range].sld::-moz-range-thumb{ width:28px; height:28px; border-radius:50%; background:#15140F; border:4px solid #fff; box-shadow:0 4px 12px -3px rgba(20,16,6,.5); cursor:pointer; }
+  .sldminmax{ display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:10px; font-variant-numeric:tabular-nums; }
+  .durseg{ display:flex; gap:7px; margin:0 16px; }
+  .durseg .d{ flex:1; text-align:center; padding:12px 4px; border-radius:13px; background:var(--surface); border:1.5px solid var(--line); cursor:pointer; }
+  .durseg .d.on{ border-color:var(--ink); background:var(--ink); color:#fff; }
+  .durseg .d .n{ font-family:var(--display); font-weight:600; font-size:16px; }
+  .durseg .d .u{ font-size:10.5px; color:var(--muted); } .durseg .d.on .u{ color:rgba(255,255,255,.6); }
+
+  .breakdown{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:6px 16px; }
+  .brow{ display:flex; justify-content:space-between; align-items:center; padding:13px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .brow:last-child{ border-bottom:none; }
+  .brow .k{ color:var(--muted); } .brow .k small{ color:var(--muted2); font-size:11px; }
+  .brow .v{ font-weight:700; font-variant-numeric:tabular-nums; }
+  .brow.total .k{ color:var(--ink); font-weight:700; } .brow.total .v{ font-family:var(--display); font-weight:600; font-size:18px; }
+  .brow.recu .v{ color:var(--green-deep); }
+
+  .repayinfo{ display:flex; gap:11px; align-items:flex-start; margin:14px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:14px; padding:13px 15px; }
+  .repayinfo .ic{ width:19px; height:19px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .repayinfo .tx{ font-size:12.5px; color:var(--ink2); } .repayinfo .tx b{ color:var(--ink); }
+
+  /* conditions */
+  .cond{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .crow{ display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+  .crow:last-child{ border-bottom:none; }
+  .crow .ck{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .crow .ck.ok{ background:var(--green-soft); color:var(--green-deep); } .crow .ck .ic{ width:16px; height:16px; }
+  .crow .t{ font-size:13.5px; font-weight:600; } .crow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+
+  .accept{ display:flex; align-items:flex-start; gap:11px; margin:16px 16px 0; cursor:pointer; }
+  .accept .box{ width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px;transition:.2s; }
+  .accept.on .box{ background:var(--ink); border-color:var(--ink); }
+  .accept .box .ic{ width:14px;height:14px; opacity:0; } .accept.on .box .ic{ opacity:1; }
+  .accept .t{ font-size:12.5px; color:var(--muted); line-height:1.5; } .accept .t b{ color:var(--ink2); }
+
+  /* statut */
+  .statwrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px 28px; }
+  .spinner{ width:84px; height:84px; border-radius:50%; border:5px solid var(--line); border-top-color:var(--gold); animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .statmark{ width:104px; height:104px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .statmark.ok{ background:var(--green-soft); color:var(--green-deep); } .statmark .ic{ width:50px; height:50px; }
+  .statmark::after{ content:""; position:absolute; inset:-11px; border-radius:50%; border:1.5px solid currentColor; opacity:.25; }
+  .ref{ font-family:var(--mono); font-size:12px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:8px 12px; display:inline-flex; gap:8px; align-items:center; margin-top:18px; }
+
+  /* suivi */
+  .suihero{ margin:14px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.28), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 26px 46px -24px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.14); }
+  .suihero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+  .suihero .big{ font-family:var(--display); font-weight:600; font-size:30px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .suihero .big small{ font-size:15px; color:var(--gold); }
+  .suihero .bar{ height:7px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:14px; }
+  .suihero .bar i{ display:block; height:100%; background:linear-gradient(90deg,#E6C658,#CDA02E); }
+  .suihero .prog{ display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,.6); margin-top:9px; }
+
+  .ech{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .erow{ display:flex; align-items:center; gap:13px; padding:13px 0; border-bottom:1px solid var(--line); }
+  .erow:last-child{ border-bottom:none; }
+  .erow .n{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .erow .n.done{ background:var(--green-soft); color:var(--green-deep); } .erow .n.next{ background:#15140F; color:var(--gold); } .erow .n.wait{ background:var(--bg2); color:var(--muted); }
+  .erow .n .ic{ width:17px; height:17px; }
+  .erow .t{ font-size:14px; font-weight:600; } .erow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .erow .amt{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; font-size:13.5px; flex:0 0 auto; }
+
+  .alertbox{ display:flex; gap:11px; align-items:flex-start; margin:0 16px; background:var(--surface2); border:1px solid var(--line); border-radius:16px; padding:14px 15px; }
+  .alertbox .ic0{ width:34px; height:34px; border-radius:10px; background:var(--red-soft); color:var(--red); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .alertbox .ic0 .ic{ width:18px; height:18px; }
+  .alertbox .t{ font-size:13px; font-weight:700; margin-bottom:5px; }
+  .alertbox ul{ margin:0; padding-left:16px; } .alertbox li{ font-size:11.5px; color:var(--muted); line-height:1.6; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+
+  .sheetwrap{ position:absolute; inset:0; z-index:20; display:none; }
+  .sheetwrap.on{ display:block; }
+  .sheetbg{ position:absolute; inset:0; background:rgba(15,13,8,.42); opacity:0; transition:.25s; }
+  .sheetwrap.on .sheetbg{ opacity:1; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-radius:26px 26px 0 0; padding:8px 0 16px; transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1); max-height:94%; overflow-y:auto; }
+  .sheetwrap.on .sheet{ transform:none; } .grab{ width:42px; height:5px; border-radius:5px; background:var(--line2); margin:6px auto 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 7 <b>● Crédit</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Crédit instantané, adossé au score GODE</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="card"></span>Souscrire</div>
+      <div class="chips"><div class="chip" data-go="home">Accueil</div><div class="chip" data-go="sim">Simulateur</div><div class="chip" data-go="req">Demande</div><div class="chip" data-go="status">Statut</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="clock"></span>Gérer</div>
+      <div class="chips"><div class="chip" data-go="track">Mon prêt en cours</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL CRÉDIT ============ -->
+        <div class="view on" id="home" data-screen-label="Accueil Crédit">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:19px; margin-left:6px;">Crédit</span>
+          </div>
+          <div class="vbody">
+            <div class="scorecard">
+              <div class="lab">CAPACITÉ DE CRÉDIT DISPONIBLE</div>
+              <div class="avail">350 000 <small>FCFA</small></div>
+              <div class="ceil">Plafond max 2 000 000 FCFA · selon votre score GODE</div>
+              <div class="scrow">
+                <div class="scgauge"><div style="font-size:11px; color:rgba(255,255,255,.6); margin-bottom:6px;">Score GODE</div><div class="bar"><i style="width:89%"></i></div></div>
+                <div class="scval"><b>89</b><div class="sub">/ 100 · EXCELLENT</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Offres adaptées à vous</div>
+            <div class="prod" data-prod="express">
+              <div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="bolt"></span></div>
+              <div style="flex:1; min-width:0;"><div class="t">Mini-prêt Express</div><div class="s">Cash immédiat, remboursable en 15 à 90 jours</div><div class="fig">10 000 – 300 000 FCFA</div></div>
+              <span class="go ic" data-ic="chevron-right" style="width:22px;height:22px"></span>
+            </div>
+            <div class="prod" data-prod="tontine">
+              <div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="users"></span></div>
+              <div style="flex:1; min-width:0;"><div class="t">Avance sur tontine</div><div class="s">Recevez avant votre tour, sans demander au groupe</div><div class="fig">Jusqu'à 70% de votre cagnotte</div></div>
+              <span class="go ic" data-ic="chevron-right" style="width:22px;height:22px"></span>
+            </div>
+            <div class="prod" data-prod="salaire">
+              <div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="wallet"></span></div>
+              <div style="flex:1; min-width:0;"><div class="t">Avance de salaire</div><div class="s">Un coup de pouce avant la paie, remboursé à réception</div><div class="fig">Jusqu'à 50% de votre salaire moyen</div></div>
+              <span class="go ic" data-ic="chevron-right" style="width:22px;height:22px"></span>
+            </div>
+
+            <div class="sectlabel">Mon prêt en cours</div>
+            <div class="loanban" data-go="track">
+              <div class="top"><span class="ic" data-ic="bolt" style="width:18px;height:18px;color:var(--gold)"></span><span style="font-weight:700; font-size:14px;">Mini-prêt Express</span><span class="tag">En cours</span></div>
+              <div class="big">154 500 <small style="font-size:15px;color:var(--gold)">FCFA</small></div>
+              <div class="meta">Reste à rembourser · prochaine échéance 8 juillet</div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ SIMULATEUR ============ -->
+        <div class="view" id="sim" data-screen-label="Simulateur">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="simTitle">Mini-prêt Express</h4><div class="sub" id="simSub">Choisissez votre montant et votre durée</div></div></div>
+          <div class="vbody">
+            <div class="amtbig"><div class="v" id="simAmt">100 000 <small>FCFA</small></div><div class="lab">Montant emprunté</div></div>
+            <div class="sldwrap">
+              <input type="range" class="sld" id="simSlider" min="10000" max="300000" step="5000" value="100000">
+              <div class="sldminmax"><span id="simMin">10 000</span><span id="simMax">300 000</span></div>
+            </div>
+            <div class="sectlabel" id="durLabel">Durée de remboursement</div>
+            <div class="durseg" id="durSeg">
+              <div class="d" data-dur="15"><div class="n">15</div><div class="u">jours</div></div>
+              <div class="d on" data-dur="30"><div class="n">30</div><div class="u">jours</div></div>
+              <div class="d" data-dur="90"><div class="n">90</div><div class="u">jours</div></div>
+            </div>
+            <div class="sectlabel">Détail du coût</div>
+            <div class="breakdown">
+              <div class="brow recu"><div class="k">Vous recevez <small>(net)</small></div><div class="v" id="bRecu">98 500 FCFA</div></div>
+              <div class="brow"><div class="k">Frais à l'octroi <small>(1,5%)</small></div><div class="v" id="bOctroi">1 500 FCFA</div></div>
+              <div class="brow"><div class="k" id="bMensKey">Frais mensuels <small>(1,5% / mois)</small></div><div class="v" id="bMens">1 500 FCFA</div></div>
+              <div class="brow"><div class="k">Échéance</div><div class="v" id="bDate">8 juillet 2026</div></div>
+              <div class="brow total"><div class="k">Total à rembourser</div><div class="v" id="bTotal">101 500 FCFA</div></div>
+            </div>
+            <div class="repayinfo"><span class="ic" data-ic="info"></span><div class="tx" id="repayTx">Remboursement par <b>prélèvement automatique</b> sur votre wallet GODE à l'échéance.</div></div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="req"><span class="ic" data-ic="arrow-right"></span>Demander ce montant</button>
+          </div>
+        </div>
+
+        <!-- ============ DEMANDE ============ -->
+        <div class="view" id="req" data-screen-label="Demande">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="sim"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Confirmer ma demande</h4></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Récapitulatif</div>
+            <div class="breakdown">
+              <div class="brow"><div class="k">Produit</div><div class="v" id="rProd">Mini-prêt Express</div></div>
+              <div class="brow recu"><div class="k">Montant reçu</div><div class="v" id="rRecu">98 500 FCFA</div></div>
+              <div class="brow"><div class="k">Durée</div><div class="v" id="rDur">30 jours</div></div>
+              <div class="brow"><div class="k">Échéance</div><div class="v" id="rDate">8 juillet 2026</div></div>
+              <div class="brow total"><div class="k">Total à rembourser</div><div class="v" id="rTotal">101 500 FCFA</div></div>
+            </div>
+            <div class="sectlabel">Conditions d'éligibilité</div>
+            <div class="cond">
+              <div class="crow"><div class="ck ok"><span class="ic" data-ic="check"></span></div><div><div class="t">Identité vérifiée (KYC)</div><div class="s">Compte vérifié le 12 mars 2026</div></div></div>
+              <div class="crow"><div class="ck ok"><span class="ic" data-ic="check"></span></div><div><div class="t">Score GODE suffisant</div><div class="s">89 / 100 · minimum requis 60</div></div></div>
+              <div class="crow"><div class="ck ok"><span class="ic" data-ic="check"></span></div><div><div class="t">Aucune échéance impayée</div><div class="s">Historique de remboursement sain</div></div></div>
+            </div>
+            <div class="accept" id="accept"><div class="box"><span class="ic" data-ic="check"></span></div><div class="t">J'accepte le <b>contrat de prêt</b>, les frais GODE (1,5% à l'octroi + 1,5%/mois) et le <b>prélèvement automatique</b> à l'échéance.</div></div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" id="reqSubmit" disabled>Confirmer ma demande</button>
+            <div class="hint">Réponse instantanée · fonds crédités sur votre wallet.</div>
+          </div>
+        </div>
+
+        <!-- ============ STATUT ============ -->
+        <div class="view" id="status" data-screen-label="Statut de la demande">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="statwrap" id="statwrap">
+            <!-- filled by JS: processing then approved -->
+          </div>
+        </div>
+
+        <!-- ============ SUIVI DU PRÊT ============ -->
+        <div class="view" id="track" data-screen-label="Suivi du prêt">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mini-prêt Express</h4><div class="sub">Souscrit le 8 juin · 150 000 FCFA</div></div></div>
+          <div class="vbody">
+            <div class="suihero">
+              <div class="lab">RESTE À REMBOURSER</div>
+              <div class="big">154 500 <small>FCFA</small></div>
+              <div class="bar"><i style="width:33%"></i></div>
+              <div class="prog"><span>Échéance 1 / 3 payée</span><span>Total 156 750 FCFA</span></div>
+            </div>
+
+            <div class="sectlabel">Échéancier</div>
+            <div class="ech">
+              <div class="erow"><div class="n done"><span class="ic" data-ic="check"></span></div><div><div class="t">Frais · mois 1</div><div class="s">Payé le 8 juin</div></div><div class="amt" style="color:var(--green-deep)">2 250</div></div>
+              <div class="erow"><div class="n next"><span class="ic" data-ic="clock"></span></div><div><div class="t">Frais · mois 2</div><div class="s">Prélèvement le 8 juillet</div></div><div class="amt">2 250</div></div>
+              <div class="erow"><div class="n wait">3</div><div><div class="t">Capital + frais · mois 3</div><div class="s">Échéance finale · 6 septembre</div></div><div class="amt">152 250</div></div>
+            </div>
+
+            <div class="sectlabel">Remboursement automatique</div>
+            <div class="alertbox">
+              <div class="ic0"><span class="ic" data-ic="info"></span></div>
+              <div>
+                <div class="t">En cas de solde insuffisant à l'échéance</div>
+                <ul>
+                  <li>Votre compte passe en <b>alerte</b> et votre Trust Score diminue</li>
+                  <li>Toute nouvelle demande de crédit est <b>bloquée</b></li>
+                  <li>Les prochains fonds entrants peuvent servir à rembourser</li>
+                  <li>Pénalité de retard : 2% par semaine</li>
+                </ul>
+              </div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="repayBtn"><span class="ic" data-ic="send"></span>Rembourser par anticipation</button>
+            <div class="hint">Rembourser plus tôt réduit vos frais mensuels.</div>
+          </div>
+
+          <div class="sheetwrap" id="repaySheet">
+            <div class="sheetbg" data-close="1"></div>
+            <div class="sheet">
+              <div class="grab"></div>
+              <div style="padding:0 20px;"><h4 style="font-family:var(--display); font-weight:600; font-size:19px;">Rembourser par anticipation</h4><div style="font-size:13px; color:var(--muted); margin-top:3px;">Soldez votre prêt et économisez les frais à venir</div></div>
+              <div style="margin:16px 20px 0; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:6px 16px;">
+                <div class="brow"><div class="k">Capital restant dû</div><div class="v">150 000 FCFA</div></div>
+                <div class="brow"><div class="k">Frais courus</div><div class="v">2 250 FCFA</div></div>
+                <div class="brow"><div class="k" style="color:var(--green-deep)">Frais évités</div><div class="v" style="color:var(--green-deep)">− 2 250 FCFA</div></div>
+                <div class="brow total"><div class="k">À payer aujourd'hui</div><div class="v">152 250 FCFA</div></div>
+              </div>
+              <div class="repayinfo" style="margin:14px 20px 0;"><span class="ic" data-ic="wallet"></span><div class="tx">Débité de votre <b>solde GODE</b> (285 000 FCFA disponibles).</div></div>
+              <div style="padding:16px 20px 0;"><button class="btn btn-gold tap" id="repayConfirm">Solder · 152 250 FCFA</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Crédit instantané, adossé au score GODE.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="card"></span><div><b>Accueil</b> : capacité de crédit disponible, score GODE, et 3 offres — <b>Mini-prêt</b>, <b>Avance tontine</b>, <b>Avance salaire</b>.</div></div>
+        <div class="li"><span class="ic" data-ic="sliders"></span><div><b>Simulateur</b> : montant (slider), durée 15/30/90 j, et <b>coût en direct</b> (1,5% octroi + 1,5%/mois).</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Demande</b> : conditions (KYC, score ≥ 60, aucun impayé) puis <b>statut</b> en temps réel (étude → accordé).</div></div>
+        <div class="li"><span class="ic" data-ic="clock"></span><div><b>Suivi</b> : échéancier, remboursement par anticipation, et règles en cas d'impayé (alerte, score, blocage).</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+  const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const BASE=new Date(2026,5,8); // 8 juin 2026
+  function addDays(d){ const x=new Date(BASE); x.setDate(x.getDate()+d); return x.getDate()+' '+MONTHS[x.getMonth()]+' '+x.getFullYear(); }
+
+  const PRODUCTS={
+    express:{ name:'Mini-prêt Express', sub:'Choisissez votre montant et votre durée', min:10000, max:300000, def:100000, durs:[15,30,90], defDur:30, durMode:'seg',
+      repay:'Remboursement par <b>prélèvement automatique</b> sur votre wallet GODE à l\u2019échéance.' },
+    tontine:{ name:'Avance sur tontine', sub:'Jusqu\u2019à 70% de votre cagnotte attendue', min:10000, max:210000, def:150000, durs:[28], defDur:28, durMode:'fixed', durTxt:'Jusqu\u2019au prochain tour',
+      repay:'Remboursement <b>retenu automatiquement</b> sur votre prochaine cagnotte (300 000 FCFA, tour 3).' },
+    salaire:{ name:'Avance de salaire', sub:'Jusqu\u2019à 50% de votre salaire moyen', min:10000, max:90000, def:60000, durs:[30], defDur:30, durMode:'fixed', durTxt:'30 jours max',
+      repay:'Remboursement <b>automatique à la réception de votre salaire</b> (≈ le 30 du mois).' }
+  };
+  let cur='express', amount=100000, dur=30;
+
+  const notes={ home:'Crédit instantané, adossé au score GODE.', sim:'Simulez : montant, durée, coût en direct.', req:'Conditions claires avant l\u2019octroi.', status:'Réponse instantanée.', track:'Suivez et remboursez votre prêt.' };
+
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+    if(id==='status') runStatus();
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+
+  document.addEventListener('click',e=>{
+    const p=e.target.closest('[data-prod]'); if(p){ openSim(p.getAttribute('data-prod')); return; }
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+  });
+
+  // ---- simulator ----
+  const slider=document.getElementById('simSlider');
+  function paintSlider(){
+    const pct=(amount-PRODUCTS[cur].min)/(PRODUCTS[cur].max-PRODUCTS[cur].min)*100;
+    slider.style.background='linear-gradient(90deg, #CDA02E 0%, #CDA02E '+pct+'%, #DCD6C6 '+pct+'%, #DCD6C6 100%)';
+  }
+  function months(){ return dur/30; }
+  function recompute(){
+    const P=PRODUCTS[cur];
+    const octroi=Math.round(amount*0.015);
+    const recu=amount-octroi;
+    const mens=Math.round(amount*0.015*months());
+    const total=amount+mens;
+    document.getElementById('simAmt').innerHTML=fmt(amount)+' <small>FCFA</small>';
+    document.getElementById('bRecu').textContent=fmt(recu)+' FCFA';
+    document.getElementById('bOctroi').textContent=fmt(octroi)+' FCFA';
+    document.getElementById('bMens').textContent=fmt(mens)+' FCFA';
+    document.getElementById('bMensKey').innerHTML = cur==='tontine' ? 'Frais (jusqu\u2019au tour) <small>(1,5%)</small>' : 'Frais mensuels <small>(1,5% / mois)</small>';
+    document.getElementById('bDate').textContent=addDays(dur);
+    document.getElementById('bTotal').textContent=fmt(total)+' FCFA';
+    document.getElementById('repayTx').innerHTML=P.repay;
+    // sync demande recap
+    document.getElementById('rProd').textContent=P.name;
+    document.getElementById('rRecu').textContent=fmt(recu)+' FCFA';
+    document.getElementById('rDur').textContent = P.durMode==='fixed'? P.durTxt : dur+' jours';
+    document.getElementById('rDate').textContent=addDays(dur);
+    document.getElementById('rTotal').textContent=fmt(total)+' FCFA';
+    paintSlider();
+  }
+  function openSim(prod){
+    cur=prod; const P=PRODUCTS[prod];
+    amount=P.def; dur=P.defDur;
+    document.getElementById('simTitle').textContent=P.name;
+    document.getElementById('simSub').textContent=P.sub;
+    slider.min=P.min; slider.max=P.max; slider.value=amount;
+    document.getElementById('simMin').textContent=fmt(P.min);
+    document.getElementById('simMax').textContent=fmt(P.max);
+    // duration UI
+    const durLabel=document.getElementById('durLabel'), durSeg=document.getElementById('durSeg');
+    if(P.durMode==='fixed'){ durLabel.textContent='Durée'; durSeg.innerHTML='<div class="d on" style="flex:1;"><div class="n" style="font-size:14px;">'+P.durTxt+'</div></div>'; }
+    else { durLabel.textContent='Durée de remboursement';
+      durSeg.innerHTML=P.durs.map(d=>'<div class="d'+(d===dur?' on':'')+'" data-dur="'+d+'"><div class="n">'+d+'</div><div class="u">jours</div></div>').join('');
+      durSeg.querySelectorAll('.d').forEach(el=>el.addEventListener('click',()=>{ dur=parseInt(el.getAttribute('data-dur'),10); durSeg.querySelectorAll('.d').forEach(x=>x.classList.toggle('on',x===el)); recompute(); }));
+    }
+    recompute(); window.injectIcons(document.getElementById('sim')); go('sim');
+  }
+  slider.addEventListener('input',()=>{ amount=parseInt(slider.value,10); recompute(); });
+  // default duration seg listeners (express initial)
+  document.querySelectorAll('#durSeg .d').forEach(el=>el.addEventListener('click',()=>{ if(!el.hasAttribute('data-dur'))return; dur=parseInt(el.getAttribute('data-dur'),10); document.querySelectorAll('#durSeg .d').forEach(x=>x.classList.toggle('on',x===el)); recompute(); }));
+
+  // ---- demande accept ----
+  let acc=false; const accept=document.getElementById('accept');
+  accept.addEventListener('click',()=>{ acc=!acc; accept.classList.toggle('on',acc); document.getElementById('reqSubmit').disabled=!acc; });
+  document.getElementById('reqSubmit').addEventListener('click',()=>{ if(!acc) return; go('status'); });
+
+  // ---- statut animation ----
+  function runStatus(){
+    const w=document.getElementById('statwrap');
+    w.innerHTML='<div class="spinner"></div><div style="font-family:var(--display); font-weight:600; font-size:22px; margin-top:24px;">Demande en cours d\u2019étude…</div><div style="color:var(--muted); font-size:14px; margin-top:8px;">Analyse de votre score GODE et de votre historique.</div>';
+    setTimeout(()=>{
+      const P=PRODUCTS[cur]; const octroi=Math.round(amount*0.015); const recu=amount-octroi;
+      w.innerHTML='<div class="statmark ok"><span class="ic" data-ic="check"></span></div>'
+        +'<div style="font-family:var(--display); font-weight:600; font-size:25px; margin-top:22px;">Crédit accordé \uD83C\uDF89</div>'
+        +'<div style="color:var(--muted); font-size:14.5px; margin-top:10px; max-width:270px;"><b style="color:var(--green-deep); font-weight:700;">'+fmt(recu)+' FCFA</b> crédités sur votre wallet GODE.</div>'
+        +'<div class="ref"><span class="ic" data-ic="check-circle" style="width:14px;height:14px;color:var(--green-deep)"></span> Réf. CR-2026-'+(3000+Math.floor(Math.random()*6999))+'</div>'
+        +'<button class="btn btn-ink tap" id="toTrack" style="margin-top:24px;"><span class="ic" data-ic="clock"></span>Voir mon prêt</button>'
+        +'<a class="btn btn-ghost tap" href="GODE V2.html" style="margin-top:10px; text-decoration:none;">Retour au wallet</a>';
+      window.injectIcons(w);
+      document.getElementById('toTrack').addEventListener('click',()=>go('track'));
+    },2000);
+  }
+
+  // ---- repay sheet ----
+  const rs=document.getElementById('repaySheet');
+  document.getElementById('repayBtn').addEventListener('click',()=>rs.classList.add('on'));
+  document.querySelectorAll('#repaySheet [data-close]').forEach(b=>b.addEventListener('click',()=>rs.classList.remove('on')));
+  document.getElementById('repayConfirm').addEventListener('click',()=>{ rs.classList.remove('on'); showToast('Prêt soldé · 152 250 FCFA ✓'); });
+
+  window.injectIcons(document.body);
+  paintSlider();
+  go('home');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Factures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .hint b{ color:var(--gold-deep); }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+
+  /* identity header */
+  .mhead{ display:flex; align-items:center; gap:12px; padding:8px 18px 4px; }
+  .mhead .logo0{ width:44px; height:44px; border-radius:13px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .mhead .logo0 .ic{ width:23px; height:23px; }
+  .mhead .nm{ font-family:var(--display); font-weight:600; font-size:17px; line-height:1.1; }
+  .mhead .hd{ font-family:var(--mono); font-size:11.5px; color:var(--gold-deep); margin-top:2px; }
+
+  /* hero balance card */
+  .hero{ margin:12px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .hero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); display:flex; align-items:center; gap:8px; }
+  .hero .big{ font-family:var(--display); font-weight:600; font-size:33px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .hero .big small{ font-size:16px; color:var(--gold); }
+  .hero .io{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); align-items:center; }
+  .hero .io .k{ font-size:11px; color:rgba(255,255,255,.55); white-space:nowrap; }
+  .hero .io .v{ font-weight:800; font-size:15px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .hero .io .v.gold{ color:var(--gold); }
+  .hero .io .paybtn{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 14px; border-radius:11px; background:rgba(212,175,55,.16); border:1px solid rgba(212,175,55,.4); color:var(--gold); font-family:var(--display); font-weight:600; font-size:12.5px; cursor:pointer; flex:0 0 auto; }
+  .hero .io .paybtn .ic{ width:15px; height:15px; }
+
+  /* category grid */
+  .catgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 16px; }
+  .cat{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 8px 13px; text-align:center; cursor:pointer; transition:.16s; }
+  .cat:hover{ border-color:var(--line2); transform:translateY(-1px); }
+  .cat .ic0{ width:46px; height:46px; border-radius:14px; background:var(--bg2); color:var(--ink); display:flex; align-items:center; justify-content:center; margin:0 auto 9px; }
+  .cat .ic0 .ic{ width:23px; height:23px; }
+  .cat .t{ font-size:12.5px; font-weight:600; line-height:1.2; }
+
+  /* generic list card */
+  .listcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .daylabel{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted2); padding:14px 18px 4px; }
+
+  /* bill / biller row */
+  .brow{ display:flex; align-items:center; gap:13px; padding:13px 0; cursor:pointer; }
+  .brow + .brow{ border-top:1px solid var(--line); }
+  .brow .av{ width:44px; height:44px; border-radius:12px; background:var(--bg2); color:var(--ink); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .brow .av .ic{ width:21px; height:21px; }
+  .brow .nm{ font-size:14px; font-weight:600; }
+  .brow .s{ font-size:12px; color:var(--muted); margin-top:1px; display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .brow .rt{ text-align:right; margin-left:auto; flex:0 0 auto; padding-left:10px; }
+  .brow .a{ font-family:var(--display); font-weight:600; font-size:15px; font-variant-numeric:tabular-nums; }
+  .brow .chev{ color:var(--muted2); display:flex; flex:0 0 auto; }
+  .brow .chev .ic{ width:20px; height:20px; }
+
+  .st{ font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap; letter-spacing:.02em; }
+  .st-due{ background:var(--gold-soft); color:var(--gold-deep); }
+  .st-late{ background:var(--red-soft); color:var(--red); }
+  .st-ok{ background:var(--green-soft); color:var(--green-deep); }
+  .st-auto{ background:var(--bg2); color:var(--ink2); display:inline-flex; align-items:center; gap:4px; }
+  .st-auto .ic{ width:11px; height:11px; }
+
+  /* biller summary card (ref/detail) */
+  .bsum{ display:flex; align-items:center; gap:12px; margin:14px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:13px 15px; }
+  .bsum .av{ width:42px; height:42px; border-radius:12px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .bsum .av .ic{ width:21px; height:21px; }
+  .bsum .nm{ font-size:14.5px; font-weight:600; } .bsum .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+
+  /* reference field */
+  .reflabel{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:18px 20px 8px; }
+  .reffield{ margin:0 16px; background:var(--surface2); border:1.5px solid var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.1); border-radius:14px; height:58px; display:flex; align-items:center; padding:0 16px; gap:10px; }
+  .reffield .val{ font-family:var(--mono); font-size:19px; font-weight:500; color:var(--ink); letter-spacing:.02em; }
+  .reffield .val.ph{ color:var(--muted2); }
+  .reffield .ic{ width:20px; height:20px; color:var(--muted); margin-left:auto; }
+  .savedrow{ display:flex; align-items:center; gap:12px; padding:11px 0; cursor:pointer; }
+  .savedrow + .savedrow{ border-top:1px solid var(--line); }
+  .savedrow .av{ width:38px; height:38px; border-radius:11px; background:var(--bg2); color:var(--ink); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .savedrow .av .ic{ width:18px; height:18px; }
+  .savedrow .nm{ font-size:13.5px; font-weight:600; } .savedrow .s{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .savedrow .chev{ margin-left:auto; color:var(--muted2); display:flex; }
+
+  /* invoice card */
+  .invoice{ margin:16px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+  .invoice .top{ padding:18px 18px 16px; text-align:center; border-bottom:1px dashed var(--line2); position:relative; }
+  .invoice .top .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .invoice .top .amt{ font-family:var(--display); font-weight:600; font-size:40px; color:var(--gold-deep); margin-top:8px; font-variant-numeric:tabular-nums; }
+  .invoice .top .amt small{ font-size:18px; }
+  .invoice .top .stwrap{ margin-top:10px; }
+  .invoice .meta{ padding:6px 18px 12px; }
+  .invoice .kv{ display:flex; justify-content:space-between; padding:9px 0; font-size:13px; }
+  .invoice .kv + .kv{ border-top:1px solid var(--line); }
+  .invoice .kv .k{ color:var(--muted); } .invoice .kv .v{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .invoice .notch{ position:absolute; bottom:-9px; width:18px; height:18px; border-radius:50%; background:var(--bg); }
+  .invoice .notch.l{ left:-9px; } .invoice .notch.r{ right:-9px; }
+
+  /* amount entry */
+  .amtBig{ font-family:var(--display); font-weight:600; font-size:44px; text-align:center; font-variant-numeric:tabular-nums; }
+  .amtBig .cur{ font-size:21px; color:var(--gold-deep); }
+  .amtBig.zero{ color:var(--muted2); }
+  .qchips{ display:flex; gap:8px; margin:18px 16px 0; }
+  .qchips .q{ flex:1; text-align:center; background:var(--surface); border:1px solid var(--line2); border-radius:11px; padding:9px 0; font-size:13px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .qchips .q.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:6px 24px 2px; }
+  .key{ height:50px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:500; font-size:23px; color:var(--ink); border-radius:14px; cursor:pointer; user-select:none; }
+  .key:active{ background:var(--bg2); } .key .ic{ width:23px; height:23px; }
+
+  /* package rows */
+  .pkg{ margin:0 16px; display:flex; flex-direction:column; gap:9px; }
+  .pkgrow{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:13px 15px; cursor:pointer; }
+  .pkgrow.on{ border-color:var(--ink); box-shadow:0 8px 18px -12px rgba(20,16,6,.3); }
+  .pkgrow .nm{ font-size:13.5px; font-weight:600; } .pkgrow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .pkgrow .pr{ margin-left:auto; font-family:var(--display); font-weight:600; font-size:15px; font-variant-numeric:tabular-nums; padding-right:8px; }
+  .pkgrow .rd{ width:20px; height:20px; border-radius:50%; border:2px solid var(--line2); flex:0 0 auto; position:relative; }
+  .pkgrow.on .rd{ border-color:var(--ink); } .pkgrow.on .rd::after{ content:''; position:absolute; inset:3px; border-radius:50%; background:var(--ink); }
+
+  .infobox{ display:flex; gap:12px; margin:16px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 16px; }
+  .infobox .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .infobox .tx{ font-size:12.5px; color:var(--ink2); line-height:1.55; } .infobox .tx b{ color:var(--ink); }
+  .infobox.plain{ background:var(--surface); border-color:var(--line); }
+  .infobox.plain .ic{ color:var(--ink2); }
+
+  /* autopay toggle */
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; margin-left:auto; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+
+  /* PIN */
+  .pinwrap{ display:flex; flex-direction:column; align-items:center; padding-top:14px; }
+  .lockc{ width:60px; height:60px; border-radius:18px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; }
+  .lockc .ic{ width:28px; height:28px; }
+  .pin{ display:flex; gap:14px; margin:24px 0 4px; }
+  .pin i{ width:14px; height:14px; border-radius:50%; background:var(--line2); display:block; transition:.15s; }
+  .pin i.on{ background:var(--gold); transform:scale(1.05); }
+
+  /* SUCCESS */
+  .okwrap{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:34px 26px 0; }
+  .okc{ width:80px; height:80px; border-radius:50%; background:var(--green-soft); color:var(--green-deep); display:flex; align-items:center; justify-content:center; }
+  .okc .ic{ width:42px; height:42px; }
+  .okwrap h2{ font-size:24px; font-weight:600; margin-top:18px; }
+  .okwrap .sub{ font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .okamt{ font-family:var(--display); font-weight:600; font-size:34px; margin-top:14px; font-variant-numeric:tabular-nums; }
+  /* token card */
+  .token{ margin:18px 16px 0; border-radius:18px; padding:16px 18px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 22px 40px -24px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .token .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:rgba(255,255,255,.6); display:flex; align-items:center; gap:8px; }
+  .token .code{ font-family:var(--mono); font-size:21px; font-weight:500; letter-spacing:.08em; margin-top:10px; color:var(--gold); }
+  .token .cp{ display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:11.5px; color:rgba(255,255,255,.7); cursor:pointer; }
+  .token .cp .ic{ width:14px; height:14px; }
+  .recap{ margin:18px 16px 0; }
+
+  /* sheet */
+  .sheetwrap{ position:absolute; inset:0; z-index:20; display:none; }
+  .sheetwrap.on{ display:block; }
+  .sheetbg{ position:absolute; inset:0; background:rgba(15,13,8,.46); opacity:0; transition:.25s; }
+  .sheetwrap.on .sheetbg{ opacity:1; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-radius:26px 26px 0 0; padding:8px 0 18px; transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1); max-height:94%; overflow-y:auto; }
+  .sheet::-webkit-scrollbar{ width:0; }
+  .sheetwrap.on .sheet{ transform:none; } .grab{ width:42px; height:5px; border-radius:5px; background:var(--line2); margin:6px auto 12px; }
+  .sheet h4{ text-align:center; font-size:17px; font-weight:600; }
+  .sheet .subc{ text-align:center; font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .kv{ display:flex; justify-content:space-between; padding:11px 20px; font-size:13.5px; }
+  .kv + .kv{ border-top:1px solid var(--line); }
+  .kv .k{ color:var(--muted); } .kv .v{ font-weight:600; font-variant-numeric:tabular-nums; }
+  .kv .v.green{ color:var(--green-deep); } .kv .v.gold{ color:var(--gold-deep); }
+  .kv.tot{ background:var(--bg2); } .kv.tot .k{ color:var(--ink); font-weight:600; } .kv.tot .v{ font-family:var(--display); font-size:16px; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 11 <b>● Factures &amp; recharges</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Électricité · Eau · Internet · TV · Téléphone · Scolarité</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="receipt"></span>Payer</div>
+      <div class="chips"><div class="chip on" data-go="home">Catégories</div><div class="chip" data-go="subs">Mes abonnements</div><div class="chip" data-go="due">Mes échéances</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="clock"></span>Suivi</div>
+      <div class="chips"><div class="chip" data-go="history">Historique</div><div class="chip" data-go="autopay">Prélèvement auto</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL · CATÉGORIES ============ -->
+        <div class="view on" id="home" data-screen-label="Accueil factures">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="mhead">
+            <a class="bk" href="GODE V2.html" style="width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto;"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <div class="logo0"><span class="ic" data-ic="receipt"></span></div>
+            <div style="flex:1; min-width:0;"><div class="nm">Factures &amp; recharges</div><div class="hd">Payez tout depuis votre wallet</div></div>
+          </div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">SOLDE GODE DISPONIBLE</div>
+              <div class="big">248 500 <small>FCFA</small></div>
+              <div class="io">
+                <div><div class="k">À payer ce mois</div><div class="v gold">171 150 FCFA</div></div>
+                <div class="paybtn tap" data-go="due"><span class="ic" data-ic="calendar"></span>3 échéances</div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Que voulez-vous payer ?</div>
+            <div class="catgrid" id="catGrid"></div>
+
+            <div class="sectlabel">Mes abonnements <span class="more" data-go="subs">Gérer</span></div>
+            <div class="listcard" id="homeSubs"></div>
+
+            <div class="sectlabel">À payer bientôt <span class="more" data-go="due">Tout voir</span></div>
+            <div class="listcard" id="homeDue"></div>
+
+            <div class="sectlabel">Paiements récents <span class="more" data-go="history">Historique</span></div>
+            <div class="listcard" id="homeRecent"></div>
+
+            <div class="infobox" style="margin-top:14px;">
+              <span class="ic" data-ic="repeat"></span>
+              <div class="tx">Activez le <b>prélèvement automatique</b> et GODE règle vos factures 2 jours avant l'échéance — zéro coupure, zéro oubli.</div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ÉCHÉANCES ============ -->
+        <div class="view" id="due" data-screen-label="Mes échéances">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mes échéances</h4><div class="sub">Factures en attente de paiement</div></div></div>
+          <div class="vbody">
+            <div class="hero" style="margin-top:14px;">
+              <div class="lab">TOTAL À PAYER</div>
+              <div class="big">171 150 <small>FCFA</small></div>
+              <div class="io">
+                <div><div class="k">Échéances</div><div class="v">3 factures</div></div>
+                <div style="margin-left:24px;"><div class="k">Dont en retard</div><div class="v gold">1</div></div>
+              </div>
+            </div>
+            <div class="sectlabel">Toutes vos factures</div>
+            <div class="listcard" id="dueList"></div>
+            <div class="infobox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Payez en un geste depuis le wallet. Une facture <b>en retard</b> peut entraîner une coupure côté fournisseur — réglez-la en priorité.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ MES ABONNEMENTS ============ -->
+        <div class="view" id="subs" data-screen-label="Mes abonnements">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mes abonnements</h4><div class="sub">Vos comptes enregistrés, prêts à payer</div></div><div class="bk tap" id="addSubTop"><span class="ic" data-ic="plus" style="width:21px;height:21px"></span></div></div>
+          <div class="vbody">
+            <div id="subsBody"></div>
+            <div style="padding:0 16px;margin-top:14px;"><button class="btn btn-out tap" id="addSubBtn"><span class="ic" data-ic="plus"></span>Ajouter un abonnement</button></div>
+            <div class="infobox plain" style="margin-top:14px;"><span class="ic" data-ic="bookmark"></span><div class="tx">Enregistrez une fois les <b>identifiants</b> de vos fournisseurs et écoles — ensuite vous payez en <b>un tap</b>, sans ressaisir la référence. De nouvelles catégories s'ajoutent au fil de l'eau.</div></div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ AJOUTER · CHOIX CATÉGORIE ============ -->
+        <div class="view" id="addcat" data-screen-label="Ajouter un abonnement">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="subs"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Ajouter un abonnement</h4><div class="sub">Quel type de service ?</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Choisissez une catégorie</div>
+            <div class="catgrid" id="addCatGrid"></div>
+            <div class="infobox plain" style="margin-top:16px;"><span class="ic" data-ic="info"></span><div class="tx">D'autres catégories (assurances, loyers, abonnements presse…) pourront être ajoutées à cette liste — le parcours reste le même.</div></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ FOURNISSEURS (dynamique) ============ -->
+        <div class="view" id="biller" data-screen-label="Choix du fournisseur">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="billerTitle">Fournisseur</h4><div class="sub" id="billerSub">Choisissez votre fournisseur</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Fournisseurs disponibles</div>
+            <div class="listcard" id="billerList"></div>
+            <div class="infobox plain">
+              <span class="ic" data-ic="shield"></span>
+              <div class="tx">Paiements <b>sécurisés</b> et confirmés en temps réel auprès du fournisseur. Reçu instantané dans votre historique.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ RÉFÉRENCE (dynamique) ============ -->
+        <div class="view" id="ref" data-screen-label="Référence client">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="biller"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="refTitle">Référence</h4><div class="sub" id="refSub"></div></div></div>
+          <div class="vbody">
+            <div class="bsum"><div class="av"><span class="ic" id="refIcon" data-ic="bolt"></span></div><div style="flex:1;min-width:0;"><div class="nm" id="refBiller">Fournisseur</div><div class="s" id="refBillerSub">Saisissez votre identifiant</div></div></div>
+            <div class="reflabel" id="refLabel">Numéro de compteur</div>
+            <div class="reffield"><div class="val ph" id="refVal">— — — — — —</div><span class="ic" data-ic="scan"></span></div>
+            <div id="subNameWrap" style="display:none;">
+              <div class="reflabel">Nom de l'abonnement <span style="text-transform:none;letter-spacing:0;color:var(--muted2);">(facultatif)</span></div>
+              <div style="margin:0 16px;"><input id="subName" type="text" placeholder="Ex. Maison · Bacongo, École de Lina…" autocomplete="off" style="width:100%;height:52px;border:1px solid var(--line2);border-radius:13px;background:var(--surface);padding:0 15px;font-family:var(--body);font-size:15px;color:var(--ink);outline:none;"></div>
+            </div>
+            <div id="savedWrap" style="display:none;">
+              <div class="sectlabel">Comptes enregistrés</div>
+              <div class="listcard" id="savedList"></div>
+            </div>
+            <div class="keys" data-pad="ref">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="refBtn" disabled>Continuer<span class="ic" data-ic="arrow-right"></span></button>
+          </div>
+        </div>
+
+        <!-- ============ DÉTAIL FACTURE (dynamique) ============ -->
+        <div class="view" id="detail" data-screen-label="Détail de la facture">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="ref"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="detTitle">Facture</h4><div class="sub" id="detSub"></div></div></div>
+          <div class="vbody">
+            <div class="bsum"><div class="av"><span class="ic" id="detIcon" data-ic="bolt"></span></div><div style="flex:1;min-width:0;"><div class="nm" id="detBiller">Fournisseur</div><div class="s mono" id="detRef" style="font-size:11.5px;">Réf.</div></div></div>
+            <div id="detBody"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="payBtn" disabled><span class="ic" data-ic="receipt"></span>Payer</button>
+            <div class="hint">Versé directement au <b>wallet du fournisseur</b> · seuls les frais 1,5% restent chez GODE.</div>
+          </div>
+        </div>
+
+        <!-- ============ PIN ============ -->
+        <div class="view" id="pin" data-screen-label="Validation PIN">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="detail"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Confirmer le paiement</h4></div></div>
+          <div class="vbody">
+            <div class="pinwrap">
+              <div class="lockc"><span class="ic" data-ic="lock"></span></div>
+              <div style="font-size:15px; font-weight:600; margin-top:16px;">Saisissez votre code GODE</div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:5px; text-align:center;" id="pinSub">Paiement de — FCFA</div>
+              <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="keys" data-pad="pin" style="margin-top:8px;">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="face"><span class="ic" data-ic="scan"></span></div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ SUCCÈS ============ -->
+        <div class="view" id="success" data-screen-label="Paiement confirmé">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="vbody">
+            <div class="okwrap">
+              <div class="okc"><span class="ic" data-ic="check"></span></div>
+              <h2>Paiement confirmé</h2>
+              <div class="sub" id="okSub">Votre facture a été réglée</div>
+              <div class="okamt" id="okAmt">0 FCFA</div>
+            </div>
+            <div id="tokenWrap"></div>
+            <div class="recap">
+              <div class="listcard">
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Fournisseur</span><span class="v" id="okBiller">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Référence client</span><span class="v mono" id="okRef" style="font-size:12px;">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Montant facture</span><span class="v" id="okMontant">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Frais GODE (1,5%)</span><span class="v" id="okFee">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Total débité</span><span class="v gold" id="okTotal">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">Date</span><span class="v" id="okDate">—</span></div>
+                <div class="kv" style="padding-left:0;padding-right:0;"><span class="k">N° de transaction</span><span class="v mono" id="okTxn" style="font-size:12px;">—</span></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin:16px 16px 0;">
+              <button class="btn btn-out tap" data-toast="Reçu partagé ✓"><span class="ic" data-ic="share"></span>Partager</button>
+              <button class="btn btn-out tap" data-toast="Reçu téléchargé ✓"><span class="ic" data-ic="download"></span>Reçu</button>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="home"><span class="ic" data-ic="receipt"></span>Nouveau paiement</button>
+          </div>
+        </div>
+
+        <!-- ============ HISTORIQUE ============ -->
+        <div class="view" id="history" data-screen-label="Historique des paiements">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Historique des paiements</h4></div></div>
+          <div class="vbody">
+            <div class="segwrap" style="margin:14px 16px 0;"><div class="seg" id="histSeg"><div class="on" data-h="all">Tout</div><div data-h="month">Ce mois</div><div data-h="prev">Antérieur</div></div></div>
+            <div class="daylabel">Juin 2026</div>
+            <div class="listcard" id="histList"></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ PRÉLÈVEMENT AUTO ============ -->
+        <div class="view" id="autopay" data-screen-label="Prélèvement automatique">
+          <div class="sb"><span>9:41</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">92%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Prélèvement automatique</h4><div class="sub">GODE règle vos factures pour vous</div></div></div>
+          <div class="vbody">
+            <div class="infobox" style="margin-top:14px;">
+              <span class="ic" data-ic="repeat"></span>
+              <div class="tx">Pour chaque facture activée, GODE débite votre wallet <b>2 jours avant l'échéance</b> et vous notifie. Vous gardez la main : désactivez quand vous voulez.</div>
+            </div>
+            <div class="sectlabel">Vos factures récurrentes</div>
+            <div class="listcard" id="autoList"></div>
+            <div class="sectlabel">Sécurité</div>
+            <div class="listcard">
+              <div class="brow" style="cursor:default;"><div class="av"><span class="ic" data-ic="lock"></span></div><div style="flex:1;min-width:0;"><div class="nm">Plafond par prélèvement</div><div class="s">Au-delà, validation manuelle requise</div></div><div class="rt"><div class="a">100 000</div></div></div>
+              <div class="brow" style="cursor:default;"><div class="av"><span class="ic" data-ic="bell"></span></div><div style="flex:1;min-width:0;"><div class="nm">Notification avant débit</div><div class="s">Rappel 48 h à l'avance</div></div><div class="sw on" data-sw></div></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- pay confirm sheet -->
+        <div class="sheetwrap" id="paySheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4>Vérifier le paiement</h4>
+            <div class="subc" id="paySubc">Fournisseur</div>
+            <div style="margin-top:12px;" id="payRows"></div>
+            <div style="padding:16px 18px 0;"><button class="btn btn-ink tap" id="payConfirm"><span class="ic" data-ic="lock"></span>Confirmer · saisir le PIN</button></div>
+          </div>
+        </div>
+
+        <!-- receipt sheet -->
+        <div class="sheetwrap" id="rcptSheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4 id="rcptTitle">Reçu</h4>
+            <div style="text-align:center; padding:6px 0 4px;"><div class="amtBig" id="rcptAmt" style="font-size:34px;">0 <span class="cur">FCFA</span></div></div>
+            <div style="margin-top:8px;" id="rcptRows"></div>
+            <div style="padding:16px 18px 0;"><button class="btn btn-out tap" data-toast="Reçu partagé ✓"><span class="ic" data-ic="share"></span>Partager le reçu</button></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Toutes vos factures, payées en 10 secondes.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="bookmark"></span><div><b>Mes abonnements</b> : enregistrez vos identifiants chez chaque fournisseur ou école, puis payez en <b>un tap</b>. Liste <b>extensible</b> à de nouvelles catégories.</div></div>
+        <div class="li"><span class="ic" data-ic="gauge"></span><div><b>Électricité · 2 types de compteur</b> : <b>normal</b> (postpayé, le plus courant) qui émet une facture, ou <b>prépayé</b> à recharger — l'utilisateur choisit.</div></div>
+        <div class="li"><span class="ic" data-ic="grid"></span><div><b>6 catégories</b> : Électricité, Eau, Internet, TV, Téléphone, Frais scolaires — un parcours unique qui s'adapte au type de facture.</div></div>
+        <div class="li"><span class="ic" data-ic="receipt"></span><div><b>3 types de facture</b> : montant dû <b>fixe</b> (eau, scolarité, compteur normal), <b>recharge libre</b> (prépayé, crédit télé) et <b>forfaits</b> (internet, bouquets TV).</div></div>
+        <div class="li"><span class="ic" data-ic="zap"></span><div><b>Électricité prépayée</b> : après paiement, GODE affiche le <b>code de recharge</b> (token) à saisir sur le compteur.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Flux d'argent</b> : le montant va <b>directement au wallet du fournisseur</b> ; seuls les <b>frais 1,5%</b> restent chez GODE (dépôt/retrait gratuits).</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+
+  /* ---------- DATA ---------- */
+  const CATS={
+    electricite:{nm:'Électricité', ic:'bolt'},
+    eau:{nm:'Eau', ic:'drop'},
+    internet:{nm:'Internet', ic:'wifi'},
+    tv:{nm:'TV', ic:'tv'},
+    telephone:{nm:'Téléphone', ic:'phone'},
+    scolaire:{nm:'Frais scolaires', ic:'school'}
+  };
+  const BILLERS={
+    electricite:[
+      {id:'e2c-post', cat:'electricite', ic:'gauge', nm:'E²C · Compteur normal', sub:'Postpayé · vous recevez une facture mensuelle', tag:'Le plus courant', type:'invoice', refLabel:'N° de police / abonné', amount:32450, due:'13 juin', late:true, period:'Mai 2026'},
+      {id:'e2c-pre', cat:'electricite', ic:'zap', nm:'E²C · Compteur prépayé', sub:'À recharge · code (token) à saisir sur le compteur', type:'prepaid', refLabel:'Numéro de compteur', token:true, quick:[5000,10000,20000,50000], kwh:115}
+    ],
+    eau:[
+      {id:'lcde', cat:'eau', ic:'drop', nm:'LCDE', sub:'La Congolaise des Eaux', type:'invoice', refLabel:"N° d'abonné", amount:18700, due:'15 juin', period:'Mai 2026'}
+    ],
+    internet:[
+      {id:'canalbox', cat:'internet', ic:'wifi', nm:'Canalbox', sub:'Fibre · forfaits', type:'package', refLabel:'N° client', packages:[{nm:'Easy', s:'10 Mbps · 30 j', p:25000},{nm:'Power', s:'20 Mbps · 30 j', p:40000},{nm:'Giga', s:'50 Mbps · 30 j', p:70000}]},
+      {id:'congotel', cat:'internet', ic:'wifi', nm:'Congo Telecom', sub:'Internet & ligne fixe', type:'invoice', refLabel:'N° de ligne', amount:22000, due:'18 juin', period:'Mai 2026'}
+    ],
+    tv:[
+      {id:'canalplus', cat:'tv', ic:'tv', nm:'Canal+', sub:'Renouvellement bouquet', type:'package', refLabel:'N° de décodeur', packages:[{nm:'Access', s:'30 jours', p:5000},{nm:'Évasion', s:'30 jours', p:15000},{nm:'Tout Canal+', s:'30 jours', p:30000}]},
+      {id:'dstv', cat:'tv', ic:'tv', nm:'DStv', sub:'Bouquet satellite', type:'package', refLabel:'Smartcard', packages:[{nm:'Padi', s:'30 jours', p:6000},{nm:'Compact', s:'30 jours', p:20000},{nm:'Premium', s:'30 jours', p:45000}]}
+    ],
+    telephone:[
+      {id:'airtel', cat:'telephone', ic:'phone', nm:'Airtel', sub:'Crédit & forfaits', type:'topup', refLabel:'Numéro de téléphone', quick:[500,1000,2000,5000]},
+      {id:'mtn', cat:'telephone', ic:'phone', nm:'MTN', sub:'Crédit & forfaits', type:'topup', refLabel:'Numéro de téléphone', quick:[500,1000,2000,5000]}
+    ],
+    scolaire:[
+      {id:'stexup', cat:'scolaire', ic:'school', nm:'Collège Saint-Exupéry', sub:'Établissement partenaire', type:'invoice', refLabel:'Matricule élève', amount:120000, due:'30 juin', period:'Trimestre 3'},
+      {id:'lycee', cat:'scolaire', ic:'school', nm:'Lycée de la Réconciliation', sub:'Établissement partenaire', type:'invoice', refLabel:'Matricule élève', amount:85000, due:'5 juil.', period:'Trimestre 3'}
+    ]
+  };
+  function billerById(id){ for(const k in BILLERS){ const b=BILLERS[k].find(x=>x.id===id); if(b) return b; } return null; }
+
+  const SAVED={
+    'e2c-pre':[{ref:'01 2345 6789', nm:'Maison · Bacongo'}],
+    'e2c-post':[{ref:'POL-558420', nm:'Maison · Bacongo'}],
+    'lcde':[{ref:'AB-104872', nm:'Maison · Bacongo'}],
+    'airtel':[{ref:'06 612 4408', nm:'Mon numéro'},{ref:'05 547 1190', nm:'Maman'}],
+    'mtn':[{ref:'06 880 2231', nm:'Mon numéro'}],
+    'canalplus':[{ref:'DEC-77310', nm:'Salon'}]
+  };
+
+  // abonnements enregistrés (cross-fournisseurs & écoles)
+  let SUBS=[
+    {id:'s1', bid:'e2c-post', ref:'POL-558420', name:'Maison · Bacongo'},
+    {id:'s2', bid:'lcde', ref:'AB-104872', name:'Maison · Bacongo'},
+    {id:'s3', bid:'canalplus', ref:'DEC-77310', name:'Salon'},
+    {id:'s4', bid:'stexup', ref:'MAT-2048-K', name:'École de Lina'}
+  ];
+  let subSeq=10;
+
+  // due / échéances (references real billers)
+  const DUE=[
+    {bid:'e2c-post', ref:'POL-558420', amount:32450, due:'Échéance 8 juin', status:'late'},
+    {bid:'lcde', ref:'AB-104872', amount:18700, due:'Échéance 15 juin', status:'due'},
+    {bid:'stexup', ref:'MAT-2048-K', amount:120000, due:'Échéance 30 juin', status:'due'}
+  ];
+  // historique
+  const HIST=[
+    {bid:'airtel', ref:'06 612 4408', label:'Crédit Airtel', amount:2000, date:'Hier · 18:22', txn:'BP-260609-7741', token:false, per:'month'},
+    {bid:'canalplus', ref:'DEC-77310', label:'Canal+ · Évasion', amount:15000, date:'5 juin · 09:10', txn:'BP-260605-3320', token:false, per:'month'},
+    {bid:'e2c-pre', ref:'01 2345 6789', label:'E²C prépayé · recharge', amount:10000, date:'3 juin · 20:41', txn:'BP-260603-9008', token:'4821 7730 1956 0042 8817', per:'month'},
+    {bid:'lcde', ref:'AB-104872', label:'LCDE · facture avril', amount:17200, date:'12 mai · 11:35', txn:'BP-260512-2245', token:false, per:'prev'},
+    {bid:'mtn', ref:'06 880 2231', label:'Crédit MTN', amount:1000, date:'28 avr. · 07:50', txn:'BP-260428-6612', token:false, per:'prev'}
+  ];
+  // autopay
+  const AUTO=[
+    {bid:'e2c-post', ref:'POL-558420', on:true},
+    {bid:'lcde', ref:'AB-104872', on:true},
+    {bid:'canalplus', ref:'DEC-77310', on:false}
+  ];
+
+  /* ---------- NAV ---------- */
+  const notes={
+    home:'Toutes vos factures, payées en 10 secondes.', due:'Vos échéances, d\'un coup d\'œil.',
+    subs:'Vos abonnements, payés en un tap.', addcat:'Enregistrez une fois, payez toujours.',
+    biller:'Choisissez votre fournisseur.', ref:'Votre référence, mémorisée pour la prochaine fois.',
+    detail:'Le montant juste, prêt à payer.', pin:'Validez d\'un code.', success:'Payé. Reçu en poche.',
+    history:'Chaque paiement, tracé.', autopay:'GODE paie pour vous, à temps.'
+  };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1700); }
+  function openSheet(id){ document.getElementById(id).classList.add('on'); }
+  function closeSheets(){ document.querySelectorAll('.sheetwrap').forEach(s=>s.classList.remove('on')); }
+
+  /* ---------- STATE ---------- */
+  const cur={ biller:null, ref:'', amount:0, pkg:null, mode:'pay' };
+
+  /* ---------- RENDER: home ---------- */
+  function iconHTML(name){ return '<span class="ic" data-ic="'+name+'"></span>'; }
+  function renderHome(){
+    document.getElementById('catGrid').innerHTML=Object.keys(CATS).map(k=>{
+      const c=CATS[k];
+      return '<div class="cat tap" data-cat="'+k+'"><div class="ic0">'+iconHTML(c.ic)+'</div><div class="t">'+c.nm+'</div></div>';
+    }).join('');
+    document.getElementById('homeDue').innerHTML=DUE.map(d=>dueRowHTML(d)).join('');
+    document.getElementById('homeRecent').innerHTML=HIST.slice(0,3).map(h=>histRowHTML(h)).join('');
+    renderHomeSubs();
+  }
+  function renderHomeSubs(){
+    const el=document.getElementById('homeSubs'); if(!el) return;
+    const items=SUBS.slice(0,3);
+    let html=items.map(s=>{ const b=billerById(s.bid);
+      return '<div class="brow tap" data-subpay="'+s.id+'"><div class="av">'+iconHTML(b.ic)+'</div>'+
+        '<div style="flex:1;min-width:0;"><div class="nm">'+s.name+'</div><div class="s">'+b.nm+'</div></div>'+
+        '<div class="rt"><span class="st st-ok">Payer</span></div><div class="chev">'+iconHTML('chevron-right')+'</div></div>';
+    }).join('');
+    html+='<div class="brow tap" id="addSubHome" style="color:var(--gold-deep);"><div class="av" style="background:var(--gold-soft);color:var(--gold-deep);">'+iconHTML('plus')+'</div><div style="flex:1;min-width:0;"><div class="nm" style="color:var(--gold-deep);">Ajouter un abonnement</div><div class="s">Fournisseur, école…</div></div><div class="chev">'+iconHTML('chevron-right')+'</div></div>';
+    el.innerHTML=html;
+    window.injectIcons(el);
+  }
+  function dueRowHTML(d){
+    const b=billerById(d.bid);
+    const stCls=d.status==='late'?'st-late':'st-due', stTx=d.status==='late'?'En retard':'À payer';
+    return '<div class="brow tap" data-pay="'+d.bid+'" data-ref="'+d.ref+'"><div class="av">'+iconHTML(b.ic)+'</div>'+
+      '<div style="flex:1;min-width:0;"><div class="nm">'+b.nm+'</div><div class="s"><span class="st '+stCls+'">'+stTx+'</span>'+d.due+'</div></div>'+
+      '<div class="rt"><div class="a">'+fmt(d.amount)+'</div></div>'+
+      '<div class="chev">'+iconHTML('chevron-right')+'</div></div>';
+  }
+
+  /* ---------- RENDER: due ---------- */
+  function renderDue(){ document.getElementById('dueList').innerHTML=DUE.map(d=>dueRowHTML(d)).join(''); }
+
+  /* ---------- RENDER: biller list ---------- */
+  function openCat(catKey){
+    const c=CATS[catKey]; cur.catKey=catKey;
+    const subscribing=cur.mode==='subscribe';
+    document.getElementById('billerTitle').textContent=subscribing?('Ajouter · '+c.nm):c.nm;
+    document.getElementById('billerSub').textContent= catKey==='electricite' ? 'Quel type de compteur avez-vous ?' : (subscribing?'Choisissez le fournisseur':'Choisissez votre fournisseur');
+    document.querySelector('#biller .sectlabel').textContent= catKey==='electricite' ? 'Votre type de compteur' : 'Fournisseurs disponibles';
+    document.querySelector('#biller [data-back]').setAttribute('data-back', subscribing?'addcat':'home');
+    document.getElementById('billerList').innerHTML=BILLERS[catKey].map(b=>{
+      let right='';
+      if(subscribing) right='<div class="chev">'+iconHTML('chevron-right')+'</div>';
+      else if(b.type==='invoice') right='<div class="rt"><div class="a">'+fmt(b.amount)+'</div></div><div class="chev">'+iconHTML('chevron-right')+'</div>';
+      else if(b.type==='package') right='<div class="s" style="margin-left:auto;color:var(--muted2);">dès '+fmt(Math.min.apply(null,b.packages.map(p=>p.p)))+'</div><div class="chev">'+iconHTML('chevron-right')+'</div>';
+      else right='<div class="s" style="margin-left:auto;color:var(--muted2);">recharge libre</div><div class="chev">'+iconHTML('chevron-right')+'</div>';
+      const tag=b.tag?'<span class="st st-ok" style="margin-left:7px;">'+b.tag+'</span>':'';
+      return '<div class="brow tap" data-biller="'+b.id+'"><div class="av">'+iconHTML(b.ic)+'</div>'+
+        '<div style="flex:1;min-width:0;"><div class="nm" style="display:flex;align-items:center;flex-wrap:wrap;">'+b.nm+tag+'</div><div class="s">'+b.sub+'</div></div>'+
+        right+'</div>';
+    }).join('');
+    window.injectIcons(document.getElementById('biller'));
+    go('biller');
+  }
+
+  /* ---------- REF screen ---------- */
+  let refPadInit=false;
+  function openBiller(bid, fromDue){
+    const b=billerById(bid); if(!b) return;
+    const subscribing=cur.mode==='subscribe';
+    cur.biller=b; cur.ref=''; cur.amount=0; cur.pkg=null;
+    document.getElementById('refTitle').textContent=subscribing?'Enregistrer le compte':b.refLabel;
+    document.getElementById('refSub').textContent=b.nm;
+    document.getElementById('refBiller').textContent=b.nm;
+    document.getElementById('refBillerSub').textContent=subscribing?('Saisissez votre '+b.refLabel.toLowerCase()):b.sub;
+    document.getElementById('refIcon').setAttribute('data-ic',b.ic); document.getElementById('refIcon').dataset.icDone='';
+    document.getElementById('refLabel').textContent=b.refLabel;
+    document.querySelector('#ref [data-back]').setAttribute('data-back', subscribing?'addcat':'biller');
+    const nameWrap=document.getElementById('subNameWrap');
+    nameWrap.style.display=subscribing?'':'none';
+    if(subscribing) document.getElementById('subName').value='';
+    renderRefVal();
+    // saved accounts (masqués en mode abonnement)
+    const saved=SAVED[bid];
+    const sw=document.getElementById('savedWrap');
+    if(!subscribing && saved&&saved.length){ sw.style.display='';
+      document.getElementById('savedList').innerHTML=saved.map(s=>'<div class="savedrow tap" data-saved="'+s.ref+'"><div class="av">'+iconHTML('user')+'</div><div style="flex:1;min-width:0;"><div class="nm">'+s.nm+'</div><div class="s">'+s.ref+'</div></div><div class="chev">'+iconHTML('arrow-right')+'</div></div>').join('');
+    } else sw.style.display='none';
+    syncRefBtn();
+    window.injectIcons(document.getElementById('ref'));
+    go('ref');
+  }
+  function renderRefVal(){
+    const el=document.getElementById('refVal');
+    if(!cur.ref){ el.textContent='— — — — — —'; el.classList.add('ph'); }
+    else { el.textContent=cur.ref.replace(/(.{2,4})/g,'$1 ').trim(); el.classList.remove('ph'); }
+    document.getElementById('refBtn').disabled=cur.ref.length<4;
+  }
+  // libellé du bouton référence selon le mode
+  function syncRefBtn(){
+    const btn=document.getElementById('refBtn');
+    btn.innerHTML=(cur.mode==='subscribe')
+      ? '<span class="ic" data-ic="bookmark"></span>Enregistrer l\'abonnement'
+      : 'Continuer<span class="ic" data-ic="arrow-right"></span>';
+    window.injectIcons(btn);
+  }
+
+  /* ---------- DETAIL builder ---------- */
+  let amtState=0;
+  function buildDetail(){
+    const b=cur.biller;
+    document.getElementById('detTitle').textContent=b.nm;
+    document.getElementById('detSub').textContent=b.refLabel;
+    document.getElementById('detBiller').textContent=b.nm;
+    document.getElementById('detRef').textContent='Réf. '+cur.ref.replace(/(.{2,4})/g,'$1 ').trim();
+    document.getElementById('detIcon').setAttribute('data-ic',b.ic); document.getElementById('detIcon').dataset.icDone='';
+    const body=document.getElementById('detBody'); const payBtn=document.getElementById('payBtn');
+    amtState=0; cur.amount=0; cur.pkg=null;
+
+    if(b.type==='invoice'){
+      cur.amount=b.amount;
+      const stCls=b.late?'st-late':'st-due', stTx=b.late?'En retard':'À payer';
+      body.innerHTML=
+        '<div class="invoice"><div class="top"><div class="lab">Montant dû</div><div class="amt">'+fmt(b.amount)+' <small>FCFA</small></div>'+
+        '<div class="stwrap"><span class="st '+stCls+'">'+stTx+'</span></div><span class="notch l"></span><span class="notch r"></span></div>'+
+        '<div class="meta">'+
+        (b.period?'<div class="kv"><span class="k">Période</span><span class="v">'+b.period+'</span></div>':'')+
+        '<div class="kv"><span class="k">Échéance</span><span class="v">'+(b.due||'—')+'</span></div>'+
+        '<div class="kv"><span class="k">Référence</span><span class="v mono" style="font-size:12px;">'+cur.ref.replace(/(.{2,4})/g,'$1 ').trim()+'</span></div>'+
+        '</div></div>'+
+        '<div class="infobox plain" style="margin-top:14px;"><span class="ic" data-ic="check-circle"></span><div class="tx">Montant récupéré automatiquement auprès du fournisseur. Réglez le total pour solder la facture.</div></div>';
+      payBtn.innerHTML='<span class="ic" data-ic="receipt"></span>Payer '+fmt(b.amount)+' FCFA';
+      payBtn.disabled=false;
+    }
+    else if(b.type==='package'){
+      body.innerHTML='<div class="sectlabel">Choisissez votre forfait</div><div class="pkg" id="pkgList">'+
+        b.packages.map((p,i)=>'<div class="pkgrow tap" data-pkg="'+i+'"><div style="flex:1;min-width:0;"><div class="nm">'+p.nm+'</div><div class="s">'+p.s+'</div></div><div class="pr">'+fmt(p.p)+'</div><div class="rd"></div></div>').join('')+
+        '</div>';
+      payBtn.innerHTML='<span class="ic" data-ic="receipt"></span>Choisir un forfait';
+      payBtn.disabled=true;
+    }
+    else { // prepaid / topup
+      const isToken=b.type==='prepaid';
+      body.innerHTML=
+        '<div style="text-align:center; padding:18px 24px 0;"><div class="amtBig zero" id="detDisp">0 <span class="cur">FCFA</span></div>'+
+        '<div style="font-size:12.5px; color:var(--muted); margin-top:8px;" id="detEst">'+(isToken?'Choisissez le montant de la recharge':'Choisissez le montant du crédit')+'</div></div>'+
+        '<div class="qchips" id="detQ">'+b.quick.map(q=>'<div class="q" data-q="'+q+'">'+fmt(q)+'</div>').join('')+'</div>'+
+        '<div class="keys" data-pad="amt"><div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>'+
+        '<div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>'+
+        '<div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>'+
+        '<div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div></div>';
+      payBtn.innerHTML='<span class="ic" data-ic="receipt"></span>Payer';
+      payBtn.disabled=true;
+      bindAmountPad(b, isToken);
+    }
+    window.injectIcons(document.getElementById('detail'));
+    go('detail');
+  }
+  function bindAmountPad(b, isToken){
+    const disp=document.getElementById('detDisp'), est=document.getElementById('detEst'), payBtn=document.getElementById('payBtn');
+    function render(){
+      disp.innerHTML=(amtState?fmt(amtState):'0')+' <span class="cur">FCFA</span>'; disp.classList.toggle('zero',!amtState);
+      cur.amount=amtState; payBtn.disabled=!(amtState>0);
+      payBtn.innerHTML='<span class="ic" data-ic="receipt"></span>'+(amtState?('Payer '+fmt(amtState)+' FCFA'):'Payer');
+      if(isToken){ est.textContent=amtState?('≈ '+fmt(amtState/b.kwh)+' kWh d\'électricité'):'Choisissez le montant de la recharge'; }
+      window.injectIcons(payBtn);
+    }
+    document.querySelectorAll('#detail [data-pad="amt"] .key').forEach(k=>k.addEventListener('click',()=>{
+      const v=k.getAttribute('data-k'); let s=String(amtState||0);
+      if(v==='del') s=s.length<=1?'0':s.slice(0,-1); else { if(s==='0')s=''; s=(s+v).slice(0,7); }
+      amtState=parseInt(s||'0',10); render();
+    }));
+    document.querySelectorAll('#detQ .q').forEach(q=>q.addEventListener('click',()=>{ amtState=parseInt(q.getAttribute('data-q'),10); document.querySelectorAll('#detQ .q').forEach(x=>x.classList.toggle('on',x===q)); render(); }));
+    render();
+  }
+
+  /* ---------- PAY confirm ---------- */
+  function openPay(){
+    const b=cur.biller; let label=b.nm, sub='';
+    if(b.type==='package'&&cur.pkg!=null){ sub=b.packages[cur.pkg].nm; }
+    document.getElementById('paySubc').textContent=b.nm+(sub?(' · '+sub):'');
+    const rows=[
+      ['Fournisseur', b.nm],
+      ['Référence', '<span class="mono" style="font-size:12px;">'+cur.ref.replace(/(.{2,4})/g,'$1 ').trim()+'</span>']
+    ];
+    if(sub) rows.push(['Forfait', sub]);
+    if(b.type==='invoice'&&b.period) rows.push(['Période', b.period]);
+    const fee=Math.round(cur.amount*0.015), total=cur.amount+fee;
+    rows.push(['Montant', fmt(cur.amount)+' FCFA']);
+    rows.push(['Frais GODE (1,5%)', '+'+fmt(fee)+' FCFA']);
+    let html=rows.map(r=>'<div class="kv"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('');
+    html+='<div class="kv tot"><span class="k">Total débité du wallet</span><span class="v gold">'+fmt(total)+' FCFA</span></div>';
+    document.getElementById('payRows').innerHTML=html+'<div style="display:flex;gap:9px;margin:12px 16px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:11.5px;color:var(--muted);line-height:1.5;"><span class="ic" data-ic="shield" style="width:16px;height:16px;color:var(--green-deep);flex:0 0 auto;margin-top:1px;"></span><div>Le montant est versé <b style="color:var(--ink2)">directement au wallet du fournisseur</b>. Seuls les <b style="color:var(--ink2)">frais (1,5%)</b> restent chez GODE.</div></div>';
+    window.injectIcons(document.getElementById('paySheet'));
+    openSheet('paySheet');
+  }
+
+  /* ---------- PIN ---------- */
+  let pinLen=0;
+  function resetPin(){ pinLen=0; updatePinDots(); }
+  function updatePinDots(){ document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('on',i<pinLen)); }
+  function openPinFor(){
+    document.getElementById('pinSub').textContent='Paiement de '+fmt(cur.amount)+' FCFA · '+cur.biller.nm;
+    resetPin(); go('pin');
+  }
+  document.querySelectorAll('#pin [data-pad="pin"] .key').forEach(k=>k.addEventListener('click',()=>{
+    const v=k.getAttribute('data-k');
+    if(v==='del'){ if(pinLen>0)pinLen--; }
+    else if(v==='face'){ pinLen=6; }
+    else { if(pinLen<6)pinLen++; }
+    updatePinDots();
+    if(pinLen>=6) setTimeout(completePayment,240);
+  }));
+
+  /* ---------- SUCCESS ---------- */
+  function completePayment(){
+    const b=cur.biller;
+    document.getElementById('okSub').textContent=b.nm+' · réglé depuis votre wallet';
+    document.getElementById('okAmt').textContent=fmt(cur.amount)+' FCFA';
+    document.getElementById('okBiller').textContent=b.nm;
+    document.getElementById('okRef').textContent=cur.ref.replace(/(.{2,4})/g,'$1 ').trim();
+    const fee0=Math.round(cur.amount*0.015), total0=cur.amount+fee0;
+    document.getElementById('okMontant').textContent=fmt(cur.amount)+' FCFA';
+    document.getElementById('okFee').textContent='+'+fmt(fee0)+' FCFA';
+    document.getElementById('okTotal').textContent=fmt(total0)+' FCFA';
+    const now=new Date();
+    document.getElementById('okDate').textContent='9 juin 2026 · '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+    document.getElementById('okTxn').textContent='BP-260609-'+Math.floor(1000+Math.random()*8999);
+    // token for prepaid electricity
+    const tw=document.getElementById('tokenWrap');
+    if(b.token){
+      let code=''; for(let i=0;i<5;i++){ code+=('0000'+Math.floor(Math.random()*9999)).slice(-4)+(i<4?' ':''); }
+      tw.innerHTML='<div class="token"><div class="lab">'+iconHTML('zap')+'CODE DE RECHARGE · COMPTEUR</div><div class="code">'+code+'</div><div class="cp tap" data-toast="Code copié ✓">'+iconHTML('copy')+'Copier le code</div></div>'+
+        '<div class="infobox" style="margin-top:12px;"><span class="ic" data-ic="info"></span><div class="tx">Saisissez ce <b>code à 20 chiffres</b> sur votre compteur prépayé pour créditer l\'électricité.</div></div>';
+    } else tw.innerHTML='';
+    window.injectIcons(document.getElementById('success'));
+    closeSheets(); go('success');
+  }
+
+  /* ---------- HISTORY ---------- */
+  function histRowHTML(h){
+    const b=billerById(h.bid);
+    return '<div class="brow tap" data-hist="'+h.txn+'"><div class="av">'+iconHTML(b.ic)+'</div>'+
+      '<div style="flex:1;min-width:0;"><div class="nm">'+h.label+'</div><div class="s">'+(h.token?'<span class="st st-ok">Token</span>':'')+h.date+'</div></div>'+
+      '<div class="rt"><div class="a">−'+fmt(h.amount)+'</div></div></div>';
+  }
+  function renderHist(filter){
+    const list=HIST.filter(h=>filter==='all'||h.per===filter);
+    document.getElementById('histList').innerHTML=list.length?list.map(h=>histRowHTML(h)).join(''):'<div style="padding:26px 0;text-align:center;color:var(--muted);font-size:13px;">Aucun paiement sur cette période.</div>';
+    window.injectIcons(document.getElementById('histList'));
+  }
+  function openReceipt(txn){
+    const h=HIST.find(x=>x.txn===txn); if(!h) return; const b=billerById(h.bid);
+    document.getElementById('rcptTitle').textContent=h.label;
+    document.getElementById('rcptAmt').innerHTML=fmt(h.amount)+' <span class="cur">FCFA</span>';
+    const fee=Math.round(h.amount*0.015), total=h.amount+fee;
+    const rows=[['Fournisseur',b.nm],['Référence','<span class="mono" style="font-size:12px;">'+h.ref+'</span>'],['Date',h.date],['Frais GODE (1,5%)','+'+fmt(fee)+' FCFA'],['Total débité',fmt(total)+' FCFA'],['N° transaction','<span class="mono" style="font-size:12px;">'+h.txn+'</span>']];
+    if(h.token) rows.push(['Code de recharge','<span class="mono" style="font-size:12px;">'+h.token+'</span>']);
+    document.getElementById('rcptRows').innerHTML=rows.map(r=>'<div class="kv"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('');
+    window.injectIcons(document.getElementById('rcptSheet'));
+    openSheet('rcptSheet');
+  }
+
+  /* ---------- AUTOPAY ---------- */
+  function renderAuto(){
+    document.getElementById('autoList').innerHTML=AUTO.map(a=>{
+      const b=billerById(a.bid);
+      return '<div class="brow" style="cursor:default;"><div class="av">'+iconHTML(b.ic)+'</div>'+
+        '<div style="flex:1;min-width:0;"><div class="nm">'+b.nm+'</div><div class="s mono" style="font-size:11.5px;">'+a.ref+'</div></div>'+
+        '<div class="sw'+(a.on?' on':'')+'" data-auto="'+a.bid+'"></div></div>';
+    }).join('');
+    window.injectIcons(document.getElementById('autoList'));
+  }
+
+  /* ---------- ABONNEMENTS ---------- */
+  function subRefFmt(r){ return /^\d+$/.test(r.replace(/\s/g,''))? r.replace(/\s/g,'').replace(/(.{2,4})/g,'$1 ').trim() : r; }
+  function renderSubs(){
+    renderHomeSubs();
+    const body=document.getElementById('subsBody');
+    if(!SUBS.length){ body.innerHTML='<div style="padding:40px 24px;text-align:center;color:var(--muted);font-size:13.5px;">Aucun abonnement enregistré.<br>Ajoutez-en un pour payer en un tap.</div>'; return; }
+    let html='';
+    Object.keys(CATS).forEach(catKey=>{
+      const items=SUBS.filter(s=>{ const b=billerById(s.bid); return b&&b.cat===catKey; });
+      if(!items.length) return;
+      html+='<div class="daylabel">'+CATS[catKey].nm+'</div><div class="listcard">';
+      html+=items.map(s=>{ const b=billerById(s.bid);
+        return '<div class="brow tap" data-subpay="'+s.id+'"><div class="av">'+iconHTML(b.ic)+'</div>'+
+          '<div style="flex:1;min-width:0;"><div class="nm">'+s.name+'</div><div class="s">'+b.nm+' · <span class="mono" style="font-size:11px;">'+subRefFmt(s.ref)+'</span></div></div>'+
+          '<div class="scanbtn tap" data-subdel="'+s.id+'" title="Supprimer" style="width:34px;height:34px;border-radius:10px;background:var(--bg2);color:var(--muted);display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto;">'+iconHTML('trash')+'</div>'+
+          '<div class="rt" style="padding-left:8px;"><span class="st st-ok">Payer</span></div>'+
+          '<div class="chev">'+iconHTML('chevron-right')+'</div></div>';
+      }).join('');
+      html+='</div>';
+    });
+    body.innerHTML=html;
+    window.injectIcons(body);
+    renderHomeSubs();
+  }  function renderAddCat(){
+    document.getElementById('addCatGrid').innerHTML=Object.keys(CATS).map(k=>{
+      const c=CATS[k];
+      return '<div class="cat tap" data-addcat="'+k+'"><div class="ic0">'+iconHTML(c.ic)+'</div><div class="t">'+c.nm+'</div></div>';
+    }).join('');
+    window.injectIcons(document.getElementById('addCatGrid'));
+  }
+  function saveSubscription(){
+    const b=cur.biller; if(!b||cur.ref.length<4) return;
+    const nameRaw=(document.getElementById('subName').value||'').trim();
+    const name=nameRaw|| (b.nm+' · '+subRefFmt(cur.ref));
+    const id='s'+(subSeq++);
+    SUBS.push({id:id, bid:b.id, ref:subRefFmt(cur.ref), name:name});
+    // alimente aussi les comptes enregistrés (paiement direct)
+    (SAVED[b.id]=SAVED[b.id]||[]).push({ref:subRefFmt(cur.ref), nm:name});
+    cur.mode='pay';
+    renderSubs();
+    showToast('Abonnement enregistré ✓');
+    go('subs');
+  }
+
+  /* ---------- EVENTS ---------- */
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-go]'); if(g){ const id=g.getAttribute('data-go'); cur.mode='pay'; if(id==='subs') renderSubs(); go(id); return; }
+    const bk=e.target.closest('[data-back]'); if(bk){ go(bk.getAttribute('data-back')); return; }
+    const addsub=e.target.closest('#addSubBtn,#addSubTop,#addSubHome'); if(addsub){ cur.mode='subscribe'; renderAddCat(); go('addcat'); return; }
+    const addcat=e.target.closest('[data-addcat]'); if(addcat){ cur.mode='subscribe'; openCat(addcat.getAttribute('data-addcat')); return; }
+    const subdel=e.target.closest('[data-subdel]'); if(subdel){ e.stopPropagation(); SUBS=SUBS.filter(x=>x.id!==subdel.getAttribute('data-subdel')); renderSubs(); showToast('Abonnement supprimé'); return; }
+    const subpay=e.target.closest('[data-subpay]'); if(subpay){ const s=SUBS.find(x=>x.id===subpay.getAttribute('data-subpay')); if(s){ const b=billerById(s.bid); cur.mode='pay'; cur.biller=b; cur.ref=s.ref.replace(/\s/g,''); buildDetail(); } return; }
+    const cat=e.target.closest('[data-cat]'); if(cat){ cur.mode='pay'; openCat(cat.getAttribute('data-cat')); return; }
+    const bil=e.target.closest('[data-biller]'); if(bil){ openBiller(bil.getAttribute('data-biller')); return; }
+    const pay=e.target.closest('[data-pay]'); if(pay){ // quick pay from due list
+      const bid=pay.getAttribute('data-pay'), ref=pay.getAttribute('data-ref');
+      const b=billerById(bid); if(b){ cur.biller=b; cur.ref=ref.replace(/\s/g,''); buildDetail(); }
+      return; }
+    const sav=e.target.closest('[data-saved]'); if(sav){ cur.ref=sav.getAttribute('data-saved').replace(/\s/g,''); buildDetail(); return; }
+    const pk=e.target.closest('[data-pkg]'); if(pk){
+      const i=parseInt(pk.getAttribute('data-pkg'),10); cur.pkg=i; cur.amount=cur.biller.packages[i].p;
+      document.querySelectorAll('#pkgList .pkgrow').forEach(x=>x.classList.toggle('on',x===pk));
+      const pb=document.getElementById('payBtn'); pb.disabled=false; pb.innerHTML='<span class="ic" data-ic="receipt"></span>Payer '+fmt(cur.amount)+' FCFA'; window.injectIcons(pb);
+      return; }
+    const hist=e.target.closest('[data-hist]'); if(hist){ openReceipt(hist.getAttribute('data-hist')); return; }
+    const au=e.target.closest('[data-auto]'); if(au){ au.classList.toggle('on'); showToast(au.classList.contains('on')?'Prélèvement automatique activé ✓':'Prélèvement automatique désactivé'); return; }
+    const sw=e.target.closest('[data-sw]'); if(sw){ sw.classList.toggle('on'); return; }
+    const cs=e.target.closest('[data-closesheet]'); if(cs){ closeSheets(); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); return; }
+  });
+
+  // ref keypad
+  document.querySelectorAll('#ref [data-pad="ref"] .key').forEach(k=>k.addEventListener('click',()=>{
+    const v=k.getAttribute('data-k');
+    if(v==='del') cur.ref=cur.ref.slice(0,-1);
+    else cur.ref=(cur.ref+v).slice(0,12);
+    renderRefVal();
+  }));
+  document.getElementById('refBtn').addEventListener('click',()=>{ if(cur.ref.length<4) return; if(cur.mode==='subscribe') saveSubscription(); else buildDetail(); });
+  document.getElementById('payBtn').addEventListener('click',()=>{ if(!document.getElementById('payBtn').disabled) openPay(); });
+  document.getElementById('payConfirm').addEventListener('click',()=>{ closeSheets(); openPinFor(); });
+
+  // history seg
+  document.querySelectorAll('#histSeg div').forEach(s=>s.addEventListener('click',()=>{ document.querySelectorAll('#histSeg div').forEach(x=>x.classList.toggle('on',x===s)); renderHist(s.getAttribute('data-h')); }));
+
+  /* ---------- INIT ---------- */
+  renderHome(); renderDue(); renderHist('all'); renderAuto(); renderSubs();
+  window.injectIcons(document.body);
+  go('home');
+})();
+</script>
+</body>
+</html>

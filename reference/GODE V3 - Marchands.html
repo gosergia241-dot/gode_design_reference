@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Marchands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  /* persona switch */
+  .persona{ display:inline-flex; gap:4px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:4px; margin-bottom:18px; }
+  .pbtn{ display:inline-flex; align-items:center; gap:8px; border:none; background:transparent; color:var(--ink2); font-family:var(--display); font-weight:600; font-size:13.5px; padding:9px 16px; border-radius:11px; cursor:pointer; transition:.18s; }
+  .pbtn .ic{ width:17px; height:17px; }
+  .pbtn.on{ background:var(--ink); color:#fff; }
+  .pbtn.on[data-persona="client"]{ background:var(--gold-deep); }
+
+  /* client scanner */
+  #scan{ background:#0F0D08; }
+  .scanview{ flex:1; position:relative; background:#0F0D08; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  .scanview .grain{ position:absolute; inset:0; background:radial-gradient(120% 70% at 50% 18%, rgba(212,175,55,.16), rgba(212,175,55,0) 60%); }
+  .scanframe{ width:226px; height:226px; border-radius:28px; position:relative; }
+  .scanframe .cnr{ position:absolute; width:34px; height:34px; border:3px solid var(--gold); }
+  .scanframe .cnr.tl{ top:0; left:0; border-right:none; border-bottom:none; border-radius:14px 0 0 0; }
+  .scanframe .cnr.tr{ top:0; right:0; border-left:none; border-bottom:none; border-radius:0 14px 0 0; }
+  .scanframe .cnr.bl{ bottom:0; left:0; border-right:none; border-top:none; border-radius:0 0 0 14px; }
+  .scanframe .cnr.br{ bottom:0; right:0; border-left:none; border-top:none; border-radius:0 0 14px 0; }
+  .scanframe .laser{ position:absolute; left:8px; right:8px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); top:14px; box-shadow:0 0 12px 2px rgba(212,175,55,.5); animation:scanmove 2.4s ease-in-out infinite; }
+  @keyframes scanmove{ 0%{ top:14px;} 50%{ top:208px;} 100%{ top:14px;} }
+  .scanhint{ color:rgba(255,255,255,.7); font-size:13px; margin-top:26px; text-align:center; padding:0 30px; }
+  .scansim{ position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; gap:9px; }
+  .scansim .ssb{ display:flex; align-items:center; gap:11px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:12px 14px; cursor:pointer; backdrop-filter:blur(6px); }
+  .scansim .ssb .ic0{ width:36px; height:36px; border-radius:10px; background:rgba(212,175,55,.16); color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .scansim .ssb .t{ color:#fff; font-size:13px; font-weight:600; } .scansim .ssb .s{ color:rgba(255,255,255,.55); font-size:11px; margin-top:1px; }
+  .scansim .ssb .ic.chev{ width:18px; height:18px; color:rgba(255,255,255,.4); margin-left:auto; }
+  .scantop{ position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:12px; padding:14px 16px; z-index:2; }
+  .scantop .rb{ width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:#fff; flex:0 0 auto; cursor:pointer; }
+  .scantop .ti{ color:#fff; font-family:var(--display); font-weight:600; font-size:15px; }
+
+  /* client merchant card */
+  .mcard{ display:flex; align-items:center; gap:13px; margin:16px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:15px 16px; }
+  .mcard .av{ width:50px; height:50px; border-radius:15px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .mcard .av .ic{ width:25px; height:25px; }
+  .mcard .nm{ font-family:var(--display); font-weight:600; font-size:16px; }
+  .mcard .s{ font-size:12px; color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:6px; }
+  .mcard .verified{ display:inline-flex; align-items:center; gap:3px; color:var(--green-deep); font-weight:700; font-size:11px; }
+  .mcard .verified .ic{ width:13px; height:13px; }
+
+  /* receipt */
+  .okwrap{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 26px 0; }
+  .okc{ width:80px; height:80px; border-radius:50%; background:var(--green-soft); color:var(--green-deep); display:flex; align-items:center; justify-content:center; }
+  .okc .ic{ width:42px; height:42px; }
+  .okwrap h2{ font-size:23px; font-weight:600; margin-top:18px; }
+  .okwrap .sub{ font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .okamt{ font-family:var(--display); font-weight:600; font-size:36px; margin-top:14px; font-variant-numeric:tabular-nums; }
+  .rcard{ margin:18px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 18px; }
+  .rcard .kv{ padding-left:0; padding-right:0; }
+
+  /* PIN */
+  .pinwrap{ display:flex; flex-direction:column; align-items:center; padding-top:16px; }
+  .lockc{ width:60px; height:60px; border-radius:18px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; }
+  .lockc .ic{ width:28px; height:28px; }
+  .pin{ display:flex; gap:14px; margin:24px 0 4px; }
+  .pin i{ width:14px; height:14px; border-radius:50%; background:var(--line2); display:block; transition:.15s; }
+  .pin i.on{ background:var(--gold); transform:scale(1.05); }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .hint b{ color:var(--gold-deep); }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+
+  /* merchant identity */
+  .mhead{ display:flex; align-items:center; gap:12px; padding:8px 18px 4px; }
+  .mhead .logo0{ width:44px; height:44px; border-radius:13px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .mhead .logo0 .ic{ width:23px; height:23px; }
+  .mhead .nm{ font-family:var(--display); font-weight:600; font-size:17px; line-height:1.1; }
+  .mhead .hd{ font-family:var(--mono); font-size:11.5px; color:var(--gold-deep); margin-top:2px; }
+
+  /* hero black takings card */
+  .hero{ margin:12px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .hero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); display:flex; align-items:center; gap:8px; }
+  .hero .live{ display:inline-flex; align-items:center; gap:5px; color:var(--green); font-weight:600; letter-spacing:.04em; }
+  .hero .live i{ width:6px; height:6px; border-radius:50%; background:var(--green); display:block; box-shadow:0 0 0 0 rgba(31,169,113,.6); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(31,169,113,.5);} 70%{ box-shadow:0 0 0 7px rgba(31,169,113,0);} 100%{ box-shadow:0 0 0 0 rgba(31,169,113,0);} }
+  .hero .big{ font-family:var(--display); font-weight:600; font-size:33px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .hero .big small{ font-size:16px; color:var(--gold); }
+  .hero .io{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .hero .io .sep{ width:1px; background:rgba(255,255,255,.12); }
+  .hero .io .k{ font-size:11px; color:rgba(255,255,255,.55); white-space:nowrap; }
+  .hero .io .v{ font-weight:800; font-size:15px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .hero .io .v.gold{ color:var(--gold); } .hero .io .v.green{ color:var(--green); }
+
+  /* action tiles */
+  .acts{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 16px 0; }
+  .act{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; cursor:pointer; transition:.16s; }
+  .act:hover{ border-color:var(--line2); }
+  .act .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin:0 auto 9px; }
+  .act .ic0 .ic{ width:21px; height:21px; }
+  .act .t{ font-size:12.5px; font-weight:600; }
+  .act.primary .ic0{ background:var(--ink); color:#fff; } .act.gold .ic0{ background:var(--gold-soft); color:var(--gold-deep); } .act.green .ic0{ background:var(--green-soft); color:var(--green-deep); }
+
+  /* balance / payout card */
+  .balcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px 17px; display:flex; align-items:center; gap:14px; }
+  .balcard .k{ font-size:11.5px; color:var(--muted); }
+  .balcard .v{ font-family:var(--display); font-weight:600; font-size:22px; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .balcard .btn{ width:auto; height:42px; padding:0 16px; margin-left:auto; flex:0 0 auto; }
+
+  /* generic list card */
+  .listcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .daylabel{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted2); padding:14px 18px 4px; }
+
+  /* status pill helpers */
+  .st{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+  .st-ok{ background:var(--green-soft); color:var(--green-deep); } .st-wait{ background:var(--gold-soft); color:var(--gold-deep); } .st-ref{ background:var(--red-soft); color:var(--red); }
+
+  /* infogrid */
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 16px; }
+  .icard{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .icard .k{ font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .icard .k .ic{ width:14px; height:14px; color:var(--gold-deep); }
+  .icard .v{ font-family:var(--display); font-weight:600; font-size:19px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .icard .v small{ font-size:11px; color:var(--muted); font-weight:500; }
+  .icard .v.green{ color:var(--green-deep); }
+
+  /* seg */
+  .segwrap{ margin:14px 16px 0; }
+
+  /* chart */
+  .chart{ display:flex; align-items:flex-end; gap:7px; height:150px; padding:10px 16px 0; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  .chart .bar{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end; }
+  .chart .bar .b{ width:100%; max-width:24px; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg,#2B2618,#15140F); transition:height .4s cubic-bezier(.22,1,.36,1); }
+  .chart .bar.acc .b{ background:linear-gradient(180deg,#E6C658,#CDA02E); }
+  .chart .bar .lab{ font-size:9.5px; color:var(--muted); white-space:nowrap; }
+
+  /* bar list (top caissiers / produits) */
+  .blist{ margin:0 16px; }
+  .brow{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .brow:last-child{ border-bottom:none; }
+  .brow .av{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex:0 0 auto; }
+  .brow .nm{ font-size:13.5px; font-weight:600; }
+  .brow .track{ height:6px; border-radius:6px; background:var(--line2); overflow:hidden; margin-top:6px; }
+  .brow .track i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold),#E6C658); border-radius:6px; }
+  .brow .amt{ font-family:var(--display); font-weight:600; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; flex:0 0 auto; }
+
+  /* cashier card */
+  .scard{ margin:0 16px 10px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 15px; display:flex; align-items:center; gap:13px; cursor:pointer; }
+  .scard .av{ width:44px; height:44px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; font-size:15px; color:#fff; flex:0 0 auto; }
+  .scard .nm{ font-family:var(--display); font-weight:600; font-size:15px; }
+  .scard .ro{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .scard .rt{ text-align:right; flex:0 0 auto; margin-left:auto; }
+  .scard .rt .a{ font-family:var(--display); font-weight:600; font-size:15px; font-variant-numeric:tabular-nums; }
+  .scard .rt .l{ font-size:10.5px; color:var(--muted); }
+
+  .newrow{ display:flex; align-items:center; gap:13px; margin:0 16px 12px; background:var(--surface); border:1px dashed var(--line2); border-radius:16px; padding:15px 16px; cursor:pointer; }
+  .newrow .ic0{ width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .newrow .t{ font-size:14px; font-weight:600; } .newrow .s{ font-size:12px; color:var(--muted); }
+
+  /* destination select */
+  .dest{ margin:0 16px; display:flex; flex-direction:column; gap:9px; }
+  .destrow{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:13px 15px; cursor:pointer; }
+  .destrow.on{ border-color:var(--ink); box-shadow:0 8px 18px -12px rgba(20,16,6,.3); }
+  .destrow .ic0{ width:38px; height:38px; border-radius:11px; background:var(--bg2); color:var(--ink); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .destrow .t{ font-size:13.5px; font-weight:600; } .destrow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .destrow .rd{ width:20px; height:20px; border-radius:50%; border:2px solid var(--line2); margin-left:auto; flex:0 0 auto; position:relative; }
+  .destrow.on .rd{ border-color:var(--ink); } .destrow.on .rd::after{ content:''; position:absolute; inset:3px; border-radius:50%; background:var(--ink); }
+
+  /* switch */
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; margin-left:auto; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+  .toggle{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .toggle .ic0{ width:38px;height:38px;border-radius:11px;background:var(--gold-soft);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .toggle .t{ font-size:13px; font-weight:700; } .toggle .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+
+  /* amount keypad */
+  .amtBig{ font-family:var(--display); font-weight:600; font-size:44px; text-align:center; font-variant-numeric:tabular-nums; }
+  .amtBig .cur{ font-size:21px; color:var(--gold-deep); }
+  .amtBig.zero{ color:var(--muted2); }
+  .qchips{ display:flex; gap:8px; margin:18px 16px 0; }
+  .qchips .q{ flex:1; text-align:center; background:var(--surface); border:1px solid var(--line2); border-radius:11px; padding:9px 0; font-size:13px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .qchips .q.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:8px 24px 2px; }
+  .key{ height:56px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:500; font-size:23px; color:var(--ink); border-radius:14px; cursor:pointer; user-select:none; }
+  .key:active{ background:var(--bg2); } .key .ic{ width:23px; height:23px; }
+
+  /* QR card */
+  .qrcard{ margin:18px 16px 0; border-radius:24px; padding:24px 22px; color:#fff; text-align:center; position:relative; overflow:hidden;
+    background:radial-gradient(120% 80% at 50% -10%, rgba(212,175,55,.28), rgba(212,175,55,0) 55%), linear-gradient(158deg,#2B2618,#15140F 60%,#0F0D08); box-shadow:0 30px 52px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .qrcard .nm{ font-family:var(--display); font-weight:600; font-size:18px; }
+  .qrcard .hd{ font-family:var(--mono); font-size:12px; color:var(--gold); margin-top:3px; }
+  .qrbox{ width:200px; height:200px; background:#fff; border-radius:18px; margin:18px auto 4px; padding:14px; position:relative; }
+  .qrbox .glogo{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:42px; height:42px; border-radius:11px; background:#15140F; display:flex; align-items:center; justify-content:center; }
+  .qrbox .glogo svg{ width:30px; height:30px; }
+  .qractions{ display:flex; gap:9px; margin:18px 16px 0; }
+  .qractions .qa{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 0; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .qractions .qa .ic{ width:20px; height:20px; color:var(--ink2); }
+
+  .infobox{ display:flex; gap:12px; margin:16px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 16px; }
+  .infobox .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .infobox .tx{ font-size:12.5px; color:var(--ink2); line-height:1.55; } .infobox .tx b{ color:var(--ink); }
+
+  /* sheet */
+  .sheetwrap{ position:absolute; inset:0; z-index:20; display:none; }
+  .sheetwrap.on{ display:block; }
+  .sheetbg{ position:absolute; inset:0; background:rgba(15,13,8,.46); opacity:0; transition:.25s; }
+  .sheetwrap.on .sheetbg{ opacity:1; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-radius:26px 26px 0 0; padding:8px 0 18px; transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1); max-height:94%; overflow-y:auto; }
+  .sheet::-webkit-scrollbar{ width:0; }
+  .sheetwrap.on .sheet{ transform:none; } .grab{ width:42px; height:5px; border-radius:5px; background:var(--line2); margin:6px auto 12px; }
+  .sheet h4{ text-align:center; font-size:17px; font-weight:600; }
+
+  /* payment waiting */
+  .waitwrap{ text-align:center; padding:8px 24px 0; }
+  .waitamt{ font-family:var(--display); font-weight:600; font-size:34px; font-variant-numeric:tabular-nums; }
+  .spin{ width:34px; height:34px; border-radius:50%; border:3px solid var(--line2); border-top-color:var(--gold); margin:14px auto 0; animation:rot 1s linear infinite; }
+  @keyframes rot{ to{ transform:rotate(360deg); } }
+
+  .kv{ display:flex; justify-content:space-between; padding:11px 20px; font-size:13.5px; }
+  .kv + .kv{ border-top:1px solid var(--line); }
+  .kv .k{ color:var(--muted); } .kv .v{ font-weight:600; font-variant-numeric:tabular-nums; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 9 <b>● Marchands & Business</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Client · Marchand · Entreprise multi-points de vente</div>
+    </div>
+  </div>
+
+  <div class="persona" id="persona">
+    <button class="pbtn" data-persona="client"><span class="ic" data-ic="scan"></span>Vue Client</button>
+    <button class="pbtn on" data-persona="merchant"><span class="ic" data-ic="store"></span>Vue Marchand</button>
+    <button class="pbtn" data-persona="business"><span class="ic" data-ic="building"></span>Vue Entreprise</button>
+  </div>
+
+  <div class="nav" id="navMerchant">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="store"></span>Mon commerce</div>
+      <div class="chips"><div class="chip" data-go="dash">Tableau de bord</div><div class="chip" data-go="qr">Mon QR</div><div class="chip" data-go="history">Historique</div><div class="chip" data-go="stats">Statistiques</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="card"></span>Caisse</div>
+      <div class="chips"><div class="chip" data-go="charge">Encaisser</div><div class="chip" data-go="payout">Reversement</div><div class="chip" data-go="cashiers">Caissiers</div></div>
+    </div>
+  </div>
+
+  <div class="nav" id="navClient" style="display:none;">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="scan"></span>Payer en boutique</div>
+      <div class="chips"><div class="chip" data-go="scan">Scanner un QR</div><div class="chip" data-go="cpurch">Mes achats</div><div class="chip" data-go="creceipt">Mon dernier reçu</div></div>
+    </div>
+  </div>
+
+  <div class="nav" id="navBusiness" style="display:none;">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="building"></span>Compte entreprise</div>
+      <div class="chips"><div class="chip" data-go="bdash">Tableau consolidé</div><div class="chip" data-go="branches">Points de vente</div><div class="chip" data-go="ballcashiers">Caissiers</div><div class="chip" data-go="reports">Rapports</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ TABLEAU DE BORD ============ -->
+        <div class="view on" id="dash" data-screen-label="Tableau de bord marchand">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="mhead">
+            <a class="bk" href="GODE V2.html" style="width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto;"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <div class="logo0"><span class="ic" data-ic="store"></span></div>
+            <div style="flex:1; min-width:0;"><div class="nm">Supermarché Mavula</div><div class="hd">@mavula · Brazzaville</div></div>
+            <div class="bk tap" data-toast="Réglages du commerce" style="width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto;"><span class="ic" data-ic="settings" style="width:19px;height:19px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">ENCAISSÉ AUJOURD'HUI <span class="live"><i></i>EN DIRECT</span></div>
+              <div class="big">1 240 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Ventes</div><div class="v">86</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Panier moyen</div><div class="v">14 400</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">vs hier</div><div class="v green">+12%</div></div>
+              </div>
+            </div>
+
+            <div class="acts">
+              <div class="act primary tap" data-go="charge"><div class="ic0"><span class="ic" data-ic="plus"></span></div><div class="t">Encaisser</div></div>
+              <div class="act gold tap" data-go="qr"><div class="ic0"><span class="ic" data-ic="qr"></span></div><div class="t">Mon QR</div></div>
+              <div class="act green tap" data-go="payout"><div class="ic0"><span class="ic" data-ic="arrow-up-right"></span></div><div class="t">Reverser</div></div>
+            </div>
+
+            <div class="sectlabel">Solde marchand</div>
+            <div class="balcard">
+              <div class="logo0" style="border-radius:12px;background:var(--bg2);color:var(--ink);"><span class="ic" data-ic="wallet"></span></div>
+              <div><div class="k">Disponible au reversement</div><div class="v">2 480 000 <span style="font-size:13px;color:var(--muted)">FCFA</span></div></div>
+              <button class="btn btn-ink tap" data-go="payout">Reverser</button>
+            </div>
+
+            <div class="sectlabel">Ventes récentes <span class="more" data-go="history">Tout voir</span></div>
+            <div class="listcard">
+              <div class="row tap" data-sale="s1"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">10:04 · Caisse 1 · Aline</div></div><div class="amt pos">+8 500</div></div>
+              <div class="row tap" data-sale="s2" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">09:58 · Caisse 2 · Bénie</div></div><div class="amt pos">+23 000</div></div>
+              <div class="row tap" data-sale="s3" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">09:41 · Caisse 1 · Aline</div></div><div class="amt pos">+4 200</div></div>
+              <div class="row tap" data-sale="s4" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--red-soft); color:var(--red)"><span class="ic" data-ic="arrow-down-left"></span></div><div><div class="t">Remboursement</div><div class="s">09:25 · Caisse 1 · Aline</div></div><div class="amt neg">−2 000</div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENCAISSER ============ -->
+        <div class="view" id="charge" data-screen-label="Encaisser">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Encaisser un paiement</h4><div class="sub">Caisse 1 · Aline</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:18px 24px 0;">
+              <div class="amtBig zero" id="chDisp">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;">Le client scanne le QR pour payer</div>
+            </div>
+            <div class="qchips"><div class="q" data-chq="1000">1 000</div><div class="q" data-chq="5000">5 000</div><div class="q" data-chq="10000">10 000</div><div class="q" data-chq="25000">25 000</div></div>
+            <div class="keys" data-pad="ch">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="chBtn" disabled><span class="ic" data-ic="qr"></span>Générer le QR de paiement</button>
+            <div class="hint">Commission GODE de <b>1,5%</b> retenue sur l'encaissement.</div>
+          </div>
+        </div>
+
+        <!-- ============ MON QR MARCHAND ============ -->
+        <div class="view" id="qr" data-screen-label="QR Marchand">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mon QR Marchand</h4><div class="sub">Affichez-le en caisse</div></div></div>
+          <div class="vbody">
+            <div class="qrcard">
+              <div class="nm">Supermarché Mavula</div>
+              <div class="hd">@mavula</div>
+              <div class="qrbox"><div id="merchQR" style="width:100%;height:100%"></div><div class="glogo"><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg></div></div>
+              <div class="pill pill-gold" style="margin-top:6px;"><span class="ic" data-ic="check-circle"></span>Marchand agréé</div>
+            </div>
+            <div class="qractions">
+              <div class="qa tap" data-toast="QR téléchargé ✓"><span class="ic" data-ic="download"></span>Télécharger</div>
+              <div class="qa tap" data-toast="Lien de paiement partagé"><span class="ic" data-ic="share"></span>Partager</div>
+              <div class="qa tap" data-toast="Envoi à l'imprimante…"><span class="ic" data-ic="printer"></span>Imprimer</div>
+            </div>
+            <div class="infobox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Affichez ce QR en caisse. Vos clients <b>scannent et paient</b> en quelques secondes, sans contact ni espèces. Chaque vente apparaît instantanément sur votre tableau de bord.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-go="charge"><span class="ic" data-ic="plus"></span>Encaisser un montant précis</button>
+          </div>
+        </div>
+
+        <!-- ============ HISTORIQUE VENTES ============ -->
+        <div class="view" id="history" data-screen-label="Historique ventes">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Historique des ventes</h4></div><div class="bk tap" data-toast="Filtres avancés"><span class="ic" data-ic="sliders" style="width:19px;height:19px"></span></div></div>
+          <div class="vbody">
+            <div class="segwrap"><div class="seg" id="histSeg"><div class="on" data-h="day">Aujourd'hui</div><div data-h="week">7 jours</div><div data-h="month">30 jours</div></div></div>
+            <div class="balcard" style="margin-top:14px;">
+              <div><div class="k">Total encaissé</div><div class="v" id="histTotal">1 240 000 <span style="font-size:13px;color:var(--muted)">FCFA</span></div></div>
+              <div class="rt" style="text-align:right; margin-left:auto;"><div class="k" style="text-align:right;">Ventes</div><div class="v" id="histCount" style="text-align:right;">86</div></div>
+            </div>
+
+            <div class="daylabel">Aujourd'hui · jeudi 9 juin</div>
+            <div class="listcard">
+              <div class="row tap" data-sale="s1"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">10:04 · Caisse 1 · Aline</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+8 500</div><span class="st st-ok">Réussi</span></div></div>
+              <div class="row tap" data-sale="s2" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">09:58 · Caisse 2 · Bénie</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+23 000</div><span class="st st-ok">Réussi</span></div></div>
+              <div class="row tap" data-sale="s4" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--red-soft); color:var(--red)"><span class="ic" data-ic="arrow-down-left"></span></div><div><div class="t">Remboursement</div><div class="s">09:25 · Caisse 1 · Aline</div></div><div style="text-align:right; margin-left:auto;"><div class="amt neg">−2 000</div><span class="st st-ref">Remboursé</span></div></div>
+            </div>
+
+            <div class="daylabel">Mercredi 8 juin</div>
+            <div class="listcard">
+              <div class="row tap" data-sale="s5"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">19:12 · Caisse 2 · Bénie</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+15 700</div><span class="st st-ok">Réussi</span></div></div>
+              <div class="row tap" data-sale="s6" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="receive"></span></div><div><div class="t">Paiement client</div><div class="s">18:47 · Caisse 1 · Aline</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+6 300</div><span class="st st-ok">Réussi</span></div></div>
+              <div class="row tap" data-sale="s7" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--gold-soft); color:var(--gold-deep)"><span class="ic" data-ic="clock"></span></div><div><div class="t">Paiement client</div><div class="s">18:30 · Caisse 3 · Patient</div></div><div style="text-align:right; margin-left:auto;"><div class="amt" style="color:var(--muted)">12 000</div><span class="st st-wait">En attente</span></div></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ REVERSEMENT ============ -->
+        <div class="view" id="payout" data-screen-label="Reversement">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Reverser mes recettes</h4></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:14px 24px 0;">
+              <div style="font-size:11.5px; color:var(--muted); font-family:var(--mono); letter-spacing:.14em;">MONTANT À REVERSER</div>
+              <div class="amtBig zero" id="poDisp" style="margin-top:8px;">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:8px;" id="poInfo">Disponible : 2 480 000 FCFA</div>
+            </div>
+            <div class="qchips"><div class="q" data-poq="500000">500 000</div><div class="q" data-poq="1000000">1 000 000</div><div class="q" data-poq="all">Tout</div></div>
+
+            <div class="sectlabel">Destination</div>
+            <div class="dest" id="dest">
+              <div class="destrow on" data-dest="uba"><div class="ic0"><span class="ic" data-ic="card"></span></div><div><div class="t">Compte bancaire · UBA</div><div class="s">•••• 4821 · arrivée sous 24h</div></div><div class="rd"></div></div>
+              <div class="destrow" data-dest="momo"><div class="ic0"><span class="ic" data-ic="phone"></span></div><div><div class="t">Mobile Money</div><div class="s">06 •• •• 12 · instantané</div></div><div class="rd"></div></div>
+            </div>
+
+            <div class="sectlabel">Reversement automatique</div>
+            <div class="toggle">
+              <div class="ic0"><span class="ic" data-ic="clock"></span></div>
+              <div style="flex:1;"><div class="t">Chaque soir à 20h00</div><div class="s">Vos recettes du jour reversées automatiquement</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+
+            <div class="sectlabel">Derniers reversements</div>
+            <div class="listcard">
+              <div class="row"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="card"></span></div><div><div class="t">UBA •••• 4821</div><div class="s">Hier · 20h00 · auto</div></div><div style="text-align:right; margin-left:auto;"><div class="amt">980 000</div><span class="st st-ok">Effectué</span></div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="card"></span></div><div><div class="t">UBA •••• 4821</div><div class="s">7 juin · 20h00 · auto</div></div><div style="text-align:right; margin-left:auto;"><div class="amt">1 145 000</div><span class="st st-ok">Effectué</span></div></div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" id="poBtn" disabled><span class="ic" data-ic="arrow-up-right"></span>Reverser maintenant</button>
+            <div class="hint">Frais de reversement <b>1%</b> · min. 5 000 FCFA.</div>
+          </div>
+        </div>
+
+        <!-- ============ CAISSIERS ============ -->
+        <div class="view" id="cashiers" data-screen-label="Multi-caissiers">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Caissiers & accès</h4><div class="sub">3 actifs aujourd'hui</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Aujourd'hui</div>
+            <div class="scard tap" data-cashier="aline"><div class="av" style="background:linear-gradient(150deg,#E6C658,#C49A28); color:#15140F">AK</div><div style="flex:1; min-width:0;"><div class="nm">Aline Kéba</div><div class="ro">Gérante · @aline · Caisse 1</div></div><div class="rt"><div class="a">+612 000</div><div class="l">42 ventes</div></div></div>
+            <div class="scard tap" data-cashier="benie"><div class="av" style="background:linear-gradient(150deg,#7E9BB8,#5C7B9B)">BM</div><div style="flex:1; min-width:0;"><div class="nm">Bénie Massamba</div><div class="ro">Caissière · @benie · Caisse 2</div></div><div class="rt"><div class="a">+438 000</div><div class="l">31 ventes</div></div></div>
+            <div class="scard tap" data-cashier="patient"><div class="av" style="background:linear-gradient(150deg,#6FAE8E,#3F8A66)">PN</div><div style="flex:1; min-width:0;"><div class="nm">Patient Ndinga</div><div class="ro">Caissier · @patient · Caisse 3</div></div><div class="rt"><div class="a">+190 000</div><div class="l">13 ventes</div></div></div>
+            <div class="scard tap" data-cashier="ruth" style="opacity:.62"><div class="av" style="background:var(--line2); color:var(--ink2)">RO</div><div style="flex:1; min-width:0;"><div class="nm">Ruth Obami</div><div class="ro">Caissière · @ruth · inactive</div></div><div class="rt"><span class="st" style="background:var(--bg2); color:var(--muted)">Hors service</span></div></div>
+            <div style="height:6px;"></div>
+            <div class="newrow tap" data-toast="Inviter un caissier par @handle"><div class="ic0"><span class="ic" data-ic="user-plus"></span></div><div style="flex:1;"><div class="t">Ajouter un caissier</div><div class="s">Invitez par @handle · définissez ses droits</div></div><span class="ic" data-ic="chevron-right" style="width:20px;height:20px;color:var(--muted2)"></span></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ STATISTIQUES ============ -->
+        <div class="view" id="stats" data-screen-label="Statistiques">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="dash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Statistiques</h4></div></div>
+          <div class="vbody">
+            <div class="segwrap"><div class="seg" id="statSeg"><div class="on" data-s="day">Jour</div><div data-s="week">Semaine</div><div data-s="month">Mois</div></div></div>
+            <div class="hero" style="margin-top:14px;">
+              <div class="lab" id="statLab">CHIFFRE D'AFFAIRES · AUJOURD'HUI</div>
+              <div class="big" id="statBig">1 240 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Transactions</div><div class="v" id="statTx">86</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Panier moyen</div><div class="v" id="statAvg">14 400</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k" id="statDeltaK">vs hier</div><div class="v green" id="statDelta">+12%</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel" id="chartLbl">Encaissements par heure</div>
+            <div class="chart" id="statChart"></div>
+            <div class="chartsub" id="chartSub" style="margin:8px 22px 0; font-size:11.5px; color:var(--muted);">Pic d'activité entre <b style="color:var(--ink)">12h et 14h</b> et en soirée.</div>
+
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="receive"></span>Encaissements</div><div class="v green" id="kEnc">+1 240 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="arrow-down-left"></span>Remboursements</div><div class="v" id="kRef">−2 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="users"></span>Clients servis</div><div class="v" id="kCli">79</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="card"></span>Commission GODE</div><div class="v" id="kFee">18 600</div></div>
+            </div>
+
+            <div class="sectlabel">Performance par caissier</div>
+            <div class="blist listcard" style="padding:6px 16px;">
+              <div class="brow"><div class="av" style="background:linear-gradient(150deg,#E6C658,#C49A28); color:#15140F">AK</div><div style="flex:1; min-width:0;"><div class="nm">Aline Kéba</div><div class="track"><i style="width:100%"></i></div></div><div class="amt">612 000</div></div>
+              <div class="brow"><div class="av" style="background:linear-gradient(150deg,#7E9BB8,#5C7B9B); color:#fff">BM</div><div style="flex:1; min-width:0;"><div class="nm">Bénie Massamba</div><div class="track"><i style="width:72%"></i></div></div><div class="amt">438 000</div></div>
+              <div class="brow"><div class="av" style="background:linear-gradient(150deg,#6FAE8E,#3F8A66); color:#fff">PN</div><div style="flex:1; min-width:0;"><div class="nm">Patient Ndinga</div><div class="track"><i style="width:31%"></i></div></div><div class="amt">190 000</div></div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ CLIENT · SCANNER ============ -->
+        <div class="view" id="scan" data-screen-label="Client · Scanner">
+          <div class="sb" style="color:#fff;"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="scanview">
+            <div class="grain"></div>
+            <div class="scantop">
+              <a class="rb" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+              <div class="ti">Payer un commerçant</div>
+            </div>
+            <div class="scanframe"><span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span><span class="laser"></span></div>
+            <div class="scanhint">Placez le <b style="color:#fff">QR du commerçant</b> dans le cadre — le paiement se fait en quelques secondes, <b style="color:#fff">sans frais pour vous</b>.</div>
+            <div class="scansim">
+              <div class="ssb tap" data-scan="static"><div class="ic0"><span class="ic" data-ic="qr"></span></div><div style="flex:1;min-width:0;"><div class="t">QR fixe en caisse · Supermarché Mavula</div><div class="s">Vous saisissez le montant à payer</div></div><span class="ic chev" data-ic="chevron-right"></span></div>
+              <div class="ssb tap" data-scan="dynamic"><div class="ic0"><span class="ic" data-ic="receipt"></span></div><div style="flex:1;min-width:0;"><div class="t">QR de paiement · montant pré-rempli</div><div class="s">Boulangerie Le Pain Doré · 6 500 FCFA</div></div><span class="ic chev" data-ic="chevron-right"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ CLIENT · MONTANT / CONFIRMATION ============ -->
+        <div class="view" id="cpay" data-screen-label="Client · Payer">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="scan"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Payer le commerçant</h4><div class="sub" id="cpaySub">Vérifiez le marchand</div></div></div>
+          <div class="vbody">
+            <div class="mcard"><div class="av"><span class="ic" data-ic="store"></span></div><div style="flex:1;min-width:0;"><div class="nm" id="cpayMerch">Supermarché Mavula</div><div class="s"><span id="cpayHandle">@mavula · Brazzaville</span></div></div><div class="verified"><span class="ic" data-ic="check-circle"></span>Agréé</div></div>
+            <div style="text-align:center; padding:20px 24px 0;">
+              <div style="font-size:11.5px; color:var(--muted); font-family:var(--mono); letter-spacing:.14em;" id="cpayLabel">MONTANT À PAYER</div>
+              <div class="amtBig zero" id="cDisp" style="margin-top:8px;">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--green-deep); margin-top:8px; font-weight:600;" id="cpayFree">Sans frais pour vous</div>
+            </div>
+            <div class="qchips" id="cQchips"><div class="q" data-cq="1000">1 000</div><div class="q" data-cq="2500">2 500</div><div class="q" data-cq="5000">5 000</div><div class="q" data-cq="10000">10 000</div></div>
+            <div class="keys" data-pad="c" id="cKeys">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="cBtn" disabled><span class="ic" data-ic="lock"></span>Payer</button>
+            <div class="hint">Payé depuis votre wallet GODE · <b>gratuit pour vous</b>.</div>
+          </div>
+        </div>
+
+        <!-- ============ CLIENT · PIN ============ -->
+        <div class="view" id="cpin" data-screen-label="Client · PIN">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="cpay"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Confirmer le paiement</h4></div></div>
+          <div class="vbody">
+            <div class="pinwrap">
+              <div class="lockc"><span class="ic" data-ic="lock"></span></div>
+              <div style="font-size:15px; font-weight:600; margin-top:16px;">Saisissez votre code GODE</div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:5px; text-align:center;" id="cpinSub">Paiement de — FCFA</div>
+              <div class="pin" id="cpinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="keys" data-pad="cpin" style="margin-top:8px;">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="face"><span class="ic" data-ic="scan"></span></div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ CLIENT · REÇU ============ -->
+        <div class="view" id="creceipt" data-screen-label="Client · Reçu">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="vbody">
+            <div class="okwrap">
+              <div class="okc"><span class="ic" data-ic="check"></span></div>
+              <h2>Paiement envoyé</h2>
+              <div class="sub" id="crSub">à Supermarché Mavula</div>
+              <div class="okamt" id="crAmt">0 FCFA</div>
+            </div>
+            <div class="rcard">
+              <div class="kv"><span class="k">Commerçant</span><span class="v" id="crMerch">Supermarché Mavula</span></div>
+              <div class="kv"><span class="k">Frais pour vous</span><span class="v" style="color:var(--green-deep)">Gratuit</span></div>
+              <div class="kv"><span class="k">Date & heure</span><span class="v" id="crDate">9 juin · 10:09</span></div>
+              <div class="kv"><span class="k">N° de transaction</span><span class="v mono" id="crRef" style="font-size:12px;">GD-0000-000</span></div>
+            </div>
+            <div class="infobox" style="margin-top:16px;"><span class="ic" data-ic="shield"></span><div class="tx">Un <b>reçu numérique</b> a été envoyé au commerçant et conservé dans votre historique. En cas de problème, ouvrez un <b>litige</b> et GODE arbitre.</div></div>
+            <div style="display:flex; gap:10px; margin:16px 16px 0;">
+              <button class="btn btn-out tap" data-toast="Reçu partagé ✓"><span class="ic" data-ic="share"></span>Partager</button>
+              <button class="btn btn-out tap" id="crDispute"><span class="ic" data-ic="info"></span>Signaler un litige</button>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="scan"><span class="ic" data-ic="scan"></span>Nouveau paiement</button>
+          </div>
+        </div>
+
+        <!-- ============ CLIENT · MES ACHATS ============ -->
+        <div class="view" id="cpurch" data-screen-label="Client · Mes achats">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="scan"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mes achats</h4><div class="sub">Paiements en boutique</div></div></div>
+          <div class="vbody">
+            <div class="daylabel">Aujourd'hui</div>
+            <div class="listcard">
+              <div class="row"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="store"></span></div><div><div class="t">Supermarché Mavula</div><div class="s">10:09 · @mavula</div></div><div class="amt neg">−3 500</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="receipt"></span></div><div><div class="t">Boulangerie Le Pain Doré</div><div class="s">08:24 · @lepaindore</div></div><div class="amt neg">−6 500</div></div>
+            </div>
+            <div class="daylabel">Hier · 8 juin</div>
+            <div class="listcard">
+              <div class="row"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="store"></span></div><div><div class="t">Pharmacie du Centre</div><div class="s">17:40 · @pharma-centre</div></div><div class="amt neg">−12 000</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--bg2); color:var(--ink)"><span class="ic" data-ic="store"></span></div><div><div class="t">Station Total Moungali</div><div class="s">12:05 · @total-moungali</div></div><div class="amt neg">−25 000</div></div>
+            </div>
+            <div class="infobox" style="margin-top:14px;"><span class="ic" data-ic="shield"></span><div class="tx">Chaque achat conserve son <b>reçu numérique</b>. Aucun frais ne vous est facturé sur vos paiements en boutique.</div></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENTREPRISE · TABLEAU CONSOLIDÉ ============ -->
+        <div class="view" id="bdash" data-screen-label="Entreprise · Consolidé">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="mhead">
+            <a class="bk" href="GODE V2.html" style="width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto;"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <div class="logo0"><span class="ic" data-ic="building"></span></div>
+            <div style="flex:1; min-width:0;"><div class="nm">Mavula Group</div><div class="hd">@mavula-group · 4 points de vente</div></div>
+            <div class="bk tap" data-toast="Réglages entreprise" style="width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto;"><span class="ic" data-ic="settings" style="width:19px;height:19px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">CA CONSOLIDÉ · AUJOURD'HUI <span class="live"><i></i>EN DIRECT</span></div>
+              <div class="big">3 680 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Points de vente</div><div class="v">4</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Ventes</div><div class="v">255</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">vs hier</div><div class="v green">+11%</div></div>
+              </div>
+            </div>
+            <div class="acts">
+              <div class="act primary tap" data-go="branches"><div class="ic0"><span class="ic" data-ic="store"></span></div><div class="t">Points de vente</div></div>
+              <div class="act gold tap" data-go="reports"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div class="t">Rapports</div></div>
+              <div class="act green tap" data-go="payout"><div class="ic0"><span class="ic" data-ic="arrow-up-right"></span></div><div class="t">Reverser</div></div>
+            </div>
+            <div class="sectlabel">Solde consolidé</div>
+            <div class="balcard">
+              <div class="logo0" style="border-radius:12px;background:var(--bg2);color:var(--ink);"><span class="ic" data-ic="wallet"></span></div>
+              <div><div class="k">Disponible (4 points de vente)</div><div class="v">8 920 000 <span style="font-size:13px;color:var(--muted)">FCFA</span></div></div>
+              <button class="btn btn-ink tap" data-go="payout">Reverser</button>
+            </div>
+            <div class="sectlabel">Par point de vente <span class="more" data-go="branches">Gérer</span></div>
+            <div class="blist listcard" style="padding:6px 16px;" id="bdashBranches"></div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENTREPRISE · POINTS DE VENTE ============ -->
+        <div class="view" id="branches" data-screen-label="Entreprise · Points de vente">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="bdash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Points de vente</h4><div class="sub">4 succursales · Mavula Group</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Aujourd'hui</div>
+            <div id="branchList"></div>
+            <div class="newrow tap" data-toast="Créer un nouveau point de vente"><div class="ic0"><span class="ic" data-ic="plus"></span></div><div style="flex:1;"><div class="t">Ajouter un point de vente</div><div class="s">Nouvelle succursale · QR & caissiers dédiés</div></div><span class="ic" data-ic="chevron-right" style="width:20px;height:20px;color:var(--muted2)"></span></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENTREPRISE · DÉTAIL SUCCURSALE ============ -->
+        <div class="view" id="branch" data-screen-label="Entreprise · Succursale">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="branches"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="branchTitle">Succursale</h4><div class="sub" id="branchSub">Point de vente</div></div></div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">ENCAISSÉ AUJOURD'HUI</div>
+              <div class="big" id="branchBig">0 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Ventes</div><div class="v" id="branchVentes">0</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Caissiers</div><div class="v" id="branchCash">0</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Part du groupe</div><div class="v gold" id="branchShare">0%</div></div>
+              </div>
+            </div>
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="wallet"></span>Solde succursale</div><div class="v" id="branchSolde">0</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="card"></span>Panier moyen</div><div class="v" id="branchAvg">0</div></div>
+            </div>
+            <div class="sectlabel">Caissiers de la succursale</div>
+            <div id="branchCashiers"></div>
+            <div style="display:flex; gap:10px; margin:8px 16px 0;">
+              <button class="btn btn-out tap" data-toast="QR de la succursale"><span class="ic" data-ic="qr"></span>Voir le QR</button>
+              <button class="btn btn-out tap" data-toast="Rapport de la succursale exporté"><span class="ic" data-ic="download"></span>Rapport</button>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENTREPRISE · CAISSIERS (TOUS) ============ -->
+        <div class="view" id="ballcashiers" data-screen-label="Entreprise · Caissiers">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="bdash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Caissiers</h4><div class="sub">10 caissiers · 4 points de vente</div></div></div>
+          <div class="vbody">
+            <div id="allCashiers"></div>
+            <div class="newrow tap" data-toast="Inviter un caissier · choisir le point de vente"><div class="ic0"><span class="ic" data-ic="user-plus"></span></div><div style="flex:1;"><div class="t">Ajouter un caissier</div><div class="s">Affectez-le à un point de vente</div></div><span class="ic" data-ic="chevron-right" style="width:20px;height:20px;color:var(--muted2)"></span></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ ENTREPRISE · RAPPORTS CONSOLIDÉS ============ -->
+        <div class="view" id="reports" data-screen-label="Entreprise · Rapports">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="bdash"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Rapports consolidés</h4><div class="sub">Tous points de vente</div></div></div>
+          <div class="vbody">
+            <div class="segwrap"><div class="seg" id="repSeg"><div class="on" data-r="day">Jour</div><div data-r="week">Semaine</div><div data-r="month">Mois</div></div></div>
+            <div class="hero" style="margin-top:14px;">
+              <div class="lab" id="repLab">CA CONSOLIDÉ · AUJOURD'HUI</div>
+              <div class="big" id="repBig">3 680 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Ventes</div><div class="v" id="repTx">255</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Panier moyen</div><div class="v" id="repAvg">14 430</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k" id="repDeltaK">vs hier</div><div class="v green" id="repDelta">+11%</div></div>
+              </div>
+            </div>
+            <div class="sectlabel" id="repChartLbl">Répartition par point de vente</div>
+            <div class="blist listcard" style="padding:6px 16px;" id="repBranches"></div>
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="receive"></span>Encaissements</div><div class="v green" id="repEnc">+3 680 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="arrow-down-left"></span>Remboursements</div><div class="v" id="repRef">−8 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="users"></span>Clients servis</div><div class="v" id="repCli">241</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="card"></span>Commission GODE</div><div class="v" id="repFee">55 200</div></div>
+            </div>
+            <div style="padding:16px 16px 0;"><button class="btn btn-gold tap" data-toast="Rapport consolidé exporté (PDF + CSV)"><span class="ic" data-ic="download"></span>Exporter le rapport</button></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- payment waiting sheet -->
+        <div class="sheetwrap" id="paySheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4>En attente de paiement</h4>
+            <div class="waitwrap">
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">Le client scanne ce QR pour payer</div>
+              <div class="waitamt" id="payAmt" style="margin-top:12px;">0 <span style="font-size:17px;color:var(--gold-deep)">FCFA</span></div>
+              <div class="qrbox" style="width:170px;height:170px;margin:16px auto 0;"><div id="payQR" style="width:100%;height:100%"></div><div class="glogo" style="width:36px;height:36px;"><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg></div></div>
+              <div class="spin"></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;">Connexion sécurisée GODE…</div>
+            </div>
+            <div style="padding:16px 18px 0;"><button class="btn btn-ink tap" id="paySim"><span class="ic" data-ic="check-circle"></span>Simuler le paiement reçu</button></div>
+          </div>
+        </div>
+
+        <!-- sale detail sheet -->
+        <div class="sheetwrap" id="saleSheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4 id="saleTitle">Détail de la vente</h4>
+            <div style="text-align:center; padding:6px 0 4px;"><div class="amtBig" id="saleAmt" style="font-size:36px;">8 500 <span class="cur">FCFA</span></div></div>
+            <div style="margin-top:8px;">
+              <div class="kv"><span class="k">Statut</span><span class="v" id="saleStatus" style="color:var(--green-deep)">Réussi</span></div>
+              <div class="kv"><span class="k">Date & heure</span><span class="v" id="saleTime">9 juin · 10:04</span></div>
+              <div class="kv"><span class="k">Caisse · caissier</span><span class="v" id="saleCash">Caisse 1 · Aline</span></div>
+              <div class="kv"><span class="k">Commission GODE (1,5%)</span><span class="v" id="saleFee">−128</span></div>
+              <div class="kv"><span class="k">Net encaissé</span><span class="v" id="saleNet" style="color:var(--green-deep)">+8 372</span></div>
+              <div class="kv"><span class="k">Référence</span><span class="v mono" id="saleRef" style="font-size:12px;">GD-8842-104</span></div>
+            </div>
+            <div style="padding:16px 18px 0; display:flex; gap:10px;">
+              <button class="btn btn-out tap" data-toast="Reçu envoyé au client"><span class="ic" data-ic="share"></span>Reçu</button>
+              <button class="btn btn-out tap" id="saleRefund" data-toast="Remboursement initié" style="color:var(--red)"><span class="ic" data-ic="arrow-down-left"></span>Rembourser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- cashier detail sheet -->
+        <div class="sheetwrap" id="cashSheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div style="text-align:center; padding:4px 0 2px;">
+              <div class="av" id="cashAv" style="width:64px;height:64px;border-radius:18px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:22px;color:#15140F;background:linear-gradient(150deg,#E6C658,#C49A28);">AK</div>
+              <div style="font-family:var(--display);font-weight:600;font-size:18px;margin-top:10px;" id="cashName">Aline Kéba</div>
+              <div style="font-family:var(--mono);font-size:12px;color:var(--gold-deep);margin-top:2px;" id="cashRole">Gérante · @aline · Caisse 1</div>
+            </div>
+            <div class="infogrid" style="margin-top:14px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="receive"></span>Encaissé aujourd'hui</div><div class="v green" id="cashAmt">+612 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="card"></span>Ventes</div><div class="v" id="cashCnt">42</div></div>
+            </div>
+            <div class="sectlabel">Droits d'accès</div>
+            <div class="toggle" style="margin-bottom:9px;"><div class="ic0"><span class="ic" data-ic="plus"></span></div><div style="flex:1;"><div class="t">Encaisser</div><div class="s">Accepter des paiements clients</div></div><div class="sw on" data-sw></div></div>
+            <div class="toggle" style="margin-bottom:9px;"><div class="ic0"><span class="ic" data-ic="arrow-down-left"></span></div><div style="flex:1;"><div class="t">Rembourser</div><div class="s">Émettre des remboursements</div></div><div class="sw" data-sw id="cashRefundSw"></div></div>
+            <div class="toggle"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div style="flex:1;"><div class="t">Voir les statistiques</div><div class="s">Accès au chiffre d'affaires</div></div><div class="sw" data-sw id="cashStatsSw"></div></div>
+            <div style="padding:16px 18px 0;"><button class="btn btn-out tap" data-toast="Caissier désactivé" data-closesheet style="color:var(--red)"><span class="ic" data-ic="x"></span>Désactiver l'accès</button></div>
+          </div>
+        </div>
+
+        <!-- dispute / litige sheet (client) -->
+        <div class="sheetwrap" id="disputeSheet">
+          <div class="sheetbg" data-closesheet></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h4>Signaler un litige</h4>
+            <div style="text-align:center; font-size:12.5px; color:var(--muted); margin-top:3px;">GODE examine et arbitre sous 48h</div>
+            <div class="sectlabel">Motif</div>
+            <div class="dest" id="dispReasons">
+              <div class="destrow on" data-reason="montant"><div class="ic0"><span class="ic" data-ic="receipt"></span></div><div style="flex:1;min-width:0;"><div class="t">Montant incorrect</div><div class="s">Le montant prélevé ne correspond pas</div></div><div class="rd"></div></div>
+              <div class="destrow" data-reason="nonrecu"><div class="ic0"><span class="ic" data-ic="store"></span></div><div style="flex:1;min-width:0;"><div class="t">Produit / service non reçu</div><div class="s">J'ai payé mais rien reçu</div></div><div class="rd"></div></div>
+              <div class="destrow" data-reason="double"><div class="ic0"><span class="ic" data-ic="copy"></span></div><div style="flex:1;min-width:0;"><div class="t">Paiement en double</div><div class="s">Débité deux fois</div></div><div class="rd"></div></div>
+            </div>
+            <div class="infobox" style="margin-top:14px;"><span class="ic" data-ic="shield"></span><div class="tx">Pendant l'examen, le montant contesté peut être <b>mis en réserve</b> chez GODE. Vous et le commerçant êtes notifiés de la décision.</div></div>
+            <div style="padding:16px 18px 0;"><button class="btn btn-ink tap" data-toast="Litige ouvert · GODE examine votre demande" data-closesheet><span class="ic" data-ic="check-circle"></span>Ouvrir le litige</button></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Encaisser, suivre, reverser.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="scan"></span><div><b>Côté client</b> : scanner le QR (fixe ou montant pré-rempli) → saisir/confirmer le montant → <b>PIN</b> → <b>reçu numérique</b>. <b>Sans frais</b> pour le client.</div></div>
+        <div class="li"><span class="ic" data-ic="store"></span><div><b>Tableau de bord marchand</b> : encaissé du jour en direct, ventes, panier moyen, solde marchand et ventes récentes.</div></div>
+        <div class="li"><span class="ic" data-ic="qr"></span><div><b>QR statique & dynamique</b> : QR fixe affiché en caisse, ou QR de paiement généré pour un montant précis.</div></div>
+        <div class="li"><span class="ic" data-ic="arrow-up-right"></span><div><b>Reversements</b> : recettes vers compte bancaire ou Mobile, manuel ou <b>automatique chaque soir</b>.</div></div>
+        <div class="li"><span class="ic" data-ic="users"></span><div><b>Multi-caissiers & statistiques</b> : un accès par employé (@handle + droits), CA par période et performance par caisse.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Côté GODE</b> : <b>frais 1,5%</b> retenus automatiquement sur l'encaissement (à la charge du marchand), suivi des transactions, <b>gestion des litiges</b> et rapports.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+  const notes={
+    dash:'Encaisser, suivre, reverser.', charge:'Encaisser en quelques secondes.', qr:'Votre QR, affiché en caisse.',
+    history:'Chaque vente, tracée.', payout:'Vos recettes, quand vous voulez.', cashiers:'Une caisse, plusieurs mains.', stats:'Comprendre votre commerce.',
+    scan:'Payer en boutique, sans frais.', cpay:'Le montant juste, en un geste.', cpin:'Validez d\'un code.', creceipt:'Payé. Reçu en poche.', cpurch:'Vos achats, tous tracés.',
+    bdash:'Tout le groupe, en un coup d\'œil.', branches:'Chaque point de vente, maîtrisé.', branch:'Une succursale, en détail.', ballcashiers:'Toutes vos équipes, réunies.', reports:'Le groupe, consolidé.'
+  };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('.nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1700); }
+
+  // sheets
+  function openSheet(id){ document.getElementById(id).classList.add('on'); }
+  function closeSheets(){ document.querySelectorAll('.sheetwrap').forEach(s=>s.classList.remove('on')); }
+
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const cs=e.target.closest('[data-closesheet]'); if(cs){ closeSheets(); }
+    const sw=e.target.closest('[data-sw]'); if(sw){ sw.classList.toggle('on'); }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+    const sale=e.target.closest('[data-sale]'); if(sale){ openSale(sale.getAttribute('data-sale')); }
+    const ca=e.target.closest('[data-cashier]'); if(ca){ openCashier(ca.getAttribute('data-cashier')); }
+    const dr=e.target.closest('[data-dest]'); if(dr){ document.querySelectorAll('#dest .destrow').forEach(x=>x.classList.toggle('on',x===dr)); }
+  });
+
+  // ---- keypad helper ----
+  function makePad(padSel,dispId,btnId,opts){
+    let amt=0; const disp=document.getElementById(dispId), btn=document.getElementById(btnId);
+    function render(){ disp.innerHTML=(amt?fmt(amt):'0')+' <span class="cur">FCFA</span>'; disp.classList.toggle('zero',!amt); btn.disabled=!(amt>0 && amt<=(opts.max||Infinity));
+      if(opts.onRender) opts.onRender(amt); }
+    document.querySelectorAll('[data-pad="'+padSel+'"] .key').forEach(k=>k.addEventListener('click',()=>{
+      const v=k.getAttribute('data-k'); let s=String(amt||0);
+      if(v==='del') s=s.length<=1?'0':s.slice(0,-1); else { if(s==='0')s=''; s=(s+v).slice(0,9); }
+      amt=parseInt(s||'0',10); render();
+    }));
+    if(opts.qattr) document.querySelectorAll('[data-'+opts.qattr+']').forEach(q=>q.addEventListener('click',()=>{
+      const raw=q.getAttribute('data-'+opts.qattr); amt = raw==='all'?opts.max:parseInt(raw,10); render();
+    }));
+    btn.addEventListener('click',()=>{ if(btn.disabled) return; opts.onConfirm(amt); });
+    opts.reset=()=>{ amt=0; render(); };
+    opts.get=()=>amt;
+    opts.set=(v)=>{ amt=v||0; render(); };
+    render(); return opts;
+  }
+
+  // Encaisser → QR paiement sheet
+  let chargeAmt=0;
+  const chPad=makePad('ch','chDisp','chBtn',{qattr:'chq',onConfirm:a=>{
+    chargeAmt=a;
+    document.getElementById('payAmt').innerHTML=fmt(a)+' <span style="font-size:17px;color:var(--gold-deep)">FCFA</span>';
+    if(window.godeQR) window.godeQR(document.getElementById('payQR'),{n:25,seed:a%900+11});
+    openSheet('paySheet');
+  }});
+  document.getElementById('paySim').addEventListener('click',()=>{
+    closeSheets(); showToast(fmt(chargeAmt)+' FCFA encaissés ✓'); chPad.reset(); go('dash');
+  });
+
+  // Reversement keypad
+  makePad('','poDisp','poBtn',{max:2480000,qattr:'poq',onConfirm:a=>{ showToast(fmt(a)+' FCFA en cours de reversement ✓'); go('dash'); },onRender:a=>{
+    const info=document.getElementById('poInfo'); info.style.color = a>2480000?'var(--red)':'var(--muted)';
+  }});
+
+  // sale detail
+  const SALES={
+    s1:{a:8500,st:'Réussi',stc:'var(--green-deep)',t:'9 juin · 10:04',c:'Caisse 1 · Aline',ref:'GD-8842-104',refund:true},
+    s2:{a:23000,st:'Réussi',stc:'var(--green-deep)',t:'9 juin · 09:58',c:'Caisse 2 · Bénie',ref:'GD-8841-098',refund:true},
+    s3:{a:4200,st:'Réussi',stc:'var(--green-deep)',t:'9 juin · 09:41',c:'Caisse 1 · Aline',ref:'GD-8840-094',refund:true},
+    s4:{a:2000,st:'Remboursé',stc:'var(--red)',t:'9 juin · 09:25',c:'Caisse 1 · Aline',ref:'GD-8839-092',refund:false,neg:true},
+    s5:{a:15700,st:'Réussi',stc:'var(--green-deep)',t:'8 juin · 19:12',c:'Caisse 2 · Bénie',ref:'GD-8790-191',refund:true},
+    s6:{a:6300,st:'Réussi',stc:'var(--green-deep)',t:'8 juin · 18:47',c:'Caisse 1 · Aline',ref:'GD-8788-187',refund:true},
+    s7:{a:12000,st:'En attente',stc:'var(--gold-deep)',t:'8 juin · 18:30',c:'Caisse 3 · Patient',ref:'GD-8787-183',refund:false}
+  };
+  function openSale(id){
+    const s=SALES[id]; if(!s) return;
+    document.getElementById('saleAmt').innerHTML=(s.neg?'−':'')+fmt(s.a)+' <span class="cur">FCFA</span>';
+    document.getElementById('saleStatus').textContent=s.st; document.getElementById('saleStatus').style.color=s.stc;
+    document.getElementById('saleTime').textContent=s.t;
+    document.getElementById('saleCash').textContent=s.c;
+    const fee=Math.round(s.a*0.015);
+    document.getElementById('saleFee').textContent='−'+fmt(fee);
+    document.getElementById('saleNet').textContent=(s.neg?'−'+fmt(s.a):'+'+fmt(s.a-fee));
+    document.getElementById('saleNet').style.color=s.neg?'var(--red)':'var(--green-deep)';
+    document.getElementById('saleRef').textContent=s.ref;
+    document.getElementById('saleRefund').style.display=s.refund?'':'none';
+    openSheet('saleSheet');
+  }
+
+  // cashier detail
+  const CASH={
+    aline:{n:'Aline Kéba',r:'Gérante · @aline · Caisse 1',av:'AK',bg:'linear-gradient(150deg,#E6C658,#C49A28)',col:'#15140F',amt:'+612 000',cnt:42,refund:true,stats:true},
+    benie:{n:'Bénie Massamba',r:'Caissière · @benie · Caisse 2',av:'BM',bg:'linear-gradient(150deg,#7E9BB8,#5C7B9B)',col:'#fff',amt:'+438 000',cnt:31,refund:false,stats:false},
+    patient:{n:'Patient Ndinga',r:'Caissier · @patient · Caisse 3',av:'PN',bg:'linear-gradient(150deg,#6FAE8E,#3F8A66)',col:'#fff',amt:'+190 000',cnt:13,refund:false,stats:false},
+    ruth:{n:'Ruth Obami',r:'Caissière · @ruth · inactive',av:'RO',bg:'var(--line2)',col:'var(--ink2)',amt:'+0',cnt:0,refund:false,stats:false}
+  };
+  function openCashier(id){
+    const c=CASH[id]; if(!c) return;
+    const av=document.getElementById('cashAv'); av.textContent=c.av; av.style.background=c.bg; av.style.color=c.col;
+    document.getElementById('cashName').textContent=c.n; document.getElementById('cashRole').textContent=c.r;
+    document.getElementById('cashAmt').textContent=c.amt; document.getElementById('cashCnt').textContent=c.cnt;
+    document.getElementById('cashRefundSw').classList.toggle('on',c.refund);
+    document.getElementById('cashStatsSw').classList.toggle('on',c.stats);
+    openSheet('cashSheet');
+  }
+
+  // ---- stats datasets ----
+  const STATS={
+    day:{ lab:"CHIFFRE D'AFFAIRES · AUJOURD'HUI", big:1240000, tx:86, avg:14400, dk:'vs hier', delta:'+12%', enc:'+1 240 000', ref:'−2 000', cli:79, fee:'18 600',
+      chartLbl:'Encaissements par heure', sub:"Pic d'activité entre <b style=\"color:var(--ink)\">12h et 14h</b> et en soirée.",
+      labels:['8h','10h','12h','14h','16h','18h','20h'], data:[28,52,96,88,46,72,60], accIdx:2 },
+    week:{ lab:"CHIFFRE D'AFFAIRES · 7 JOURS", big:7850000, tx:548, avg:14300, dk:'vs sem. -1', delta:'+8%', enc:'+7 850 000', ref:'−46 000', cli:502, fee:'117 750',
+      chartLbl:'Encaissements par jour', sub:"<b style=\"color:var(--ink)\">Samedi</b> reste votre meilleure journée.",
+      labels:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'], data:[58,64,52,71,80,100,44], accIdx:5 },
+    month:{ lab:"CHIFFRE D'AFFAIRES · 30 JOURS", big:33200000, tx:2310, avg:14370, dk:'vs mois -1', delta:'+15%', enc:'+33 200 000', ref:'−210 000', cli:2118, fee:'498 000',
+      chartLbl:'Encaissements par semaine', sub:"Croissance régulière · <b style=\"color:var(--green-deep)\">+15%</b> sur le mois.",
+      labels:['S1','S2','S3','S4'], data:[68,80,74,100], accIdx:3 }
+  };
+  function renderStats(key){
+    const d=STATS[key];
+    document.getElementById('statLab').textContent=d.lab;
+    document.getElementById('statBig').innerHTML=fmt(d.big)+' <small>FCFA</small>';
+    document.getElementById('statTx').textContent=d.tx;
+    document.getElementById('statAvg').textContent=fmt(d.avg);
+    document.getElementById('statDeltaK').textContent=d.dk;
+    document.getElementById('statDelta').textContent=d.delta;
+    document.getElementById('kEnc').textContent=d.enc; document.getElementById('kRef').textContent=d.ref;
+    document.getElementById('kCli').textContent=d.cli; document.getElementById('kFee').textContent=d.fee;
+    document.getElementById('chartLbl').textContent=d.chartLbl;
+    document.getElementById('chartSub').innerHTML=d.sub;
+    document.getElementById('statChart').innerHTML=d.labels.map((l,i)=>
+      '<div class="bar'+(i===d.accIdx?' acc':'')+'"><div class="b" style="height:'+d.data[i]+'%"></div><div class="lab">'+l+'</div></div>').join('');
+  }
+  document.querySelectorAll('#statSeg div').forEach(s=>s.addEventListener('click',()=>{
+    document.querySelectorAll('#statSeg div').forEach(x=>x.classList.toggle('on',x===s));
+    renderStats(s.getAttribute('data-s'));
+  }));
+
+  // history seg
+  const HIST={ day:{t:'1 240 000',c:'86'}, week:{t:'7 850 000',c:'548'}, month:{t:'33 200 000',c:'2 310'} };
+  document.querySelectorAll('#histSeg div').forEach(s=>s.addEventListener('click',()=>{
+    document.querySelectorAll('#histSeg div').forEach(x=>x.classList.toggle('on',x===s));
+    const h=HIST[s.getAttribute('data-h')];
+    document.getElementById('histTotal').innerHTML=h.t+' <span style="font-size:13px;color:var(--muted)">FCFA</span>';
+    document.getElementById('histCount').textContent=h.c;
+  }));
+
+  // ---- persona switch (Client / Marchand / Entreprise) ----
+  function setPersona(p){
+    document.getElementById('navMerchant').style.display = p==='merchant'?'flex':'none';
+    document.getElementById('navClient').style.display = p==='client'?'flex':'none';
+    document.getElementById('navBusiness').style.display = p==='business'?'flex':'none';
+    document.querySelectorAll('#persona .pbtn').forEach(b=>b.classList.toggle('on', b.getAttribute('data-persona')===p));
+    go(p==='client'?'scan':(p==='business'?'bdash':'dash'));
+  }
+  document.querySelectorAll('#persona .pbtn').forEach(b=>b.addEventListener('click',()=>setPersona(b.getAttribute('data-persona'))));
+
+  // ---- client payment flow ----
+  const CLIENT_MERCH={
+    static:{nm:'Supermarché Mavula', h:'@mavula · Brazzaville', amount:null},
+    dynamic:{nm:'Boulangerie Le Pain Doré', h:'@lepaindore · Pointe-Noire', amount:6500}
+  };
+  let cAmt=0, cMerchName='';
+  const cPad=makePad('c','cDisp','cBtn',{qattr:'cq',onConfirm:a=>{ cAmt=a; openClientPin(); }});
+  function openClientPay(mode){
+    const m=CLIENT_MERCH[mode]; if(!m) return; cMerchName=m.nm;
+    document.getElementById('cpayMerch').textContent=m.nm;
+    document.getElementById('cpayHandle').textContent=m.h;
+    const keys=document.getElementById('cKeys'), q=document.getElementById('cQchips'), lbl=document.getElementById('cpayLabel');
+    if(m.amount){
+      cPad.set(m.amount);
+      keys.style.display='none'; q.style.display='none';
+      lbl.textContent='MONTANT DEMANDÉ';
+      document.getElementById('cpaySub').textContent='Montant fixé par le commerçant';
+    } else {
+      cPad.set(0);
+      keys.style.display='grid'; q.style.display='flex';
+      lbl.textContent='MONTANT À PAYER';
+      document.getElementById('cpaySub').textContent='Saisissez le montant';
+    }
+    window.injectIcons(document.getElementById('cpay'));
+    go('cpay');
+  }
+  let cpinLen=0;
+  function updateCPinDots(){ document.querySelectorAll('#cpinDots i').forEach((d,i)=>d.classList.toggle('on',i<cpinLen)); }
+  function openClientPin(){
+    document.getElementById('cpinSub').textContent='Paiement de '+fmt(cAmt)+' FCFA · '+cMerchName;
+    cpinLen=0; updateCPinDots(); go('cpin');
+  }
+  document.querySelectorAll('#cpin [data-pad="cpin"] .key').forEach(k=>k.addEventListener('click',()=>{
+    const v=k.getAttribute('data-k');
+    if(v==='del'){ if(cpinLen>0)cpinLen--; }
+    else if(v==='face'){ cpinLen=6; }
+    else { if(cpinLen<6)cpinLen++; }
+    updateCPinDots();
+    if(cpinLen>=6) setTimeout(completeClientPay,240);
+  }));
+  function completeClientPay(){
+    document.getElementById('crSub').textContent='à '+cMerchName;
+    document.getElementById('crAmt').textContent=fmt(cAmt)+' FCFA';
+    document.getElementById('crMerch').textContent=cMerchName;
+    const now=new Date();
+    document.getElementById('crDate').textContent='9 juin · '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+    document.getElementById('crRef').textContent='GD-'+Math.floor(1000+Math.random()*8999)+'-'+Math.floor(100+Math.random()*899);
+    window.injectIcons(document.getElementById('creceipt'));
+    go('creceipt');
+  }
+  // client-specific clicks
+  document.addEventListener('click',e=>{
+    const sc=e.target.closest('[data-scan]'); if(sc){ openClientPay(sc.getAttribute('data-scan')); return; }
+    const cd=e.target.closest('#crDispute'); if(cd){ openSheet('disputeSheet'); return; }
+    const rs=e.target.closest('[data-reason]'); if(rs){ document.querySelectorAll('#dispReasons .destrow').forEach(x=>x.classList.toggle('on',x===rs)); return; }
+  });
+
+  // ---- business / entreprise ----
+  const BRANCHES=[
+    {id:'centre', nm:'Mavula Centre-ville', ville:'Brazzaville', ca:1240000, ventes:86, cashiers:3, solde:2480000, av:'CV', bg:'linear-gradient(150deg,#E6C658,#C49A28)', col:'#15140F'},
+    {id:'pn', nm:'Mavula Pointe-Noire', ville:'Pointe-Noire', ca:1020000, ventes:70, cashiers:3, solde:2310000, av:'PN', bg:'linear-gradient(150deg,#7E9BB8,#5C7B9B)', col:'#fff'},
+    {id:'bacongo', nm:'Mavula Bacongo', ville:'Brazzaville', ca:880000, ventes:61, cashiers:2, solde:2050000, av:'BC', bg:'linear-gradient(150deg,#6FAE8E,#3F8A66)', col:'#fff'},
+    {id:'potopoto', nm:'Mavula Poto-Poto', ville:'Brazzaville', ca:540000, ventes:38, cashiers:2, solde:2080000, av:'PP', bg:'linear-gradient(150deg,#B98A6F,#9A6B45)', col:'#fff'}
+  ];
+  const BCASHIERS={
+    centre:[{n:'Aline Kéba',r:'Gérante · Caisse 1',av:'AK',amt:'+612 000',cnt:42},{n:'Bénie Massamba',r:'Caissière · Caisse 2',av:'BM',amt:'+438 000',cnt:31},{n:'Patient Ndinga',r:'Caissier · Caisse 3',av:'PN',amt:'+190 000',cnt:13}],
+    pn:[{n:'Grâce Loemba',r:'Gérante · Caisse 1',av:'GL',amt:'+520 000',cnt:36},{n:'Yann Bouiti',r:'Caissier · Caisse 2',av:'YB',amt:'+340 000',cnt:24},{n:'Sarah Niangui',r:'Caissière · Caisse 3',av:'SN',amt:'+160 000',cnt:10}],
+    bacongo:[{n:'Merveille Ondzé',r:'Gérant · Caisse 1',av:'MO',amt:'+500 000',cnt:35},{n:'Diane Mpassi',r:'Caissière · Caisse 2',av:'DM',amt:'+380 000',cnt:26}],
+    potopoto:[{n:'Christ Bazeb',r:'Gérant · Caisse 1',av:'CB',amt:'+320 000',cnt:23},{n:'Naomi Tchitemb',r:'Caissière · Caisse 2',av:'NT',amt:'+220 000',cnt:15}]
+  };
+  const TOTAL_CA=BRANCHES.reduce((s,b)=>s+b.ca,0);
+  function branchTrack(b){ return Math.round(b.ca/BRANCHES[0].ca*100); }
+  function branchRowHTML(b){
+    return '<div class="brow tap" data-branch="'+b.id+'"><div class="av" style="background:'+b.bg+'; color:'+b.col+'">'+b.av+'</div>'+
+      '<div style="flex:1; min-width:0;"><div class="nm">'+b.nm+'</div><div class="track"><i style="width:'+branchTrack(b)+'%"></i></div></div>'+
+      '<div class="amt">'+fmt(b.ca)+'</div></div>';
+  }
+  function scardHTML(b){
+    return '<div class="scard tap" data-branch="'+b.id+'"><div class="av" style="background:'+b.bg+'; color:'+b.col+'">'+b.av+'</div>'+
+      '<div style="flex:1; min-width:0;"><div class="nm">'+b.nm+'</div><div class="ro">'+b.ville+' · '+b.cashiers+' caissiers</div></div>'+
+      '<div class="rt"><div class="a">+'+fmt(b.ca)+'</div><div class="l">'+b.ventes+' ventes</div></div></div>';
+  }
+  function renderBusiness(){
+    document.getElementById('bdashBranches').innerHTML=BRANCHES.map(branchRowHTML).join('');
+    document.getElementById('branchList').innerHTML=BRANCHES.map(scardHTML).join('');
+    document.getElementById('repBranches').innerHTML=BRANCHES.map(branchRowHTML).join('');
+    // all cashiers grouped by branch
+    document.getElementById('allCashiers').innerHTML=BRANCHES.map(b=>{
+      return '<div class="daylabel">'+b.nm+'</div>'+BCASHIERS[b.id].map(c=>
+        '<div class="scard tap" data-toast="Profil · '+c.n+'"><div class="av" style="background:'+b.bg+'; color:'+b.col+'">'+c.av+'</div><div style="flex:1; min-width:0;"><div class="nm">'+c.n+'</div><div class="ro">'+c.r+'</div></div><div class="rt"><div class="a">'+c.amt+'</div><div class="l">'+c.cnt+' ventes</div></div></div>').join('');
+    }).join('');
+    window.injectIcons(document.getElementById('bdash'));
+    window.injectIcons(document.getElementById('branches'));
+    window.injectIcons(document.getElementById('ballcashiers'));
+    window.injectIcons(document.getElementById('reports'));
+  }
+  function openBranch(id){
+    const b=BRANCHES.find(x=>x.id===id); if(!b) return;
+    document.getElementById('branchTitle').textContent=b.nm;
+    document.getElementById('branchSub').textContent=b.ville+' · point de vente';
+    document.getElementById('branchBig').innerHTML=fmt(b.ca)+' <small>FCFA</small>';
+    document.getElementById('branchVentes').textContent=b.ventes;
+    document.getElementById('branchCash').textContent=b.cashiers;
+    document.getElementById('branchShare').textContent=Math.round(b.ca/TOTAL_CA*100)+'%';
+    document.getElementById('branchSolde').textContent=fmt(b.solde);
+    document.getElementById('branchAvg').textContent=fmt(Math.round(b.ca/b.ventes));
+    document.getElementById('branchCashiers').innerHTML=BCASHIERS[b.id].map(c=>
+      '<div class="scard tap" data-toast="Profil · '+c.n+'"><div class="av" style="background:'+b.bg+'; color:'+b.col+'">'+c.av+'</div><div style="flex:1; min-width:0;"><div class="nm">'+c.n+'</div><div class="ro">'+c.r+'</div></div><div class="rt"><div class="a">'+c.amt+'</div><div class="l">'+c.cnt+' ventes</div></div></div>').join('');
+    window.injectIcons(document.getElementById('branch'));
+    go('branch');
+  }
+  const REPORTS={
+    day:{ lab:"CA CONSOLIDÉ · AUJOURD'HUI", big:3680000, tx:255, avg:14430, dk:'vs hier', delta:'+11%', enc:'+3 680 000', ref:'−8 000', cli:241, fee:'55 200' },
+    week:{ lab:'CA CONSOLIDÉ · 7 JOURS', big:24600000, tx:1712, avg:14370, dk:'vs sem. -1', delta:'+9%', enc:'+24 600 000', ref:'−142 000', cli:1605, fee:'369 000' },
+    month:{ lab:'CA CONSOLIDÉ · 30 JOURS', big:104200000, tx:7240, avg:14390, dk:'vs mois -1', delta:'+14%', enc:'+104 200 000', ref:'−640 000', cli:6810, fee:'1 563 000' }
+  };
+  function renderReports(key){
+    const d=REPORTS[key];
+    document.getElementById('repLab').textContent=d.lab;
+    document.getElementById('repBig').innerHTML=fmt(d.big)+' <small>FCFA</small>';
+    document.getElementById('repTx').textContent=d.tx;
+    document.getElementById('repAvg').textContent=fmt(d.avg);
+    document.getElementById('repDeltaK').textContent=d.dk;
+    document.getElementById('repDelta').textContent=d.delta;
+    document.getElementById('repEnc').textContent=d.enc; document.getElementById('repRef').textContent=d.ref;
+    document.getElementById('repCli').textContent=d.cli; document.getElementById('repFee').textContent=d.fee;
+  }
+  document.querySelectorAll('#repSeg div').forEach(s=>s.addEventListener('click',()=>{
+    document.querySelectorAll('#repSeg div').forEach(x=>x.classList.toggle('on',x===s));
+    renderReports(s.getAttribute('data-r'));
+  }));
+  document.addEventListener('click',e=>{ const br=e.target.closest('[data-branch]'); if(br){ openBranch(br.getAttribute('data-branch')); } });
+  renderBusiness(); renderReports('day');
+
+  window.injectIcons(document.body);
+  if(window.godeQR) window.godeQR(document.getElementById('merchQR'),{n:29,seed:42});
+  renderStats('day');
+  setPersona('merchant');
+  go('dash');
+})();
+</script>
+</body>
+</html>

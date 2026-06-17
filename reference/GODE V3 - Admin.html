@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Console Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1320px; margin:0 auto; padding:34px 28px 70px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:22px; }
+  .head .logo{ width:40px; height:40px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+  .backlink{ margin-left:auto; font-size:13px; font-weight:600; color:var(--ink2); text-decoration:none; display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:9px 13px; }
+  .backlink .ic{ width:15px; height:15px; }
+
+  /* window frame */
+  .winframe{ border-radius:22px; overflow:hidden; background:var(--surface); border:1px solid var(--line2); box-shadow:0 50px 90px -44px rgba(20,18,10,.5); }
+  .winbar{ display:flex; align-items:center; gap:8px; padding:11px 16px; background:#EFEADD; border-bottom:1px solid var(--line2); }
+  .winbar .dots{ display:flex; gap:7px; }
+  .winbar .dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+  .winurl{ margin:0 auto; font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 16px; display:flex; align-items:center; gap:7px; }
+  .winurl .ic{ width:12px; height:12px; color:var(--green-deep); }
+
+  /* app shell */
+  .shell{ display:grid; grid-template-columns:236px 1fr; min-height:760px; }
+  .side{ background:#15140F; color:#fff; padding:20px 16px; display:flex; flex-direction:column; }
+  .side .brand{ display:flex; align-items:center; gap:11px; padding:4px 8px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .side .brand .wordmark{ color:#fff; font-size:17px; }
+  .side .brand .role{ font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:var(--gold); margin-top:2px; }
+  .navx{ display:flex; flex-direction:column; gap:3px; margin-top:16px; }
+  .nx{ display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:11px; color:rgba(255,255,255,.62); font-size:13.5px; font-weight:600; cursor:pointer; text-decoration:none; }
+  .nx .ic{ width:19px; height:19px; }
+  .nx:hover{ background:rgba(255,255,255,.05); color:#fff; }
+  .nx.on{ background:rgba(212,175,55,.14); color:var(--gold); }
+  .nx .badge{ margin-left:auto; background:var(--gold); color:#15140F; font-size:11px; font-weight:800; border-radius:20px; min-width:20px; height:20px; display:flex; align-items:center; justify-content:center; padding:0 6px; font-family:var(--body); }
+  .side .who{ margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 8px 2px; border-top:1px solid rgba(255,255,255,.08); }
+  .side .who .av{ width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#E6C658,#C49A28);display:flex;align-items:center;justify-content:center;color:#15140F;font-family:var(--display);font-weight:700;font-size:15px; }
+  .side .who .nm{ font-size:13px; font-weight:700; color:#fff; }
+  .side .who .em{ font-size:11px; color:rgba(255,255,255,.5); }
+
+  .main{ background:var(--bg); overflow:hidden; }
+  .topbar{ display:flex; align-items:center; gap:16px; padding:18px 26px; border-bottom:1px solid var(--line); background:var(--surface2); }
+  .topbar h1{ font-size:23px; font-weight:600; }
+  .topbar .live{ display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--green-deep); background:var(--green-soft); border-radius:30px; padding:6px 12px; }
+  .topbar .live .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(31,169,113,.5); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(31,169,113,.5);} 70%{ box-shadow:0 0 0 7px rgba(31,169,113,0);} 100%{ box-shadow:0 0 0 0 rgba(31,169,113,0);} }
+  .tsearch{ margin-left:auto; display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:9px 14px; color:var(--muted); font-size:13px; width:260px; }
+  .tsearch .ic{ width:17px; height:17px; }
+  .tbtn{ width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--ink2);position:relative;cursor:pointer; }
+  .tbtn .ic{ width:20px; height:20px; }
+  .tbtn .rd{ position:absolute; top:9px; right:10px; width:7px; height:7px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
+
+  .content{ padding:24px 26px 30px; height:660px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ width:9px; } .content::-webkit-scrollbar-thumb{ background:var(--line2); border-radius:5px; }
+
+  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .kpi{ background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .kpi .top{ display:flex; align-items:center; justify-content:space-between; }
+  .kpi .ico{ width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center; }
+  .kpi .ico .ic{ width:20px; height:20px; }
+  .kpi .delta{ font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap; }
+  .kpi .delta.up{ background:var(--green-soft); color:var(--green-deep); }
+  .kpi .delta.down{ background:var(--red-soft); color:var(--red); }
+  .kpi .v{ font-family:var(--display); font-weight:600; font-size:28px; margin-top:14px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .kpi .v small{ font-size:14px; color:var(--muted); font-weight:600; }
+  .kpi .k{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+  .grid{ display:grid; grid-template-columns:1.55fr 1fr; gap:18px; margin-top:18px; align-items:start; }
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .panel .ph{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .panel .ph h3{ font-size:16px; font-weight:600; }
+  .panel .ph .sub{ font-size:12px; color:var(--muted); }
+  .panel .ph .act{ margin-left:auto; font-size:12.5px; font-weight:700; color:var(--gold-deep); cursor:pointer; }
+
+  /* chart */
+  .chart{ display:flex; align-items:flex-end; gap:10px; height:170px; padding-top:8px; }
+  .chart .bar{ flex:1; display:flex; flex-direction:column; align-items:center; gap:9px; height:100%; justify-content:flex-end; }
+  .chart .bar .b{ width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:linear-gradient(180deg,#2B2618,#15140F); position:relative; transition:.3s; }
+  .chart .bar.acc .b{ background:linear-gradient(180deg,#E6C658,#CDA02E); }
+  .chart .bar .lab{ font-size:11px; color:var(--muted); }
+  .chart .bar .val{ position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink2); }
+
+  /* tables */
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:500; padding:0 10px 11px; border-bottom:1px solid var(--line); }
+  td{ padding:13px 10px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; }
+  tr:last-child td{ border-bottom:none; }
+  .ucell{ display:flex; align-items:center; gap:11px; }
+  .ucell .avatar{ width:34px; height:34px; font-size:13px; }
+  .ucell .nm{ font-weight:700; font-size:13.5px; }
+  .ucell .sub{ font-size:11.5px; color:var(--muted); }
+  .num{ font-variant-numeric:tabular-nums; font-weight:700; }
+  .mini{ height:34px; padding:0 13px; border-radius:10px; font-size:12.5px; font-weight:700; border:none; cursor:pointer; font-family:var(--display); display:inline-flex; align-items:center; gap:6px; }
+  .mini .ic{ width:14px; height:14px; }
+  .mini.ok{ background:var(--ink); color:#fff; }
+  .mini.no{ background:var(--surface); color:var(--red); border:1px solid #ECC9C2; }
+  .mini.gh{ background:var(--bg2); color:var(--ink2); }
+
+  /* kyc queue cards */
+  .kqueue{ display:flex; flex-direction:column; gap:11px; }
+  .kq{ display:flex; align-items:center; gap:12px; background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; transition:.3s; }
+  .kq.gone{ opacity:0; transform:translateX(20px); height:0; padding:0; margin:0; border:0; overflow:hidden; }
+  .kq .avatar{ width:40px; height:40px; font-size:15px; }
+  .kq .nm{ font-weight:700; font-size:14px; }
+  .kq .meta{ font-size:11.5px; color:var(--muted); }
+  .kq .btns{ margin-left:auto; display:flex; gap:7px; }
+
+  /* plafonds */
+  .tiers{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .tier{ border-radius:16px; padding:16px; border:1px solid var(--line); background:var(--surface); }
+  .tier.dark{ background:#15140F; color:#fff; border-color:#15140F; }
+  .tier .tn{ display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .tier.dark .tn{ color:var(--gold); }
+  .tier .big{ font-family:var(--display); font-weight:600; font-size:24px; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .tier .ln{ display:flex; justify-content:space-between; font-size:12px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .tier.dark .ln{ border-color:rgba(255,255,255,.12); }
+  .tier .ln:last-of-type{ border-bottom:none; }
+  .tier .ln .muted{ color:var(--muted); } .tier.dark .ln .muted{ color:rgba(255,255,255,.55); }
+
+  .pill-amber{ background:var(--gold-soft); color:var(--gold-deep); }
+  .secthead{ display:flex; align-items:center; gap:12px; margin:26px 2px 14px; }
+  .secthead h2{ font-size:18px; font-weight:600; }
+  .secthead .ic0{ width:30px;height:30px;border-radius:9px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--ink2); }
+  .secthead .ic0 .ic{ width:17px; height:17px; }
+  .secthead .ln{ flex:1; height:1px; background:var(--line); }
+
+  /* responsive */
+  @media (max-width:1080px){ .grid{ grid-template-columns:1fr; } .kpis{ grid-template-columns:repeat(2,1fr); } .tiers{ grid-template-columns:1fr; } .content{ height:auto; } }
+  @media (max-width:720px){ .shell{ grid-template-columns:1fr; } .side{ display:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 3 <b>● Console Admin</b> · back-office desktop</div>
+      <div style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Validation KYC · Plafonds · Agents · Transactions · Stats</div>
+    </div>
+    <a class="backlink" href="GODE V3 - Écrans métier.html"><span class="ic" data-ic="arrow-left"></span>Écrans mobiles</a>
+  </div>
+
+  <div class="winframe">
+    <div class="winbar">
+      <div class="dots"><i style="background:#E06A5B"></i><i style="background:#E9C15E"></i><i style="background:#69BE7B"></i></div>
+      <div class="winurl"><span class="ic" data-ic="lock"></span>admin.gode.app/vue-d-ensemble</div>
+    </div>
+
+    <div class="shell">
+      <!-- SIDEBAR -->
+      <aside class="side">
+        <div class="brand">
+          <svg style="width:34px;height:34px" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#23211A"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+          <div><span class="wordmark">GODE</span><div class="role">CONSOLE ADMIN</div></div>
+        </div>
+        <nav class="navx" id="navx">
+          <a class="nx on" data-sec="overview"><span class="ic" data-ic="grid"></span>Vue d'ensemble</a>
+          <a class="nx" data-sec="kyc"><span class="ic" data-ic="shield"></span>Validation KYC <span class="badge" id="kycBadge">12</span></a>
+          <a class="nx" data-sec="plaf"><span class="ic" data-ic="sliders"></span>Gestion plafonds</a>
+          <a class="nx" data-sec="agents"><span class="ic" data-ic="user-plus"></span>Gestion agents</a>
+          <a class="nx" data-sec="tx"><span class="ic" data-ic="clock"></span>Transactions</a>
+          <a class="nx" data-sec="stats"><span class="ic" data-ic="chart"></span>Statistiques</a>
+        </nav>
+        <div class="who">
+          <div class="av">N</div>
+          <div><div class="nm">Nadia Okemba</div><div class="em">Administratrice</div></div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="main">
+        <div class="topbar">
+          <h1>Vue d'ensemble</h1>
+          <span class="live"><span class="dot"></span>Temps réel</span>
+          <div class="tsearch"><span class="ic" data-ic="search"></span>Rechercher un compte, agent…</div>
+          <div class="tbtn"><span class="ic" data-ic="bell"></span><span class="rd"></span></div>
+          <div class="tbtn"><span class="ic" data-ic="settings"></span></div>
+        </div>
+
+        <div class="content">
+          <!-- KPIs (stats temps réel) -->
+          <div class="kpis">
+            <div class="kpi">
+              <div class="top"><div class="ico" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="chart"></span></div><span class="delta up">+12,4%</span></div>
+              <div class="v" id="kVol">48,2 <small>M FCFA</small></div>
+              <div class="k">Volume transigé · aujourd'hui</div>
+            </div>
+            <div class="kpi">
+              <div class="top"><div class="ico" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="users"></span></div><span class="delta up">+318</span></div>
+              <div class="v">24 706</div>
+              <div class="k">Comptes actifs</div>
+            </div>
+            <div class="kpi">
+              <div class="top"><div class="ico" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="user-plus"></span></div><span class="delta up">+6</span></div>
+              <div class="v">183 <small>/ 196</small></div>
+              <div class="k">Agents en service</div>
+            </div>
+            <div class="kpi">
+              <div class="top"><div class="ico" style="background:#15140F; color:var(--gold);"><span class="ic" data-ic="shield"></span></div><span class="delta down" id="kKycDelta">12 en file</span></div>
+              <div class="v" id="kKyc">12</div>
+              <div class="k">Vérifications KYC en attente</div>
+            </div>
+          </div>
+
+          <!-- chart + kyc queue -->
+          <div class="grid">
+            <div class="panel">
+              <div class="ph"><div><h3>Volume transigé · 7 jours</h3><div class="sub">En millions de FCFA · cash-in, envois, paiements</div></div><div class="act">Exporter</div></div>
+              <div class="chart" id="chart">
+                <div class="bar"><div class="b" style="height:46%"><span class="val">31,4</span></div><div class="lab">Lun</div></div>
+                <div class="bar"><div class="b" style="height:58%"><span class="val">38,9</span></div><div class="lab">Mar</div></div>
+                <div class="bar"><div class="b" style="height:52%"><span class="val">34,8</span></div><div class="lab">Mer</div></div>
+                <div class="bar"><div class="b" style="height:67%"><span class="val">44,1</span></div><div class="lab">Jeu</div></div>
+                <div class="bar"><div class="b" style="height:79%"><span class="val">52,6</span></div><div class="lab">Ven</div></div>
+                <div class="bar"><div class="b" style="height:88%"><span class="val">58,3</span></div><div class="lab">Sam</div></div>
+                <div class="bar acc"><div class="b" style="height:73%"><span class="val">48,2</span></div><div class="lab">Auj.</div></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="ph"><div><h3>Validation KYC</h3><div class="sub"><span id="kycCount">12</span> dossiers en attente</div></div><div class="act" data-sec="kyc">Tout voir</div></div>
+              <div class="kqueue" id="kqueue">
+                <div class="kq"><div class="avatar" style="background:linear-gradient(150deg,#9AA0A6,#6B7075);color:#fff;">B</div><div><div class="nm">Brel Mavoungou</div><div class="meta">CNI · soumis il y a 3 min</div></div><div class="btns"><button class="mini ok" data-kyc="approve"><span class="ic" data-ic="check"></span>Valider</button><button class="mini no" data-kyc="reject"><span class="ic" data-ic="x"></span></button></div></div>
+                <div class="kq"><div class="avatar">A</div><div><div class="nm">Awa Diop</div><div class="meta">Passeport · il y a 11 min</div></div><div class="btns"><button class="mini ok" data-kyc="approve"><span class="ic" data-ic="check"></span>Valider</button><button class="mini no" data-kyc="reject"><span class="ic" data-ic="x"></span></button></div></div>
+                <div class="kq"><div class="avatar" style="background:linear-gradient(150deg,#7FB3A0,#3F8B73);color:#fff;">C</div><div><div class="nm">Clarisse Obami</div><div class="meta">CNI · il y a 24 min</div></div><div class="btns"><button class="mini ok" data-kyc="approve"><span class="ic" data-ic="check"></span>Valider</button><button class="mini no" data-kyc="reject"><span class="ic" data-ic="x"></span></button></div></div>
+                <div class="kq"><div class="avatar" style="background:linear-gradient(150deg,#C58F8F,#9B5C5C);color:#fff;">P</div><div><div class="nm">Patrick Nguesso</div><div class="meta">Permis · il y a 38 min</div></div><div class="btns"><button class="mini ok" data-kyc="approve"><span class="ic" data-ic="check"></span>Valider</button><button class="mini no" data-kyc="reject"><span class="ic" data-ic="x"></span></button></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GESTION PLAFONDS -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="sliders"></span></div><h2>Gestion des plafonds</h2><div class="ln"></div><span class="pill pill-ink">Politique KYC</span></div>
+          <div class="tiers">
+            <div class="tier">
+              <div class="tn"><span class="ic" data-ic="lock" style="width:13px;height:13px"></span>Standard</div>
+              <div class="big">200 000 <span style="font-size:13px; color:var(--muted);">FCFA</span></div>
+              <div class="ln"><span class="muted">Solde max</span><span class="num">200 000</span></div>
+              <div class="ln"><span class="muted">Réception / mois</span><span class="num">1 000 000</span></div>
+              <div class="ln"><span class="muted">Comptes concernés</span><span class="num">18 942</span></div>
+              <button class="mini gh" style="margin-top:12px; width:100%; justify-content:center;" data-toast="Édition du plafond Standard"><span class="ic" data-ic="sliders"></span>Modifier</button>
+            </div>
+            <div class="tier dark">
+              <div class="tn"><span class="ic" data-ic="shield" style="width:13px;height:13px"></span>Vérifié</div>
+              <div class="big">2 000 000 <span style="font-size:13px; color:rgba(255,255,255,.55);">FCFA</span></div>
+              <div class="ln"><span class="muted">Solde max</span><span class="num">2 000 000</span></div>
+              <div class="ln"><span class="muted">Réception / mois</span><span class="num">10 000 000</span></div>
+              <div class="ln"><span class="muted">Comptes concernés</span><span class="num">5 764</span></div>
+              <button class="mini" style="margin-top:12px; width:100%; justify-content:center; background:var(--gold); color:#15140F;" data-toast="Édition du plafond Vérifié"><span class="ic" data-ic="sliders"></span>Modifier</button>
+            </div>
+            <div class="tier">
+              <div class="tn"><span class="ic" data-ic="user-plus" style="width:13px;height:13px"></span>Agent</div>
+              <div class="big">5 000 000 <span style="font-size:13px; color:var(--muted);">FCFA</span></div>
+              <div class="ln"><span class="muted">Flotte max</span><span class="num">5 000 000</span></div>
+              <div class="ln"><span class="muted">Commission</span><span class="num">0,7 %</span></div>
+              <div class="ln"><span class="muted">Comptes concernés</span><span class="num">196</span></div>
+              <button class="mini gh" style="margin-top:12px; width:100%; justify-content:center;" data-toast="Édition du profil Agent"><span class="ic" data-ic="sliders"></span>Modifier</button>
+            </div>
+          </div>
+
+          <!-- GESTION AGENTS -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="user-plus"></span></div><h2>Gestion des agents</h2><div class="ln"></div><span class="act" style="color:var(--gold-deep); font-size:12.5px; font-weight:700; cursor:pointer;" data-toast="Nouvel agent">+ Nouvel agent</span></div>
+          <div class="panel" style="padding:14px 20px;">
+            <table>
+              <thead><tr><th>Agent</th><th>Localité</th><th>Flotte</th><th>Comm. / mois</th><th>Statut</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="ucell"><div class="avatar">G</div><div><div class="nm">Guichet Kinkala</div><div class="sub mono">AG-2048</div></div></div></td>
+                  <td>Kinkala Centre</td>
+                  <td class="num">1 250 000</td>
+                  <td class="num">142 300</td>
+                  <td><span class="pill pill-green">● En service</span></td>
+                  <td style="text-align:right;"><button class="mini gh" data-toast="Détail · Guichet Kinkala">Gérer</button></td>
+                </tr>
+                <tr>
+                  <td><div class="ucell"><div class="avatar" style="background:linear-gradient(150deg,#9AA0A6,#6B7075);color:#fff;">M</div><div><div class="nm">Maya Express</div><div class="sub mono">AG-1907</div></div></div></td>
+                  <td>Brazzaville · Poto-Poto</td>
+                  <td class="num">3 420 000</td>
+                  <td class="num">268 900</td>
+                  <td><span class="pill pill-green">● En service</span></td>
+                  <td style="text-align:right;"><button class="mini gh" data-toast="Détail · Maya Express">Gérer</button></td>
+                </tr>
+                <tr>
+                  <td><div class="ucell"><div class="avatar" style="background:linear-gradient(150deg,#7FB3A0,#3F8B73);color:#fff;">D</div><div><div class="nm">Dolisie Cash</div><div class="sub mono">AG-2211</div></div></div></td>
+                  <td>Dolisie</td>
+                  <td class="num">680 000</td>
+                  <td class="num">94 150</td>
+                  <td><span class="pill pill-amber">Flotte basse</span></td>
+                  <td style="text-align:right;"><button class="mini gh" data-toast="Détail · Dolisie Cash">Gérer</button></td>
+                </tr>
+                <tr>
+                  <td><div class="ucell"><div class="avatar" style="background:linear-gradient(150deg,#C58F8F,#9B5C5C);color:#fff;">P</div><div><div class="nm">Pointe-Noire 24</div><div class="sub mono">AG-1455</div></div></div></td>
+                  <td>Pointe-Noire</td>
+                  <td class="num">2 105 000</td>
+                  <td class="num">312 400</td>
+                  <td><span class="pill pill-ink">Hors service</span></td>
+                  <td style="text-align:right;"><button class="mini gh" data-toast="Détail · Pointe-Noire 24">Gérer</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- TRANSACTIONS -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="clock"></span></div><h2>Transactions récentes</h2><div class="ln"></div><div class="act" style="color:var(--gold-deep); font-size:12.5px; font-weight:700; cursor:pointer;" data-toast="Filtres avancés">Filtrer</div></div>
+          <div class="panel" style="padding:14px 20px;">
+            <table>
+              <thead><tr><th>Référence</th><th>Type</th><th>Parties</th><th>Montant</th><th>Statut</th><th>Heure</th></tr></thead>
+              <tbody>
+                <tr><td class="mono" style="font-size:12px;">GODE-4815</td><td>Envoi</td><td>John K. → Awa D.</td><td class="num">15 000</td><td><span class="pill pill-green"><span class="ic" data-ic="check"></span>Complété</span></td><td style="color:var(--muted)">10:24</td></tr>
+                <tr><td class="mono" style="font-size:12px;">GODE-4814</td><td>Cash-in</td><td>Guichet Kinkala</td><td class="num">50 000</td><td><span class="pill pill-green"><span class="ic" data-ic="check"></span>Complété</span></td><td style="color:var(--muted)">10:22</td></tr>
+                <tr><td class="mono" style="font-size:12px;">GODE-4813</td><td>Paiement</td><td>Marie L. → Marché Sandaga</td><td class="num">2 300</td><td><span class="pill pill-green"><span class="ic" data-ic="check"></span>Complété</span></td><td style="color:var(--muted)">10:19</td></tr>
+                <tr><td class="mono" style="font-size:12px;">GODE-4812</td><td>Envoi</td><td>Patrick N. → Brel M.</td><td class="num">45 000</td><td><span class="pill pill-amber">Plafond bénéf.</span></td><td style="color:var(--muted)">10:17</td></tr>
+                <tr><td class="mono" style="font-size:12px;">GODE-4811</td><td>Cash-out</td><td>Maya Express</td><td class="num">120 000</td><td><span class="pill pill-red">En revue</span></td><td style="color:var(--muted)">10:14</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="height:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  // toast
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1700); }
+  document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>showToast(el.getAttribute('data-toast'))));
+
+  // sidebar active (anchor highlight)
+  const items=document.querySelectorAll('.nx[data-sec]');
+  const map={overview:0, kyc:0, plaf:'.secthead:nth-of-type(1)'};
+  items.forEach(it=>it.addEventListener('click',()=>{
+    items.forEach(x=>x.classList.remove('on')); it.classList.add('on');
+    const sec=it.getAttribute('data-sec');
+    const heads=document.querySelectorAll('.content .secthead h2');
+    const content=document.querySelector('.content');
+    let target=null;
+    if(sec==='overview') content.scrollTo({top:0,behavior:'smooth'});
+    else if(sec==='kyc'){ document.querySelector('.grid').scrollIntoView ? content.scrollTo({top:document.querySelector('.grid').offsetTop-12,behavior:'smooth'}) : null; }
+    else { heads.forEach(h=>{ if(h.textContent.toLowerCase().includes(sec==='plaf'?'plafond':sec==='agents'?'agent':sec==='tx'?'transaction':'stat')) target=h.closest('.secthead'); });
+      if(sec==='stats') content.scrollTo({top:0,behavior:'smooth'});
+      else if(target) content.scrollTo({top:target.offsetTop-12,behavior:'smooth'}); }
+  }));
+  document.querySelectorAll('[data-sec="kyc"].act').forEach(a=>a.addEventListener('click',()=>{ document.querySelector('.nx[data-sec=kyc]').click(); }));
+
+  // KYC approve/reject
+  let kyc=12;
+  function setKyc(n){ kyc=n; ['kycBadge','kKyc','kycCount'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=n; }); document.getElementById('kKycDelta').textContent=n+' en file'; }
+  document.querySelectorAll('[data-kyc]').forEach(btn=>btn.addEventListener('click',()=>{
+    const card=btn.closest('.kq'); if(card.classList.contains('gone')) return;
+    const approve=btn.getAttribute('data-kyc')==='approve';
+    const nm=card.querySelector('.nm').textContent;
+    card.classList.add('gone');
+    setKyc(Math.max(0,kyc-1));
+    showToast(approve?('KYC validé · '+nm+' est désormais Vérifié'):('Dossier refusé · '+nm));
+  }));
+
+  // animate chart bars on load
+  window.addEventListener('load',()=>{ /* heights already inline */ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Investir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .hint b{ color:var(--gold-deep); }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+
+  /* portfolio hero (black) */
+  .hero{ margin:14px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .hero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); display:flex; align-items:center; gap:8px; }
+  .hero .big{ font-family:var(--display); font-weight:600; font-size:33px; margin-top:7px; font-variant-numeric:tabular-nums; }
+  .hero .big small{ font-size:16px; color:var(--gold); }
+  .hero .io{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .hero .io .sep{ width:1px; background:rgba(255,255,255,.12); }
+  .hero .io .k{ font-size:11px; color:rgba(255,255,255,.55); white-space:nowrap; }
+  .hero .io .v{ font-weight:800; font-size:15px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .hero .io .v.gold{ color:var(--gold); } .hero .io .v.green{ color:#5FD3A0; }
+
+  /* action tiles */
+  .acts{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 16px 0; }
+  .act{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; cursor:pointer; transition:.16s; }
+  .act:hover{ border-color:var(--line2); }
+  .act .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin:0 auto 9px; }
+  .act .ic0 .ic{ width:21px; height:21px; }
+  .act .t{ font-size:12.5px; font-weight:600; }
+  .act.primary .ic0{ background:var(--ink); color:#fff; } .act.gold .ic0{ background:var(--gold-soft); color:var(--gold-deep); } .act.green .ic0{ background:var(--green-soft); color:var(--green-deep); }
+
+  /* fund card */
+  .fund{ margin:0 16px 10px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:15px 16px; cursor:pointer; transition:.16s; box-shadow:0 10px 24px -20px rgba(20,16,6,.3); }
+  .fund:hover{ border-color:var(--line2); }
+  .fund .top{ display:flex; align-items:center; gap:12px; }
+  .fund .ic0{ width:44px; height:44px; border-radius:13px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .fund .ic0 .ic{ width:22px; height:22px; }
+  .fund .nm{ font-family:var(--display); font-weight:600; font-size:15.5px; line-height:1.15; }
+  .fund .mg{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .fund .perf{ margin-left:auto; text-align:right; flex:0 0 auto; }
+  .fund .perf .p{ font-family:var(--display); font-weight:600; font-size:18px; color:var(--green-deep); font-variant-numeric:tabular-nums; }
+  .fund .perf .l{ font-size:10px; color:var(--muted); letter-spacing:.04em; }
+  .fund .foot{ display:flex; align-items:center; gap:14px; margin-top:13px; padding-top:12px; border-top:1px solid var(--line); }
+  .fund .foot .cell{ display:flex; flex-direction:column; gap:2px; }
+  .fund .foot .ck{ font-size:10px; color:var(--muted2); font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+  .fund .foot .cv{ font-size:12.5px; font-weight:700; color:var(--ink2); font-variant-numeric:tabular-nums; }
+
+  /* risk meter (dots) */
+  .risk{ display:inline-flex; align-items:center; gap:8px; }
+  .risk .dots{ display:flex; gap:3px; }
+  .risk .dots i{ width:14px; height:6px; border-radius:3px; background:var(--line2); display:block; }
+  .risk .lab{ font-size:11px; font-weight:700; }
+  .risk.r1 .lab,.risk.r2 .lab{ color:var(--green-deep); } .risk.r3 .lab{ color:var(--gold-deep); } .risk.r4 .lab,.risk.r5 .lab{ color:var(--red); }
+  .risk.r1 .dots i:nth-child(-n+1),.risk.r2 .dots i:nth-child(-n+2){ background:var(--green); }
+  .risk.r3 .dots i:nth-child(-n+3){ background:var(--gold); }
+  .risk.r4 .dots i:nth-child(-n+4),.risk.r5 .dots i:nth-child(-n+5){ background:var(--red); }
+
+  /* detail hero */
+  .dhero{ margin:14px 16px 0; border-radius:22px; padding:22px 20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .dhero .ttl{ display:flex; align-items:center; gap:11px; }
+  .dhero .ttl .ic0{ width:40px;height:40px;border-radius:12px;background:rgba(212,175,55,.16);color:var(--gold);display:flex;align-items:center;justify-content:center; flex:0 0 auto; }
+  .dhero .ttl .ic0 .ic{ width:21px;height:21px; }
+  .dhero .ttl .nm{ font-family:var(--display); font-weight:600; font-size:17px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dhero .ttl > div{ min-width:0; }
+  .dhero .ttl .mg{ font-size:11.5px; color:rgba(255,255,255,.55); margin-top:2px; }
+  .dhero .perfrow{ display:flex; align-items:flex-end; gap:10px; margin-top:18px; }
+  .dhero .perfrow .b{ font-family:var(--display); font-weight:600; font-size:34px; color:#5FD3A0; font-variant-numeric:tabular-nums; line-height:1; }
+  .dhero .perfrow .u{ font-size:12px; color:rgba(255,255,255,.55); padding-bottom:4px; }
+  .dhero .metarow{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .dhero .metarow .k{ font-size:10.5px; color:rgba(255,255,255,.55); }
+  .dhero .metarow .v{ font-weight:700; font-size:13.5px; margin-top:3px; }
+  .dhero .metarow .sep{ width:1px; background:rgba(255,255,255,.12); }
+
+  .twocta{ display:flex; gap:10px; margin:16px 16px 0; }
+
+  /* line chart */
+  .linewrap{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px 14px 10px; }
+  .linewrap .lc{ height:140px; width:100%; }
+  .linewrap .lx{ display:flex; justify-content:space-between; font-size:9.5px; color:var(--muted2); margin-top:6px; font-family:var(--mono); padding:0 2px; }
+
+  .segwrap{ margin:14px 16px 0; }
+
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 16px; }
+  .icard{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .icard .k{ font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .icard .k .ic{ width:14px; height:14px; color:var(--gold-deep); }
+  .icard .v{ font-family:var(--display); font-weight:600; font-size:18px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .icard .v small{ font-size:11px; color:var(--muted); font-weight:500; }
+  .icard .v.green{ color:var(--green-deep); }
+
+  /* manager card */
+  .mgr{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:15px 16px; }
+  .mgr .lg{ width:48px; height:48px; border-radius:13px; background:var(--bg2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; font-family:var(--display); font-weight:700; font-size:15px; }
+  .mgr .nm{ font-family:var(--display); font-weight:600; font-size:14.5px; }
+  .mgr .s{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .mgr .ag{ display:inline-flex; align-items:center; gap:4px; color:var(--green-deep); font-weight:700; font-size:11px; margin-top:5px; }
+  .mgr .ag .ic{ width:13px; height:13px; }
+
+  /* allocation bars */
+  .alloc{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:6px 16px; }
+  .arow{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .arow:last-child{ border-bottom:none; }
+  .arow .nm{ font-size:13px; font-weight:600; width:108px; flex:0 0 auto; }
+  .arow .track{ flex:1; height:8px; border-radius:6px; background:var(--line2); overflow:hidden; }
+  .arow .track i{ display:block; height:100%; border-radius:6px; }
+  .arow .pc{ font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; width:38px; text-align:right; flex:0 0 auto; }
+
+  /* documents */
+  .docs{ margin:0 16px; display:flex; flex-direction:column; gap:9px; }
+  .doc{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 15px; cursor:pointer; }
+  .doc .ic0{ width:38px; height:38px; border-radius:11px; background:var(--bg2); color:var(--ink2); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .doc .t{ font-size:13.5px; font-weight:600; } .doc .s{ font-size:11px; color:var(--muted); margin-top:1px; }
+  .doc .ic.dl{ width:18px; height:18px; color:var(--muted2); margin-left:auto; }
+
+  /* dark disclaimer box */
+  .lockbox{ display:flex; gap:12px; align-items:flex-start; margin:16px 16px 0; background:#15140F; color:#fff; border-radius:16px; padding:15px 16px; }
+  .lockbox .ic{ width:20px; height:20px; color:var(--gold); flex:0 0 auto; margin-top:1px; }
+  .lockbox .tx{ font-size:12.5px; line-height:1.55; color:rgba(255,255,255,.82); } .lockbox .tx b{ color:#fff; }
+
+  .infobox{ display:flex; gap:12px; margin:16px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 16px; }
+  .infobox .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .infobox .tx{ font-size:12.5px; color:var(--ink2); line-height:1.55; } .infobox .tx b{ color:var(--ink); }
+
+  /* holdings row */
+  .hold{ margin:0 16px 10px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 15px; cursor:pointer; }
+  .hold .top{ display:flex; align-items:center; gap:12px; }
+  .hold .ic0{ width:40px; height:40px; border-radius:12px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .hold .ic0 .ic{ width:20px; height:20px; }
+  .hold .nm{ font-family:var(--display); font-weight:600; font-size:14.5px; }
+  .hold .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .hold .rt{ margin-left:auto; text-align:right; flex:0 0 auto; }
+  .hold .rt .a{ font-family:var(--display); font-weight:600; font-size:15.5px; font-variant-numeric:tabular-nums; }
+  .hold .rt .g{ font-size:11.5px; font-weight:700; color:var(--green-deep); font-variant-numeric:tabular-nums; }
+  .hold .qpbar{ display:flex; align-items:center; gap:10px; margin-top:11px; }
+  .hold .qpbar .track{ flex:1; height:6px; border-radius:6px; background:var(--line2); overflow:hidden; }
+  .hold .qpbar .track i{ display:block; height:100%; background:linear-gradient(90deg,var(--gold),#E6C658); border-radius:6px; }
+  .hold .qpbar .pc{ font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+  /* distribution event */
+  .distev{ margin:0 16px; border-radius:20px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .distev .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+  .distev .nm{ font-family:var(--display); font-weight:600; font-size:16px; margin-top:7px; }
+  .distev .big{ font-family:var(--display); font-weight:600; font-size:30px; margin-top:12px; color:var(--gold); font-variant-numeric:tabular-nums; }
+  .distev .qp{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .distev .qp .k{ font-size:10.5px; color:rgba(255,255,255,.55); }
+  .distev .qp .v{ font-weight:800; font-size:14px; margin-top:3px; } .distev .qp .v.gold{ color:var(--gold); }
+  .distev .qp .sep{ width:1px; background:rgba(255,255,255,.12); }
+
+  .toggle{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .toggle .ic0{ width:38px;height:38px;border-radius:11px;background:var(--gold-soft);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .toggle .t{ font-size:13px; font-weight:700; } .toggle .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; margin-left:auto; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+
+  .listcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .daylabel{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted2); padding:14px 18px 4px; }
+  .st{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+  .st-ok{ background:var(--green-soft); color:var(--green-deep); } .st-wait{ background:var(--gold-soft); color:var(--gold-deep); }
+
+  /* amount keypad */
+  .amtBig{ font-family:var(--display); font-weight:600; font-size:42px; text-align:center; font-variant-numeric:tabular-nums; }
+  .amtBig .cur{ font-size:20px; color:var(--gold-deep); }
+  .amtBig.zero{ color:var(--muted2); }
+  .qchips{ display:flex; gap:8px; margin:18px 16px 0; }
+  .qchips .q{ flex:1; text-align:center; background:var(--surface); border:1px solid var(--line2); border-radius:11px; padding:9px 0; font-size:13px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .qchips .q.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:6px 24px 2px; }
+  .key{ height:54px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:500; font-size:23px; color:var(--ink); border-radius:14px; cursor:pointer; user-select:none; }
+  .key:active{ background:var(--bg2); } .key .ic{ width:23px; height:23px; }
+
+  /* invest summary card */
+  .summary{ margin:14px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:4px 16px; }
+  .kv{ display:flex; justify-content:space-between; padding:11px 0; font-size:13px; }
+  .kv + .kv{ border-top:1px solid var(--line); }
+  .kv .k{ color:var(--muted); } .kv .v{ font-weight:700; font-variant-numeric:tabular-nums; } .kv .v.green{ color:var(--green-deep); }
+
+  /* ===== V2 : thématiques / comparateur / objectifs ===== */
+  .themestrip{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 16px; }
+  .tmini{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 8px; text-align:center; cursor:pointer; transition:.16s; }
+  .tmini:hover{ border-color:var(--line2); }
+  .tmini .ic0{ width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; }
+  .tmini .ic0 .ic{ width:20px; height:20px; }
+  .tmini .t{ font-size:11.5px; font-weight:600; }
+  .tmini .p{ font-size:11px; color:var(--green-deep); font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
+
+  .ctarow{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; }
+  .ctarow .ic0{ width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .ctarow .ic0 .ic{ width:21px; height:21px; }
+  .ctarow .t{ font-size:13.5px; font-weight:600; } .ctarow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .ctarow .chev{ width:20px; height:20px; color:var(--muted2); margin-left:auto; }
+
+  .tbig{ margin:0 16px 11px; border-radius:20px; padding:18px; cursor:pointer; position:relative; overflow:hidden; color:#fff; box-shadow:0 24px 44px -26px rgba(20,16,6,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .tbig .top{ display:flex; align-items:center; gap:12px; }
+  .tbig .ic0{ width:46px; height:46px; border-radius:13px; background:rgba(255,255,255,.09); color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .tbig .ic0 .ic{ width:23px; height:23px; }
+  .tbig .nm{ font-family:var(--display); font-weight:600; font-size:17px; }
+  .tbig .tag{ font-size:12px; color:rgba(255,255,255,.6); margin-top:2px; }
+  .tbig .arrow{ width:20px; height:20px; color:rgba(255,255,255,.5); flex:0 0 auto; }
+  .tbig .stats{ display:flex; gap:16px; margin-top:15px; padding-top:13px; border-top:1px solid rgba(255,255,255,.1); }
+  .tbig .stats .k{ font-size:10px; color:rgba(255,255,255,.55); }
+  .tbig .stats .v{ font-weight:800; font-size:14px; margin-top:2px; font-variant-numeric:tabular-nums; }
+
+  .whycard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; font-size:13px; color:var(--ink2); line-height:1.55; } .whycard b{ color:var(--ink); }
+
+  .cmpsel{ display:flex; gap:7px; flex-wrap:wrap; margin:0 16px; }
+  .cchip{ font-size:12px; font-weight:600; color:var(--ink2); background:var(--surface); border:1.5px solid var(--line); border-radius:30px; padding:8px 13px; cursor:pointer; }
+  .cchip.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .cchip .x{ font-size:10px; opacity:.7; margin-left:3px; }
+  .cmptable{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .cmprow{ display:grid; align-items:center; }
+  .cmprow + .cmprow{ border-top:1px solid var(--line); }
+  .cmprow .lab{ font-size:10px; color:var(--muted); font-family:var(--mono); letter-spacing:.04em; text-transform:uppercase; padding:11px 10px; }
+  .cmprow .cell{ padding:11px 6px; text-align:center; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; border-left:1px solid var(--line); line-height:1.25; }
+  .cmprow.hdr{ background:var(--surface2); }
+  .cmprow.hdr .cell{ font-family:var(--display); font-size:12.5px; color:var(--ink); }
+  .cmprow .cell.best{ color:var(--green-deep); }
+
+  .goalpick{ margin:0 16px; display:flex; flex-direction:column; gap:9px; }
+  .goalrow{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:13px 15px; cursor:pointer; }
+  .goalrow.on{ border-color:var(--ink); box-shadow:0 8px 18px -12px rgba(20,16,6,.3); }
+  .goalrow .ic0{ width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .goalrow .ic0 .ic{ width:20px; height:20px; }
+  .goalrow .nm{ font-size:13.5px; font-weight:600; } .goalrow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .goalrow .rd{ width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);margin-left:auto;flex:0 0 auto;position:relative; }
+  .goalrow.on .rd{ border-color:var(--ink); } .goalrow.on .rd::after{ content:'';position:absolute;inset:3px;border-radius:50%;background:var(--ink); }
+  .probcard{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; }
+
+  /* receipt / confirmation */
+  .okwrap{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 26px 0; }
+  .okc{ width:78px; height:78px; border-radius:50%; background:var(--green-soft); color:var(--green-deep); display:flex; align-items:center; justify-content:center; }
+  .okc .ic{ width:40px; height:40px; }
+  .okwrap h2{ font-size:22px; font-weight:600; margin-top:16px; }
+  .okwrap .sub{ font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .okamt{ font-family:var(--display); font-weight:600; font-size:36px; margin-top:14px; font-variant-numeric:tabular-nums; }
+  .rcard{ margin:18px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 18px; }
+  .rcard .rkv{ display:flex; justify-content:space-between; padding:12px 0; font-size:13.5px; }
+  .rcard .rkv + .rkv{ border-top:1px solid var(--line); }
+  .rcard .rkv .k{ color:var(--muted); } .rcard .rkv .v{ font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+  .rcard .rkv .v.gold{ color:var(--gold-deep); }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 12 <b>● Investir</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Des fonds professionnels, depuis votre wallet</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="chart"></span>Découvrir</div>
+      <div class="chips"><div class="chip" data-go="home">Accueil Investir</div><div class="chip" data-go="catalogue">Catalogue des fonds</div><div class="chip" data-go="detail">Détail d'un fonds</div><div class="chip" data-go="invest">Investir</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="wallet"></span>Mon argent</div>
+      <div class="chips"><div class="chip" data-go="portfolio">Mon portefeuille</div><div class="chip" data-go="perf">Performances</div><div class="chip" data-go="distrib">Distribution</div><div class="chip" data-go="withdraw">Retrait</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="grid"></span>Aller plus loin</div>
+      <div class="chips"><div class="chip" data-go="thematiques">Thématiques</div><div class="chip" data-go="compare">Comparateur</div><div class="chip" data-go="goals">Objectifs · Coffres</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL INVESTIR ============ -->
+        <div class="view on" id="home" data-screen-label="Accueil Investir">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:19px; margin-left:6px;">Investir</span>
+            <div class="bk tap" data-toast="Centre d'aide · Investir" style="margin-left:auto;"><span class="ic" data-ic="info" style="width:19px;height:19px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">VALEUR DE MON PORTEFEUILLE</div>
+              <div class="big">1 250 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Investi</div><div class="v">1 100 000</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Plus-value</div><div class="v gold">+150 000</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Performance</div><div class="v green">+13,6%</div></div>
+              </div>
+            </div>
+
+            <div class="acts">
+              <div class="act primary tap" data-go="catalogue"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div class="t">Investir</div></div>
+              <div class="act gold tap" data-go="portfolio"><div class="ic0"><span class="ic" data-ic="wallet"></span></div><div class="t">Portefeuille</div></div>
+              <div class="act green tap" data-go="perf"><div class="ic0"><span class="ic" data-ic="arrow-up-right"></span></div><div class="t">Performances</div></div>
+            </div>
+
+            <div class="sectlabel">Mes investissements <span class="more" data-go="portfolio">Tout voir</span></div>
+            <div class="hold tap" data-fund="equilibre">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="gauge"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Équilibre</div><div class="s">Investi 500 000 · part 45,9%</div></div>
+                <div class="rt"><div class="a">574 000</div><div class="g">+14,8%</div></div>
+              </div>
+            </div>
+            <div class="hold tap" data-fund="immo">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="building"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Immo CEMAC</div><div class="s">Investi 400 000 · part 36,1%</div></div>
+                <div class="rt"><div class="a">451 000</div><div class="g">+12,8%</div></div>
+              </div>
+            </div>
+            <div class="hold tap" data-fund="prudence">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="shield"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Prudence</div><div class="s">Investi 200 000 · part 18,0%</div></div>
+                <div class="rt"><div class="a">225 000</div><div class="g">+12,5%</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Opportunités du moment <span class="more" data-go="catalogue">Catalogue</span></div>
+            <div class="fund tap" data-fund="croissance">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="chart"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Croissance</div><div class="mg">Gestionnaire partenaire · actions</div></div>
+                <div class="perf"><div class="p">+14,3%</div><div class="l">/ an</div></div>
+              </div>
+              <div class="foot">
+                <span class="risk r5"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Dynamique</span></span>
+                <div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">100 000 F</span></div>
+              </div>
+            </div>
+            <div class="fund tap" data-fund="impact">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="users"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Impact PME</div><div class="mg">Gestionnaire partenaire · capital-invest.</div></div>
+                <div class="perf"><div class="p">+11,2%</div><div class="l">/ an</div></div>
+              </div>
+              <div class="foot">
+                <span class="risk r4"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Élevé</span></span>
+                <div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">50 000 F</span></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Explorer par thème <span class="more" data-go="thematiques">Tout voir</span></div>
+            <div class="themestrip">
+              <div class="tmini tap" data-theme="impact"><div class="ic0" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="users"></span></div><div class="t">À impact</div><div class="p">+10,4%</div></div>
+              <div class="tmini tap" data-theme="immo"><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="building"></span></div><div class="t">Immobilier</div><div class="p">+8,8%</div></div>
+              <div class="tmini tap" data-theme="infra"><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="bolt"></span></div><div class="t">Infrastructures</div><div class="p">+10,1%</div></div>
+            </div>
+
+            <div class="sectlabel">Donner un but à mon épargne</div>
+            <div class="ctarow tap" data-go="goals"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div style="flex:1;"><div class="t">Lier un placement à un Coffre</div><div class="s">Un objectif, un fonds adapté, un plan mensuel</div></div><span class="ic chev" data-ic="chevron-right"></span></div>
+
+            <div class="infobox">
+              <span class="ic" data-ic="shield"></span>
+              <div class="tx">Vous n'investissez pas en bourse vous-même. GODE agit comme <b>plateforme de souscription, de suivi et de distribution</b> : vos fonds sont confiés à des <b>gestionnaires partenaires agréés</b>, GODE assurant la transparence et le versement des gains.</div>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ CATALOGUE DES FONDS ============ -->
+        <div class="view" id="catalogue" data-screen-label="Catalogue des fonds">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Catalogue des fonds</h4><div class="sub">6 fonds gérés par des partenaires</div></div><div class="bk tap" data-toast="Trier par risque, performance…"><span class="ic" data-ic="sliders" style="width:19px;height:19px"></span></div></div>
+          <div class="vbody">
+            <div class="segwrap"><div class="seg" id="catSeg"><div class="on" data-cat="all">Tous</div><div data-cat="prudent">Prudent</div><div data-cat="modere">Modéré</div><div data-cat="dynamique">Dynamique</div></div></div>
+            <div style="height:12px;"></div>
+            <div class="ctarow tap" data-go="compare"><div class="ic0"><span class="ic" data-ic="sliders"></span></div><div style="flex:1;"><div class="t">Comparer les fonds</div><div class="s">2 ou 3 fonds côte à côte</div></div><span class="ic chev" data-ic="chevron-right"></span></div>
+            <div style="height:10px;"></div>
+
+            <div class="fund tap" data-fund="treso" data-risk="prudent">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="wallet"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Trésor</div><div class="mg">Gestionnaire partenaire · monétaire</div></div><div class="perf"><div class="p">+3,6%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r1"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Très faible</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">&lt; 1 an</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">10 000 F</span></div></div>
+            </div>
+            <div class="fund tap" data-fund="prudence" data-risk="prudent">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Prudence</div><div class="mg">Gestionnaire partenaire · obligataire</div></div><div class="perf"><div class="p">+5,4%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r2"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Faible</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">1–2 ans</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">25 000 F</span></div></div>
+            </div>
+            <div class="fund tap" data-fund="equilibre" data-risk="modere">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="gauge"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Équilibre</div><div class="mg">Gestionnaire partenaire · diversifié</div></div><div class="perf"><div class="p">+8,6%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r3"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Modéré</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">3 ans</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">50 000 F</span></div></div>
+            </div>
+            <div class="fund tap" data-fund="immo" data-risk="modere">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="building"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Immo CEMAC</div><div class="mg">Gestionnaire partenaire · immobilier</div></div><div class="perf"><div class="p">+9,1%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r3"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Modéré</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">4 ans</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">75 000 F</span></div></div>
+            </div>
+            <div class="fund tap" data-fund="impact" data-risk="dynamique">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="users"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Impact PME</div><div class="mg">Gestionnaire partenaire · capital-invest.</div></div><div class="perf"><div class="p">+11,2%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r4"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Élevé</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">3–5 ans</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">50 000 F</span></div></div>
+            </div>
+            <div class="fund tap" data-fund="croissance" data-risk="dynamique">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div style="flex:1; min-width:0;"><div class="nm">GODE Croissance</div><div class="mg">Gestionnaire partenaire · actions</div></div><div class="perf"><div class="p">+14,3%</div><div class="l">/ an</div></div></div>
+              <div class="foot"><span class="risk r5"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">Dynamique</span></span><div class="cell"><span class="ck">Horizon</span><span class="cv">5 ans +</span></div><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">100 000 F</span></div></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ DÉTAIL D'UN FONDS ============ -->
+        <div class="view" id="detail" data-screen-label="Détail d'un fonds">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="catalogue"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="dName">GODE Équilibre</h4><div class="sub" id="dMgrSub">Gestionnaire partenaire · diversifié</div></div><div class="bk tap" data-toast="Fonds ajouté à vos favoris ✓"><span class="ic" data-ic="bookmark" style="width:19px;height:19px"></span></div></div>
+          <div class="vbody">
+            <div class="dhero">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="gauge" id="dIcon"></span></div><div><div class="nm" id="dHName">GODE Équilibre</div><div class="mg" id="dHMgr">Géré par un gestionnaire partenaire</div></div></div>
+              <div class="perfrow"><div class="b" id="dPerf">+8,6%</div><div class="u">performance annualisée · 3 ans</div></div>
+              <div class="metarow">
+                <div style="flex:1;"><div class="k">Niveau de risque</div><div class="v" id="dRiskTxt">Modéré · 3/5</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Horizon</div><div class="v" id="dHorizon">3 ans</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Dès</div><div class="v" id="dMin">50 000 F</div></div>
+              </div>
+            </div>
+
+            <div class="twocta">
+              <button class="btn btn-ink tap" data-go="invest"><span class="ic" data-ic="plus"></span>Investir</button>
+              <button class="btn btn-out tap" data-toast="Simulation d'investissement"><span class="ic" data-ic="gauge"></span>Simuler</button>
+            </div>
+
+            <div class="sectlabel">Performance historique</div>
+            <div class="segwrap" style="margin-top:0;"><div class="seg" id="dPerfSeg"><div data-p="1a">1 an</div><div class="on" data-p="3a">3 ans</div><div data-p="5a">5 ans</div></div></div>
+            <div class="linewrap" style="margin-top:12px;"><div class="lc" id="dChart"></div><div class="lx" id="dChartX"></div></div>
+            <div style="margin:9px 22px 0; font-size:11.5px; color:var(--muted);">Performances illustratives à des fins de démonstration — les performances passées ne préjugent pas des performances futures.</div>
+
+            <div class="sectlabel">Caractéristiques</div>
+            <div class="infogrid">
+              <div class="icard"><div class="k"><span class="ic" data-ic="gauge"></span>Niveau de risque</div><div class="v" id="iRisk">Modéré</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="clock"></span>Horizon conseillé</div><div class="v" id="iHorizon">3 <small>ans</small></div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="plus"></span>Montant minimum</div><div class="v" id="iMin">50 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="chart"></span>Encours du fonds</div><div class="v" id="iAum">12,4 <small>Md</small></div></div>
+            </div>
+
+            <div class="sectlabel">Gestionnaire partenaire</div>
+            <div class="mgr">
+              <div class="lg" id="mLogo"><span class="ic" data-ic="shield" style="width:22px;height:22px"></span></div>
+              <div style="flex:1; min-width:0;"><div class="nm" id="mName">Gestionnaire partenaire agréé</div><div class="s" id="mDesc">Société de gestion agréée, sélectionnée par GODE · gestion diversifiée</div><span class="ag"><span class="ic" data-ic="check-circle"></span>Partenaire agréé GODE</span></div>
+            </div>
+
+            <div class="sectlabel">Composition du fonds</div>
+            <div class="alloc" id="dAlloc"></div>
+
+            <div class="sectlabel">Documents d'information</div>
+            <div class="docs">
+              <div class="doc tap" data-toast="Téléchargement · DICI"><div class="ic0"><span class="ic" data-ic="receipt"></span></div><div style="flex:1;"><div class="t">Document d'information clé (DICI)</div><div class="s">PDF · 2 pages · risques & frais</div></div><span class="ic dl" data-ic="download"></span></div>
+              <div class="doc tap" data-toast="Téléchargement · Rapport annuel"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div style="flex:1;"><div class="t">Rapport annuel 2025</div><div class="s">PDF · performances & composition</div></div><span class="ic dl" data-ic="download"></span></div>
+              <div class="doc tap" data-toast="Téléchargement · Règlement"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div style="flex:1;"><div class="t">Règlement du fonds</div><div class="s">PDF · cadre juridique & gestion</div></div><span class="ic dl" data-ic="download"></span></div>
+            </div>
+
+            <div class="lockbox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Investissement géré par un <b>partenaire professionnel</b> selon la stratégie du fonds. Le <b>capital n'est pas garanti</b> ; la valeur peut varier à la hausse comme à la baisse.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-go="invest"><span class="ic" data-ic="plus"></span>Investir dans ce fonds</button>
+          </div>
+        </div>
+
+        <!-- ============ INVESTIR ============ -->
+        <div class="view" id="invest" data-screen-label="Investir">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="detail"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Investir</h4><div class="sub" id="invSub">GODE Équilibre · dès 50 000 F</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:16px 24px 0;">
+              <div class="amtBig zero" id="invDisp">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;" id="invInfo">Depuis votre solde GODE · 285 000 FCFA disponibles</div>
+            </div>
+            <div class="qchips"><div class="q" data-invq="50000">50 000</div><div class="q" data-invq="100000">100 000</div><div class="q" data-invq="250000">250 000</div></div>
+            <div class="keys" data-pad="inv">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+            <div class="summary" id="invSummary" style="display:none;">
+              <div class="kv"><span class="k">Montant investi</span><span class="v" id="sumAmt">0 FCFA</span></div>
+              <div class="kv"><span class="k">Frais GODE (1,5%)</span><span class="v" id="sumFee">0 FCFA</span></div>
+              <div class="kv"><span class="k">Total débité du wallet</span><span class="v" id="sumTotal">0 FCFA</span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="invBtn" disabled>Investir</button>
+            <div class="hint">Frais d'entrée GODE <b>1,5%</b> · part attribuée à la prochaine valorisation.</div>
+          </div>
+        </div>
+
+        <!-- ============ MON PORTEFEUILLE ============ -->
+        <div class="view" id="portfolio" data-screen-label="Mon portefeuille">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Mon portefeuille</h4><div class="sub">3 fonds · valeur au 9 juin</div></div></div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">VALEUR TOTALE</div>
+              <div class="big">1 250 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Investi</div><div class="v">1 100 000</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Plus-value</div><div class="v gold">+150 000</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Gains distribués</div><div class="v green">+38 000</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Répartition</div>
+            <div class="hold" data-fund="equilibre" style="cursor:default;">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="gauge"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Équilibre</div><div class="s">Investi 500 000 FCFA</div></div>
+                <div class="rt"><div class="a">574 000</div><div class="g">+14,8%</div></div>
+              </div>
+              <div class="qpbar"><div class="track"><i style="width:45.9%"></i></div><span class="pc">45,9% du portefeuille</span></div>
+            </div>
+            <div class="hold" data-fund="immo" style="cursor:default;">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="building"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Immo CEMAC</div><div class="s">Investi 400 000 FCFA</div></div>
+                <div class="rt"><div class="a">451 000</div><div class="g">+12,8%</div></div>
+              </div>
+              <div class="qpbar"><div class="track"><i style="width:36.1%"></i></div><span class="pc">36,1% du portefeuille</span></div>
+            </div>
+            <div class="hold" data-fund="prudence" style="cursor:default;">
+              <div class="top">
+                <div class="ic0"><span class="ic" data-ic="shield"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">GODE Prudence</div><div class="s">Investi 200 000 FCFA</div></div>
+                <div class="rt"><div class="a">225 000</div><div class="g">+12,5%</div></div>
+              </div>
+              <div class="qpbar"><div class="track"><i style="width:18%"></i></div><span class="pc">18,0% du portefeuille</span></div>
+            </div>
+
+            <div class="twocta" style="margin-top:6px;">
+              <button class="btn btn-ink tap" data-go="catalogue"><span class="ic" data-ic="plus"></span>Investir plus</button>
+              <button class="btn btn-out tap" data-go="withdraw"><span class="ic" data-ic="withdraw"></span>Retirer</button>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ PERFORMANCES ============ -->
+        <div class="view" id="perf" data-screen-label="Performances">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Performances</h4><div class="sub">Évolution de mon portefeuille</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:14px 24px 0;">
+              <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; color:var(--muted);">PLUS-VALUE TOTALE</div>
+              <div style="font-family:var(--display); font-weight:600; font-size:34px; color:var(--green-deep); margin-top:6px; font-variant-numeric:tabular-nums;">+150 000 <span style="font-size:16px; color:var(--muted);">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--green-deep); font-weight:700; margin-top:3px;" id="perfDelta">+13,6% depuis l'origine</div>
+            </div>
+            <div class="segwrap"><div class="seg" id="perfSeg"><div data-pp="6m">6 mois</div><div class="on" data-pp="1a">1 an</div><div data-pp="max">Max</div></div></div>
+            <div class="linewrap" style="margin-top:12px;"><div class="lc" id="pChart"></div><div class="lx" id="pChartX"></div></div>
+            <div style="margin:9px 22px 0; font-size:11.5px; color:var(--muted);">Données illustratives à des fins de démonstration.</div>
+
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="arrow-up-right"></span>Perf. annualisée</div><div class="v green">+11,8%</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="gift"></span>Gains distribués</div><div class="v green">+38 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="chart"></span>Meilleur fonds</div><div class="v">Équilibre</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="clock"></span>Depuis</div><div class="v">14 <small>mois</small></div></div>
+            </div>
+
+            <div class="sectlabel">Performance par fonds</div>
+            <div class="alloc">
+              <div class="arow"><span class="nm">Équilibre</span><div class="track"><i style="width:100%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div><span class="pc" style="color:var(--green-deep)">+14,8%</span></div>
+              <div class="arow"><span class="nm">Immo CEMAC</span><div class="track"><i style="width:86%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div><span class="pc" style="color:var(--green-deep)">+12,8%</span></div>
+              <div class="arow"><span class="nm">Prudence</span><div class="track"><i style="width:84%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div><span class="pc" style="color:var(--green-deep)">+12,5%</span></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ DISTRIBUTION DES GAINS ============ -->
+        <div class="view" id="distrib" data-screen-label="Distribution des gains">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Distribution des gains</h4><div class="sub">Redistribués selon votre quote-part</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Dernière distribution</div>
+            <div class="distev">
+              <div class="lab">GODE ÉQUILIBRE · TRIMESTRE T2 2026</div>
+              <div class="nm">Votre part des gains</div>
+              <div class="big">+24 500 FCFA</div>
+              <div class="qp">
+                <div style="flex:1;"><div class="k">Gains du fonds</div><div class="v">5 340 000</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Votre quote-part</div><div class="v gold">0,459%</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Versé le</div><div class="v">5 juin</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Réinvestissement</div>
+            <div class="toggle">
+              <div class="ic0"><span class="ic" data-ic="repeat"></span></div>
+              <div style="flex:1;"><div class="t">Réinvestir automatiquement mes gains</div><div class="s">Vos distributions rachètent des parts du fonds</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+
+            <div class="sectlabel">Historique des distributions</div>
+            <div class="listcard">
+              <div class="row"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="gift"></span></div><div><div class="t">GODE Équilibre · T2 2026</div><div class="s">5 juin · réinvesti</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+24 500</div><span class="st st-ok">Reçu</span></div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="gift"></span></div><div><div class="t">GODE Immo CEMAC · T2 2026</div><div class="s">3 juin · versé au wallet</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+9 200</div><span class="st st-ok">Reçu</span></div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="gift"></span></div><div><div class="t">GODE Prudence · T2 2026</div><div class="s">1 juin · réinvesti</div></div><div style="text-align:right; margin-left:auto;"><div class="amt pos">+4 300</div><span class="st st-ok">Reçu</span></div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--gold-soft); color:var(--gold-deep)"><span class="ic" data-ic="clock"></span></div><div><div class="t">GODE Équilibre · T3 2026</div><div class="s">Prévue 5 sept.</div></div><div style="text-align:right; margin-left:auto;"><div class="amt" style="color:var(--muted)">~26 000</div><span class="st st-wait">À venir</span></div></div>
+            </div>
+
+            <div class="infobox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Les gains réalisés par le fonds sont <b>redistribués au prorata de votre quote-part</b>. GODE assure le calcul, la transparence et le versement — au wallet ou en réinvestissement.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ RETRAIT ============ -->
+        <div class="view" id="withdraw" data-screen-label="Retrait">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="portfolio"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Retrait</h4><div class="sub">GODE Équilibre · 574 000 F disponibles</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:16px 24px 0;">
+              <div class="amtBig zero" id="wDisp">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;" id="wInfo">Vers votre solde GODE · valeur disponible 574 000 FCFA</div>
+            </div>
+            <div class="qchips"><div class="q" data-wq="100000">100 000</div><div class="q" data-wq="250000">250 000</div><div class="q" data-wq="all">Tout</div></div>
+            <div class="keys" data-pad="w">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+            <div class="lockbox" style="margin-top:14px;">
+              <span class="ic" data-ic="clock"></span>
+              <div class="tx">Le retrait déclenche la <b>cession de parts</b> par le gestionnaire. Les fonds arrivent sur votre wallet sous <b>3 jours ouvrés</b>, à la valeur de rachat du jour.</div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="wBtn" disabled>Demander le retrait</button>
+            <div class="hint">Frais GODE de <b>1,5%</b> appliqués au retrait, comme tout mouvement sur la plateforme.</div>
+          </div>
+        </div>
+
+        <!-- ============ THÉMATIQUES (hub) ============ -->
+        <div class="view" id="thematiques" data-screen-label="Thématiques">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Investir par thème</h4><div class="sub">Donner du sens à votre épargne</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Thèmes disponibles</div>
+            <div class="tbig tap" data-theme="impact" style="background:radial-gradient(120% 90% at 88% -12%, rgba(31,169,113,.36), transparent 50%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="users"></span></div><div style="flex:1; min-width:0;"><div class="nm">À impact</div><div class="tag">PME, agriculture & inclusion</div></div><span class="ic arrow" data-ic="chevron-right"></span></div>
+              <div class="stats"><div><div class="k">Perf. moy.</div><div class="v" style="color:#5FD3A0">+10,4%</div></div><div><div class="k">Fonds</div><div class="v">2</div></div><div><div class="k">Dès</div><div class="v">50 000 F</div></div></div>
+            </div>
+            <div class="tbig tap" data-theme="immo" style="background:radial-gradient(120% 90% at 88% -12%, rgba(212,175,55,.36), transparent 50%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="building"></span></div><div style="flex:1; min-width:0;"><div class="nm">Pierre & immobilier</div><div class="tag">Bureaux & résidentiel locatif</div></div><span class="ic arrow" data-ic="chevron-right"></span></div>
+              <div class="stats"><div><div class="k">Perf. moy.</div><div class="v" style="color:var(--gold)">+8,8%</div></div><div><div class="k">Fonds</div><div class="v">2</div></div><div><div class="k">Dès</div><div class="v">60 000 F</div></div></div>
+            </div>
+            <div class="tbig tap" data-theme="infra" style="background:radial-gradient(120% 90% at 88% -12%, rgba(126,155,184,.42), transparent 50%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);">
+              <div class="top"><div class="ic0"><span class="ic" data-ic="bolt"></span></div><div style="flex:1; min-width:0;"><div class="nm">Infrastructures</div><div class="tag">Énergie, routes & télécoms</div></div><span class="ic arrow" data-ic="chevron-right"></span></div>
+              <div class="stats"><div><div class="k">Perf. moy.</div><div class="v" style="color:#9DBBD8">+10,1%</div></div><div><div class="k">Fonds</div><div class="v">2</div></div><div><div class="k">Dès</div><div class="v">75 000 F</div></div></div>
+            </div>
+            <div class="infobox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Chaque thème regroupe des fonds gérés par des <b>partenaires professionnels</b>. <b>Performances illustratives</b> — le capital n'est pas garanti.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ THÈME (dynamique) ============ -->
+        <div class="view" id="theme" data-screen-label="Thème">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="thematiques"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="thName">À impact</h4><div class="sub" id="thSub">Donner du sens à votre épargne</div></div></div>
+          <div class="vbody">
+            <div class="dhero" id="thHero" style="background:radial-gradient(120% 90% at 88% -10%, var(--accentglow,rgba(31,169,113,.34)), transparent 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08);">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="users" id="thIcon"></span></div><div style="min-width:0;"><div class="nm" id="thHName">À impact</div><div class="mg" id="thTag">PME, agriculture & inclusion</div></div></div>
+              <div class="perfrow"><div class="b" id="thPerf">+10,4%</div><div class="u">performance moyenne · illustrative</div></div>
+              <div class="metarow">
+                <div style="flex:1;"><div class="k">Fonds</div><div class="v" id="thFundsN">2</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Encours</div><div class="v" id="thAum">11,0 Md</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Horizon</div><div class="v" id="thHorizon">3–5 ans</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Pourquoi ce thème</div>
+            <div class="whycard" id="thWhy">—</div>
+
+            <div id="thImpactWrap">
+              <div class="sectlabel">Impact mesuré <span style="margin-left:auto; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:11px; color:var(--muted2);">illustratif</span></div>
+              <div class="infogrid" id="thImpact"></div>
+            </div>
+
+            <div class="sectlabel">Fonds de ce thème</div>
+            <div id="thFunds"></div>
+
+            <div class="lockbox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Investissements gérés par des <b>partenaires professionnels</b> selon la stratégie de chaque fonds. Capital non garanti ; chiffres illustratifs.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-out tap" data-go="catalogue"><span class="ic" data-ic="grid"></span>Voir tout le catalogue</button>
+          </div>
+        </div>
+
+        <!-- ============ COMPARATEUR ============ -->
+        <div class="view" id="compare" data-screen-label="Comparateur">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="catalogue"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Comparateur de fonds</h4><div class="sub">Jusqu'à 3 fonds côte à côte</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Choisir les fonds</div>
+            <div class="cmpsel" id="cmpSel"></div>
+            <div class="sectlabel">Comparaison</div>
+            <div class="cmptable" id="cmpTable"></div>
+            <div style="margin:10px 22px 0; font-size:11.5px; color:var(--muted);">Surligné en <b style="color:var(--green-deep)">vert</b> : la valeur la plus favorable par ligne. Chiffres illustratifs.</div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ OBJECTIFS · COFFRES ============ -->
+        <div class="view" id="goals" data-screen-label="Objectifs · Coffres">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Objectifs d'investissement</h4><div class="sub">Liés à vos Coffres GODE</div></div></div>
+          <div class="vbody">
+            <div class="infobox" style="margin-top:14px;">
+              <span class="ic" data-ic="shield"></span>
+              <div class="tx">Reliez un placement à un <b>objectif Coffre GODE</b>. GODE propose un fonds adapté à votre horizon et estime le <b>versement mensuel</b> pour l'atteindre.</div>
+            </div>
+
+            <div class="sectlabel">Choisir un objectif (Coffre)</div>
+            <div class="goalpick" id="goalPick">
+              <div class="goalrow on" data-goal="rentree"><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="shield"></span></div><div style="flex:1; min-width:0;"><div class="nm">Rentrée scolaire</div><div class="s">160 000 / 200 000 · sept. 2026</div></div><div class="rd"></div></div>
+              <div class="goalrow" data-goal="maison"><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="home"></span></div><div style="flex:1; min-width:0;"><div class="nm">Projet maison</div><div class="s">145 000 / 3 000 000 · long terme</div></div><div class="rd"></div></div>
+              <div class="goalrow" data-goal="vacances"><div class="ic0" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="send"></span></div><div style="flex:1; min-width:0;"><div class="nm">Vacances en famille</div><div class="s">80 000 / 400 000 · coffre collectif</div></div><div class="rd"></div></div>
+            </div>
+
+            <div class="sectlabel">Plan d'investissement suggéré</div>
+            <div class="dhero">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="shield" id="glIcon"></span></div><div style="min-width:0;"><div class="nm" id="glName">Rentrée scolaire</div><div class="mg" id="glTag">Objectif · sept. 2026</div></div></div>
+              <div class="perfrow"><div class="b" id="glTarget" style="color:#fff">200 000 <small style="font-size:17px;color:var(--gold)">FCFA</small></div><div class="u">objectif à viser</div></div>
+              <div class="metarow">
+                <div style="flex:1;"><div class="k">Fonds suggéré</div><div class="v" id="glFund">GODE Prudence</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">Horizon</div><div class="v" id="glHorizon">3 mois</div></div>
+                <div class="sep"></div>
+                <div style="flex:1;"><div class="k">/ mois</div><div class="v" id="glMonthly">14 000</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Pourquoi ce fonds</div>
+            <div class="whycard" id="glWhy">—</div>
+
+            <div class="sectlabel">Probabilité d'atteinte</div>
+            <div class="probcard">
+              <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:13px; color:var(--muted);">Atteindre l'objectif à l'horizon</span><span style="font-family:var(--display); font-weight:600; font-size:18px; color:var(--green-deep);" id="glProb">92%</span></div>
+              <div class="meter" style="margin-top:11px;"><i id="glProbBar" style="width:92%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:9px;" id="glProbTx">Objectif très atteignable avec ce versement mensuel.</div>
+            </div>
+
+            <div class="sectlabel">Automatiser</div>
+            <div class="toggle">
+              <div class="ic0"><span class="ic" data-ic="repeat"></span></div>
+              <div style="flex:1;"><div class="t">Investir automatiquement chaque mois</div><div class="s">Le versement part de votre solde GODE</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-go="home" data-toast="Plan d'investissement lancé ✓"><span class="ic" data-ic="shield"></span>Lancer le plan</button>
+            <div class="hint">Vous gardez la main : modifiable ou interrompable à tout moment.</div>
+          </div>
+        </div>
+
+        <!-- ============ CONFIRMATION / REÇU ============ -->
+        <div class="view" id="invconfirm" data-screen-label="Confirmation investissement">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;"><div style="flex:1;"></div><div class="bk tap" data-go="home"><span class="ic" data-ic="x" style="width:20px;height:20px"></span></div></div>
+          <div class="vbody">
+            <div class="okwrap">
+              <div class="okc"><span class="ic" data-ic="check-circle"></span></div>
+              <h2>Investissement confirmé</h2>
+              <div class="sub" id="icSub">Votre ordre a bien été enregistré</div>
+              <div class="okamt" id="icAmt">0 <span style="font-size:18px;color:var(--gold-deep)">FCFA</span></div>
+            </div>
+            <div class="rcard">
+              <div class="rkv"><span class="k">Fonds</span><span class="v" id="icFund">GODE Équilibre</span></div>
+              <div class="rkv"><span class="k">Montant investi</span><span class="v" id="icInvested">0 FCFA</span></div>
+              <div class="rkv"><span class="k">Frais GODE (1,5%)</span><span class="v" id="icFee">0 FCFA</span></div>
+              <div class="rkv"><span class="k">Total débité du wallet</span><span class="v gold" id="icTotal">0 FCFA</span></div>
+              <div class="rkv"><span class="k">Part attribuée</span><span class="v">à la prochaine valorisation</span></div>
+              <div class="rkv"><span class="k">Référence</span><span class="v mono" id="icRef" style="font-weight:600">INV-000000</span></div>
+              <div class="rkv"><span class="k">Date</span><span class="v">9 juin 2026 · 10:09</span></div>
+            </div>
+            <div class="infobox">
+              <span class="ic" data-ic="info"></span>
+              <div class="tx">Votre part sera attribuée à la <b>prochaine valorisation du fonds (J+1)</b> par le gestionnaire partenaire. Suivez sa valeur dans <b>Mon portefeuille</b>.</div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="portfolio"><span class="ic" data-ic="wallet"></span>Voir mon portefeuille</button>
+            <button class="btn btn-out tap" data-go="home" style="margin-top:9px;">Terminer</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Investir, en toute simplicité.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="chart"></span><div><b>Principe</b> : l'utilisateur n'investit pas en bourse lui-même. Il place dans des <b>fonds gérés par des partenaires professionnels</b> sélectionnés par GODE, depuis son wallet.</div></div>
+        <div class="li"><span class="ic" data-ic="grid"></span><div><b>Catalogue & détail</b> : niveau de risque, horizon, montant minimum, performance historique, gestionnaire partenaire et documents d'information.</div></div>
+        <div class="li"><span class="ic" data-ic="wallet"></span><div><b>Portefeuille</b> : valeur actuelle, plus-value, quote-part par fonds, et suivi des performances dans l'app.</div></div>
+        <div class="li"><span class="ic" data-ic="gift"></span><div><b>Distribution</b> : les gains du fonds sont redistribués <b>au prorata de la quote-part</b> — versés au wallet ou réinvestis automatiquement.</div></div>
+        <div class="li"><span class="ic" data-ic="grid"></span><div><b>Thématiques</b> : à impact, immobilier, infrastructures. <b>Comparateur</b> de fonds côte à côte, et <b>objectifs</b> d'investissement liés à vos <b>Coffres GODE</b>.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>GODE</b> assure la transparence, le suivi et la distribution. Le capital n'est pas garanti ; gestionnaires partenaires génériques, performances illustratives.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+
+  const FUNDS={
+    treso:{nm:'GODE Trésor',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · monétaire',ic:'wallet',perf:'+3,6%',riskN:1,riskL:'Très faible',horizon:'< 1 an',horizonV:'< 1 <small>an</small>',min:10000,aum:'4,2 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · spécialité monétaire',alloc:[['Monétaire',80,'#15140F'],['Obligations courtes',20,'#C49A28']]},
+    prudence:{nm:'GODE Prudence',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · obligataire',ic:'shield',perf:'+5,4%',riskN:2,riskL:'Faible',horizon:'1–2 ans',horizonV:'1–2 <small>ans</small>',min:25000,aum:'18,7 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · spécialité obligataire',alloc:[['Obligations',65,'#15140F'],['Monétaire',25,'#C49A28'],['Actions',10,'#8B8779']]},
+    equilibre:{nm:'GODE Équilibre',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · diversifié',ic:'gauge',perf:'+8,6%',riskN:3,riskL:'Modéré',horizon:'3 ans',horizonV:'3 <small>ans</small>',min:50000,aum:'12,4 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · gestion diversifiée',alloc:[['Actions',45,'#15140F'],['Obligations',40,'#C49A28'],['Monétaire',15,'#8B8779']]},
+    immo:{nm:'GODE Immo CEMAC',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · immobilier',ic:'building',perf:'+9,1%',riskN:3,riskL:'Modéré',horizon:'4 ans',horizonV:'4 <small>ans</small>',min:75000,aum:'9,8 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · spécialité immobilière',alloc:[['Immobilier bureaux',55,'#15140F'],['Immobilier résidentiel',30,'#C49A28'],['Liquidités',15,'#8B8779']]},
+    impact:{nm:'GODE Impact PME',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · capital-invest.',ic:'users',perf:'+11,2%',riskN:4,riskL:'Élevé',horizon:'3–5 ans',horizonV:'3–5 <small>ans</small>',min:50000,aum:'6,1 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · capital-investissement',alloc:[['PME non cotées',60,'#15140F'],['Agri-business',25,'#C49A28'],['Liquidités',15,'#8B8779']]},
+    croissance:{nm:'GODE Croissance',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · actions',ic:'chart',perf:'+14,3%',riskN:5,riskL:'Dynamique',horizon:'5 ans +',horizonV:'5 <small>ans +</small>',min:100000,aum:'15,3 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · gestion actions',alloc:[['Actions Afrique',75,'#15140F'],['Actions émergents',15,'#C49A28'],['Liquidités',10,'#8B8779']]},
+    infra:{nm:'GODE Infrastructures',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · infrastructures',ic:'building',perf:'+9,8%',riskN:3,riskL:'Modéré',horizon:'6 ans',horizonV:'6 <small>ans</small>',min:100000,aum:'11,2 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · infrastructures',alloc:[['Énergie',45,'#15140F'],['Transport & routes',35,'#C49A28'],['Télécoms',20,'#8B8779']]},
+    energie:{nm:'GODE Énergie',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · transition énergétique',ic:'bolt',perf:'+10,4%',riskN:4,riskL:'Élevé',horizon:'5 ans',horizonV:'5 <small>ans</small>',min:75000,aum:'7,5 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · transition énergétique',alloc:[['Solaire',50,'#15140F'],['Hydro',30,'#C49A28'],['Réseaux',20,'#8B8779']]},
+    agri:{nm:'GODE Agri Durable',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · agriculture durable',ic:'drop',perf:'+9,6%',riskN:4,riskL:'Élevé',horizon:'4 ans',horizonV:'4 <small>ans</small>',min:50000,aum:'4,9 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · agriculture durable',alloc:[['Filières agricoles',60,'#15140F'],['Agro-transformation',25,'#C49A28'],['Liquidités',15,'#8B8779']]},
+    immo2:{nm:'GODE Immo Résidentiel',mgr:'un gestionnaire partenaire sélectionné',mgrShort:'Gestionnaire partenaire · immobilier résidentiel',ic:'home',perf:'+8,4%',riskN:3,riskL:'Modéré',horizon:'5 ans',horizonV:'5 <small>ans</small>',min:60000,aum:'8,3 Md',mgrDesc:'Société de gestion agréée, sélectionnée par GODE · immobilier résidentiel',alloc:[['Logements neufs',55,'#15140F'],['Locatif géré',30,'#C49A28'],['Liquidités',15,'#8B8779']]}
+  };
+  // 6 points per period — base 100 indexed curves
+  const CURVES={
+    treso:{ '1a':[100,100.8,101.6,102.4,103.1,103.6], '3a':[100,101.1,102.3,103.6,105.0,106.4], '5a':[100,101.8,103.7,105.6,107.6,109.7] },
+    prudence:{ '1a':[100,101.2,102.5,103.4,104.6,105.4], '3a':[100,102.2,104.9,107.8,110.4,113.2], '5a':[100,103.5,108.2,113.6,118.9,124.8] },
+    equilibre:{ '1a':[100,102.1,101.4,104.8,106.9,108.6], '3a':[100,104.5,103.2,110.8,116.4,123.9], '5a':[100,106,104,114,122,135] },
+    immo:{ '1a':[100,101.8,103.4,105.6,107.4,109.1], '3a':[100,103.8,107.9,112.5,116.8,121.2], '5a':[100,105,110.5,116.8,123.4,131] },
+    impact:{ '1a':[100,103.2,101.9,106.4,109.1,111.2], '3a':[100,105,103,112,119,128], '5a':[100,108,104,118,131,148] },
+    croissance:{ '1a':[100,104.6,101.2,108.9,111.8,114.3], '3a':[100,107,102,116,128,142], '5a':[100,112,103,124,142,168] },
+    infra:{ '1a':[100,101.6,103.0,105.8,107.6,109.8], '3a':[100,103.4,107.2,112.0,116.6,121.6], '5a':[100,104.8,110.2,116.5,123.2,130.8] },
+    energie:{ '1a':[100,102.6,101.4,106.0,108.6,110.4], '3a':[100,104,102,111,118,127], '5a':[100,107,103,116,128,144] },
+    agri:{ '1a':[100,102.2,100.8,105.4,107.8,109.6], '3a':[100,103.6,101.5,110,117,125], '5a':[100,106,102,115,126,140] },
+    immo2:{ '1a':[100,101.5,103.0,104.9,106.8,108.4], '3a':[100,103.2,106.8,110.9,114.6,118.4], '5a':[100,104.4,109.2,114.8,120.6,127] }
+  };
+  const PERIODX={ '1a':['J','F','M','A','M','J'], '3a':['2024','','2025','','2026',''], '5a':['2021','2022','2023','2024','2025','2026'] };
+
+  // portfolio curve (value in kFCFA)
+  const PORTF={ '6m':[1100,1112,1098,1156,1204,1250], '1a':[1090,1098,1062,1130,1196,1250], 'max':[1000,1042,1010,1110,1186,1250] };
+  const PORTFX={ '6m':['Jan','Fév','Mar','Avr','Mai','Jun'], '1a':['T2·25','T3','T4','T1·26','T2','Jun'], 'max':['2024','','2025','','2026',''] };
+
+  // ===== V2 data : thèmes & objectifs =====
+  const THEMES={
+    impact:{nm:'À impact',sub:'Donner du sens à votre épargne',tag:'PME, agriculture & inclusion',ic:'users',glow:'rgba(31,169,113,.34)',horizonLabel:'3–5 ans',funds:['impact','agri'],
+      why:'Vos fonds soutiennent des PME locales, l\u2019agriculture durable et l\u2019inclusion financière. Vous recherchez un rendement financier ET un impact social et environnemental mesurable.',
+      impactKPIs:[['Emplois soutenus','1 240','users'],['Exploitations agricoles','86','drop'],['PME financées','37','store'],['Tonnes CO\u2082 évitées','410','shield']]},
+    immo:{nm:'Pierre & immobilier',sub:'L\u2019immobilier, sans la gestion',tag:'Bureaux & résidentiel locatif',ic:'building',glow:'rgba(212,175,55,.34)',horizonLabel:'4–5 ans',funds:['immo','immo2'],
+      why:'Vous investissez dans un parc immobilier locatif (bureaux, logements) géré par un partenaire : loyers réguliers et valorisation du patrimoine, sans aucune contrainte de gestion.'},
+    infra:{nm:'Infrastructures',sub:'Bâtir l\u2019avenir de la région',tag:'Énergie, routes & télécoms',ic:'bolt',glow:'rgba(126,155,184,.42)',horizonLabel:'5–6 ans',funds:['infra','energie'],
+      why:'Des projets d\u2019infrastructures essentiels — énergie, transport, télécoms — porteurs de revenus réguliers sur le long terme et structurants pour l\u2019économie locale.'}
+  };
+  const GOALS={
+    rentree:{nm:'Rentrée scolaire',cur:160000,target:200000,months:3,fund:'prudence',ic:'shield',sub:'Objectif · sept. 2026'},
+    maison:{nm:'Projet maison',cur:145000,target:3000000,months:60,fund:'immo',ic:'home',sub:'Projet long terme'},
+    vacances:{nm:'Vacances en famille',cur:80000,target:400000,months:12,fund:'equilibre',ic:'send',sub:'Coffre collectif'}
+  };
+  let curTheme='impact', curGoal='rentree', cmpSelArr=['equilibre','immo','croissance'];
+  function pnum(p){ return parseFloat(String(p).replace('+','').replace('%','').replace(',','.')); }
+  function avgPerf(funds){ const a=funds.map(function(k){return pnum(FUNDS[k].perf);}); return a.reduce(function(x,y){return x+y;},0)/a.length; }
+  function sumAum(funds){ const s=funds.map(function(k){return parseFloat(FUNDS[k].aum.replace(',','.'));}).reduce(function(x,y){return x+y;},0); return s.toFixed(1).replace('.',',')+' Md'; }
+  function fundCardHTML(k){ const f=FUNDS[k]; return '<div class="fund tap" data-fund="'+k+'"><div class="top"><div class="ic0"><span class="ic" data-ic="'+f.ic+'"></span></div><div style="flex:1; min-width:0;"><div class="nm">'+f.nm+'</div><div class="mg">'+f.mgrShort+'</div></div><div class="perf"><div class="p">'+f.perf+'</div><div class="l">/ an</div></div></div><div class="foot"><span class="risk r'+f.riskN+'"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="lab">'+f.riskL+'</span></span><div class="cell" style="margin-left:auto;"><span class="ck">Dès</span><span class="cv">'+fmt(f.min)+' F</span></div></div></div>'; }
+  function renderTheme(key){
+    const th=THEMES[key];
+    document.getElementById('thName').textContent=th.nm;
+    document.getElementById('thSub').textContent=th.sub;
+    const ic=document.getElementById('thIcon'); ic.setAttribute('data-ic',th.ic); ic.dataset.icDone=''; window.injectIcons(ic.parentNode);
+    document.getElementById('thHName').textContent=th.nm;
+    document.getElementById('thTag').textContent=th.tag;
+    document.getElementById('thHero').style.setProperty('--accentglow',th.glow);
+    document.getElementById('thPerf').textContent='+'+avgPerf(th.funds).toFixed(1).replace('.',',')+'%';
+    document.getElementById('thFundsN').textContent=th.funds.length;
+    document.getElementById('thAum').textContent=sumAum(th.funds);
+    document.getElementById('thHorizon').textContent=th.horizonLabel;
+    document.getElementById('thWhy').textContent=th.why;
+    const ik=document.getElementById('thImpactWrap');
+    if(th.impactKPIs){ ik.style.display=''; document.getElementById('thImpact').innerHTML=th.impactKPIs.map(function(k){return '<div class="icard"><div class="k"><span class="ic" data-ic="'+k[2]+'"></span>'+k[0]+'</div><div class="v green">'+k[1]+'</div></div>';}).join(''); }
+    else ik.style.display='none';
+    document.getElementById('thFunds').innerHTML=th.funds.map(function(k){return fundCardHTML(k);}).join('');
+    window.injectIcons(document.getElementById('theme'));
+  }
+  function renderCompare(){
+    const sel=document.getElementById('cmpSel');
+    const order=['treso','prudence','equilibre','immo','immo2','impact','agri','infra','energie','croissance'];
+    sel.innerHTML=order.map(function(k){ const on=cmpSelArr.indexOf(k)>=0; return '<div class="cchip'+(on?' on':'')+'" data-ck="'+k+'">'+FUNDS[k].nm.replace('GODE ','')+(on?' <span class="x">\u2715</span>':'')+'</div>'; }).join('');
+    sel.querySelectorAll('.cchip').forEach(function(c){ c.addEventListener('click',function(){
+      const k=c.getAttribute('data-ck'); const i=cmpSelArr.indexOf(k);
+      if(i>=0){ if(cmpSelArr.length>1) cmpSelArr.splice(i,1); }
+      else { if(cmpSelArr.length>=3){ showToast('3 fonds maximum'); return; } cmpSelArr.push(k); }
+      renderCompare();
+    }); });
+    const ff=cmpSelArr.map(function(k){return FUNDS[k];}); const n=ff.length; const cols='90px repeat('+n+',1fr)';
+    const perfs=ff.map(function(f){return pnum(f.perf);}); const bestPerf=Math.max.apply(null,perfs);
+    const mins=ff.map(function(f){return f.min;}); const bestMin=Math.min.apply(null,mins);
+    const risks=ff.map(function(f){return f.riskN;}); const bestRisk=Math.min.apply(null,risks);
+    function row(lab,cells,bf){ return '<div class="cmprow" style="grid-template-columns:'+cols+'"><div class="lab">'+lab+'</div>'+cells.map(function(c,i){return '<div class="cell'+(bf&&bf(i)?' best':'')+'">'+c+'</div>';}).join('')+'</div>'; }
+    let html='<div class="cmprow hdr" style="grid-template-columns:'+cols+'"><div class="lab"></div>'+ff.map(function(f){return '<div class="cell">'+f.nm.replace('GODE ','')+'</div>';}).join('')+'</div>';
+    html+=row('Perf. / an', ff.map(function(f){return f.perf;}), function(i){return perfs[i]===bestPerf;});
+    html+=row('Risque', ff.map(function(f){return f.riskL;}), function(i){return risks[i]===bestRisk;});
+    html+=row('Horizon', ff.map(function(f){return f.horizon;}), null);
+    html+=row('Montant min', ff.map(function(f){return fmt(f.min);}), function(i){return mins[i]===bestMin;});
+    html+=row('Dominante', ff.map(function(f){return f.alloc[0][0];}), null);
+    html+=row('Gestionnaire', ff.map(function(){return 'Partenaire';}), null);
+    document.getElementById('cmpTable').innerHTML=html;
+  }
+  function yLabel(m){ return m<12 ? m+' mois' : (m%12 ? (m/12).toFixed(1).replace('.',',')+' ans' : (m/12)+' ans'); }
+  function renderGoals(key){
+    const g=GOALS[key]; const f=FUNDS[g.fund];
+    const remain=g.target-g.cur; const monthly=Math.max(500,Math.ceil(remain/g.months/500)*500);
+    document.getElementById('glName').textContent=g.nm;
+    document.getElementById('glTag').textContent=g.sub;
+    const ic=document.getElementById('glIcon'); ic.setAttribute('data-ic',g.ic); ic.dataset.icDone=''; window.injectIcons(ic.parentNode);
+    document.getElementById('glTarget').innerHTML=fmt(g.target)+' <small style="font-size:17px;color:var(--gold)">FCFA</small>';
+    document.getElementById('glFund').textContent=f.nm;
+    document.getElementById('glHorizon').textContent=yLabel(g.months);
+    document.getElementById('glMonthly').textContent=fmt(monthly);
+    const prob=Math.max(58,Math.min(95, Math.round(97 - monthly/3000)));
+    document.getElementById('glProb').textContent=prob+'%';
+    document.getElementById('glProbBar').style.width=prob+'%';
+    document.getElementById('glProbTx').textContent= prob>=85?'Objectif très atteignable avec ce versement mensuel.':prob>=70?'Atteignable en maintenant le versement chaque mois.':'Ambitieux — augmentez le versement ou allongez l\u2019horizon.';
+    document.getElementById('glWhy').innerHTML='Pour un horizon de <b>'+yLabel(g.months)+'</b>, GODE suggère <b>'+f.nm+'</b> ('+f.riskL.toLowerCase()+'), un profil adapté à cette échéance. Versement mensuel estimé pour viser '+fmt(g.target)+' FCFA.';
+  }
+
+  function lineChart(el, data, opts){
+    opts=opts||{};
+    const w=300, h=130, padX=4, padT=10, padB=8;
+    const max=Math.max.apply(null,data), min=Math.min.apply(null,data);
+    const rng=(max-min)||1;
+    const step=(w-padX*2)/(data.length-1);
+    const pts=data.map(function(v,i){ return [padX+i*step, padT+(h-padT-padB)*(1-(v-min)/rng)]; });
+    let line=''; pts.forEach(function(p,i){ line+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '; });
+    const area=line+'L'+pts[pts.length-1][0].toFixed(1)+' '+h+' L'+pts[0][0].toFixed(1)+' '+h+' Z';
+    const up=data[data.length-1]>=data[0];
+    const stroke=up?'#1FA971':'#C5402F';
+    const gid='g'+Math.random().toString(36).slice(2,7);
+    el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" width="100%" height="100%">'
+      +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="'+stroke+'" stop-opacity="0.22"/><stop offset="1" stop-color="'+stroke+'" stop-opacity="0"/></linearGradient></defs>'
+      +'<path d="'+area+'" fill="url(#'+gid+')" stroke="none"/>'
+      +'<path d="'+line+'" fill="none" stroke="'+stroke+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      +'<circle cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3.4" fill="'+stroke+'"/>'
+      +'</svg>';
+  }
+  function setX(el, labels){ el.innerHTML=labels.map(function(l){ return '<span>'+l+'</span>'; }).join(''); }
+
+  const notes={
+    home:'Investir, en toute simplicité.', catalogue:'Des fonds gérés par des partenaires.',
+    detail:'Tout savoir avant d\u2019investir.', invest:'Investir depuis votre wallet.',
+    portfolio:'La valeur de votre portefeuille.', perf:'Vos performances, suivies dans l\u2019app.',
+    distrib:'Les gains, redistribués au prorata.', withdraw:'Retirer vers votre wallet.',
+    thematiques:'Investir par thème.', theme:'Un thème, plusieurs fonds.', compare:'Comparer pour choisir.', goals:'Relier placement et objectif.',
+    invconfirm:'Ordre confirmé.'
+  };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); });
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-go')===id); });
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+    if(id==='detail') renderDetail();
+    if(id==='perf') drawPerf();
+    if(id==='invest') resetInvest();
+    if(id==='compare') renderCompare();
+    if(id==='goals') renderGoals(curGoal);
+  }
+
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(function(){ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+
+  // ---- current fund ----
+  let curFund='equilibre', curPerfP='3a';
+  function renderDetail(){
+    const f=FUNDS[curFund];
+    document.getElementById('dName').textContent=f.nm;
+    document.getElementById('dMgrSub').textContent=f.mgrShort;
+    document.getElementById('dHName').textContent=f.nm;
+    document.getElementById('dHMgr').textContent='Géré par '+f.mgr;
+    document.getElementById('dIcon').setAttribute('data-ic',f.ic); document.getElementById('dIcon').dataset.icDone=''; window.injectIcons(document.getElementById('dIcon').parentNode);
+    document.getElementById('dPerf').textContent=f.perf;
+    document.getElementById('dRiskTxt').textContent=f.riskL+' · '+f.riskN+'/5';
+    document.getElementById('dHorizon').textContent=f.horizon;
+    document.getElementById('dMin').textContent=fmt(f.min)+' F';
+    document.getElementById('iRisk').textContent=f.riskL;
+    document.getElementById('iHorizon').innerHTML=f.horizonV;
+    document.getElementById('iMin').textContent=fmt(f.min);
+    document.getElementById('iAum').innerHTML=f.aum.replace(' Md',' <small>Md</small>');
+    document.getElementById('mName').textContent='Gestionnaire partenaire agréé';
+    document.getElementById('mDesc').textContent=f.mgrDesc;
+    document.getElementById('invSub').textContent=f.nm+' · dès '+fmt(f.min)+' F';
+    // alloc
+    const al=document.getElementById('dAlloc');
+    al.innerHTML=f.alloc.map(function(a){ return '<div class="arow"><span class="nm">'+a[0]+'</span><div class="track"><i style="width:'+a[1]+'%; background:'+a[2]+'"></i></div><span class="pc">'+a[1]+'%</span></div>'; }).join('');
+    // chart
+    drawDetail();
+  }
+  function drawDetail(){
+    const c=CURVES[curFund][curPerfP];
+    lineChart(document.getElementById('dChart'), c, {});
+    setX(document.getElementById('dChartX'), PERIODX[curPerfP]);
+  }
+  document.querySelectorAll('#dPerfSeg div').forEach(function(s){ s.addEventListener('click',function(){ document.querySelectorAll('#dPerfSeg div').forEach(function(x){ x.classList.toggle('on',x===s); }); curPerfP=s.getAttribute('data-p'); drawDetail(); }); });
+
+  // portfolio perf chart
+  let portfP='1a';
+  function drawPerf(){ lineChart(document.getElementById('pChart'), PORTF[portfP], {}); setX(document.getElementById('pChartX'), PORTFX[portfP]); }
+  document.querySelectorAll('#perfSeg div').forEach(function(s){ s.addEventListener('click',function(){ document.querySelectorAll('#perfSeg div').forEach(function(x){ x.classList.toggle('on',x===s); }); portfP=s.getAttribute('data-pp'); drawPerf(); }); });
+
+  // catalogue filter
+  document.querySelectorAll('#catSeg div').forEach(function(s){ s.addEventListener('click',function(){
+    document.querySelectorAll('#catSeg div').forEach(function(x){ x.classList.toggle('on',x===s); });
+    const cat=s.getAttribute('data-cat');
+    document.querySelectorAll('#catalogue .fund').forEach(function(f){ f.style.display=(cat==='all'||f.getAttribute('data-risk')===cat)?'':'none'; });
+  }); });
+
+  // global click delegation
+  document.addEventListener('click',function(e){
+    const th=e.target.closest('[data-theme]');
+    if(th){ curTheme=th.getAttribute('data-theme'); go('theme'); renderTheme(curTheme); return; }
+    const gl=e.target.closest('[data-goal]');
+    if(gl){ curGoal=gl.getAttribute('data-goal'); document.querySelectorAll('#goalPick .goalrow').forEach(function(x){ x.classList.toggle('on',x===gl); }); renderGoals(curGoal); return; }
+    const fc=e.target.closest('[data-fund]');
+    if(fc && fc.classList.contains('tap')){ curFund=fc.getAttribute('data-fund'); curPerfP='3a'; document.querySelectorAll('#dPerfSeg div').forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-p')==='3a'); }); go('detail'); return; }
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const sw=e.target.closest('[data-sw]'); if(sw){ sw.classList.toggle('on'); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+  });
+
+  // ---- keypad helper ----
+  function makePad(padSel,dispId,btnId,opts){
+    let amt=0; const disp=document.getElementById(dispId), btn=document.getElementById(btnId);
+    function render(){
+      disp.innerHTML=(amt?fmt(amt):'0')+' <span class="cur">FCFA</span>'; disp.classList.toggle('zero',!amt);
+      const okMin=opts.min?amt>=opts.min:true;
+      btn.disabled=!(amt>0 && amt<=opts.max && okMin);
+      if(opts.info){ document.getElementById(opts.info).style.color = (amt>opts.max)?'var(--red)':'var(--muted)'; }
+      if(opts.onRender) opts.onRender(amt);
+    }
+    document.querySelectorAll('[data-pad="'+padSel+'"] .key').forEach(function(k){ k.addEventListener('click',function(){
+      const v=k.getAttribute('data-k'); let s=String(amt||0);
+      if(v==='del') s=s.length<=1?'0':s.slice(0,-1); else { if(s==='0')s=''; s=(s+v).slice(0,9); }
+      amt=parseInt(s||'0',10); render();
+    }); });
+    document.querySelectorAll('[data-'+opts.qattr+']').forEach(function(q){ q.addEventListener('click',function(){
+      const raw=q.getAttribute('data-'+opts.qattr); amt = raw==='all'?opts.max:parseInt(raw,10); render();
+    }); });
+    btn.addEventListener('click',function(){ if(btn.disabled) return; opts.onConfirm(amt); amt=0; render(); });
+    opts._reset=function(){ amt=0; render(); };
+    render();
+    return opts;
+  }
+  const invPad=makePad('inv','invDisp','invBtn',{max:285000,min:0,qattr:'invq',info:'invInfo',
+    onRender:function(a){
+      const s=document.getElementById('invSummary'); const f=FUNDS[curFund];
+      const below=a>0 && a<f.min;
+      document.getElementById('invBtn').disabled=!(a>=f.min && a<=285000);
+      document.getElementById('invInfo').textContent= below ? ('Minimum '+fmt(f.min)+' FCFA pour ce fonds') : 'Depuis votre solde GODE · 285 000 FCFA disponibles';
+      document.getElementById('invInfo').style.color= below?'var(--red)':'var(--muted)';
+      if(a>0){ s.style.display=''; const fee=Math.round(a*0.015); document.getElementById('sumAmt').textContent=fmt(a)+' FCFA'; document.getElementById('sumFee').textContent=fmt(fee)+' FCFA'; document.getElementById('sumTotal').textContent=fmt(a+fee)+' FCFA'; }
+      else s.style.display='none';
+    },
+    onConfirm:function(a){
+      const f=FUNDS[curFund]; const fee=Math.round(a*0.015);
+      document.getElementById('icAmt').innerHTML=fmt(a)+' <span style="font-size:18px;color:var(--gold-deep)">FCFA</span>';
+      document.getElementById('icSub').textContent='Investissement dans '+f.nm;
+      document.getElementById('icFund').textContent=f.nm;
+      document.getElementById('icInvested').textContent=fmt(a)+' FCFA';
+      document.getElementById('icFee').textContent=fmt(fee)+' FCFA';
+      document.getElementById('icTotal').textContent=fmt(a+fee)+' FCFA';
+      document.getElementById('icRef').textContent='INV-'+Math.floor(100000+Math.random()*899999);
+      go('invconfirm');
+    }
+  });
+  function resetInvest(){ if(invPad._reset) invPad._reset(); document.getElementById('invSummary').style.display='none'; }
+
+  makePad('w','wDisp','wBtn',{max:574000,qattr:'wq',info:'wInfo',onConfirm:function(a){ showToast('Retrait de '+fmt(a)+' FCFA demandé · arrivée sous 3 j ✓'); go('portfolio'); }});
+
+  window.injectIcons(document.body);
+  renderDetail();
+  go('home');
+})();
+</script>
+</body>
+</html>

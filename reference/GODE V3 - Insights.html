@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Insights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+
+  /* period selector */
+  .period{ display:flex; gap:4px; margin:12px 16px 0; background:var(--bg2); border-radius:13px; padding:4px; }
+  .period .p{ flex:1; text-align:center; padding:9px 0; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .period .p.on{ background:var(--surface); color:var(--ink); box-shadow:0 2px 6px -2px rgba(20,16,6,.18); }
+
+  /* flux hero */
+  .flux{ margin:14px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.28), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 26px 46px -24px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.14); }
+  .flux .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+  .flux .net{ font-family:var(--display); font-weight:600; font-size:32px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .flux .net small{ font-size:16px; color:var(--gold); }
+  .flux .io{ display:flex; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .flux .io .c{ flex:1; }
+  .flux .io .k{ font-size:11px; color:rgba(255,255,255,.55); display:flex; align-items:center; gap:5px; }
+  .flux .io .k .ic{ width:13px; height:13px; }
+  .flux .io .v{ font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; margin-top:3px; }
+  .flux .io .sep{ width:1px; background:rgba(255,255,255,.12); }
+
+  /* coaching nudge */
+  .nudge{ display:flex; gap:12px; align-items:flex-start; margin:12px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 15px; }
+  .nudge .ic0{ width:36px; height:36px; border-radius:11px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .nudge .ic0 .ic{ width:19px; height:19px; }
+  .nudge .t{ font-size:13px; color:var(--ink2); line-height:1.5; } .nudge .t b{ color:var(--ink); font-weight:700; }
+
+  /* donut */
+  .donutwrap{ display:flex; align-items:center; gap:18px; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .donut{ width:128px; height:128px; border-radius:50%; flex:0 0 auto; position:relative; }
+  .donut::after{ content:""; position:absolute; inset:20px; background:var(--surface); border-radius:50%; }
+  .donut .mid{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; }
+  .donut .mid .k{ font-size:9.5px; color:var(--muted); font-family:var(--mono); letter-spacing:.1em; }
+  .donut .mid .v{ font-family:var(--display); font-weight:600; font-size:18px; font-variant-numeric:tabular-nums; }
+  .leg{ flex:1; min-width:0; }
+  .legrow{ display:flex; align-items:center; gap:9px; padding:5px 0; font-size:12.5px; }
+  .legrow .sw{ width:10px; height:10px; border-radius:3px; flex:0 0 auto; }
+  .legrow .nm{ color:var(--ink2); } .legrow .pct{ margin-left:auto; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums; }
+
+  /* category list */
+  .catlist{ margin:12px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+  .catrow{ display:flex; align-items:center; gap:13px; padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .catrow:last-child{ border-bottom:none; }
+  .catrow .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; color:#fff; }
+  .catrow .ic0 .ic{ width:20px; height:20px; }
+  .catrow .nm{ font-size:14px; font-weight:600; }
+  .catrow .bar{ height:5px; border-radius:5px; background:var(--bg2); margin-top:6px; overflow:hidden; max-width:150px; }
+  .catrow .bar i{ display:block; height:100%; border-radius:5px; }
+  .catrow .amt{ margin-left:auto; text-align:right; flex:0 0 auto; }
+  .catrow .amt .a{ font-weight:700; font-variant-numeric:tabular-nums; font-size:13.5px; }
+  .catrow .amt .g{ color:var(--muted2); }
+
+  /* balance evolution chart */
+  .chart{ display:flex; align-items:flex-end; gap:8px; height:130px; padding:8px 18px 0; margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  .chart .bar{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end; }
+  .chart .bar .b{ width:100%; max-width:26px; border-radius:7px 7px 3px 3px; background:linear-gradient(180deg,#2B2618,#15140F); position:relative; }
+  .chart .bar.acc .b{ background:linear-gradient(180deg,#E6C658,#CDA02E); }
+  .chart .bar .lab{ font-size:10px; color:var(--muted); }
+  .chartsub{ margin:8px 22px 0; font-size:11.5px; color:var(--muted); }
+
+  /* goals */
+  .goal{ margin:0 16px 11px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .goal .top{ display:flex; align-items:center; gap:11px; }
+  .goal .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .goal .ic0 .ic{ width:20px; height:20px; }
+  .goal .t{ font-size:14.5px; font-weight:600; } .goal .s{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .goal .fig{ margin-left:auto; text-align:right; } .goal .fig .v{ font-weight:700; font-variant-numeric:tabular-nums; } .goal .fig .of{ font-size:11px; color:var(--muted); }
+  .goal .meter{ margin-top:13px; }
+
+  /* score teaser & detail */
+  .scoreteaser{ display:flex; align-items:center; gap:14px; margin:0 16px; background:#15140F; color:#fff; border-radius:18px; padding:16px; cursor:pointer; }
+  .scoreteaser .ring{ width:58px; height:58px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center; position:relative; }
+  .scoreteaser .ring::after{ content:""; position:absolute; inset:6px; border-radius:50%; background:#15140F; }
+  .scoreteaser .ring .n{ position:relative; z-index:1; font-family:var(--display); font-weight:600; font-size:18px; }
+  .scoreteaser .t{ font-size:14.5px; font-weight:700; } .scoreteaser .s{ font-size:12px; color:rgba(255,255,255,.6); margin-top:2px; }
+
+  .scorebig{ text-align:center; padding:16px 24px 0; }
+  .scorebig .ring{ width:170px; height:170px; border-radius:50%; margin:0 auto; position:relative; display:flex; align-items:center; justify-content:center; }
+  .scorebig .ring::after{ content:""; position:absolute; inset:15px; border-radius:50%; background:var(--bg); }
+  .scorebig .ring .in{ position:relative; z-index:1; }
+  .scorebig .ring .n{ font-family:var(--display); font-weight:600; font-size:46px; line-height:1; }
+  .scorebig .ring .o{ font-size:13px; color:var(--muted); }
+  .scorebig .badge{ display:inline-flex; align-items:center; gap:6px; margin-top:14px; background:var(--green-soft); color:var(--green-deep); font-weight:700; font-size:13px; padding:6px 14px; border-radius:20px; }
+  .factor{ display:flex; align-items:center; gap:13px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .factor:last-child{ border-bottom:none; }
+  .factor .ic0{ width:38px; height:38px; border-radius:11px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink); flex:0 0 auto; }
+  .factor .ic0 .ic{ width:19px; height:19px; }
+  .factor .t{ font-size:14px; font-weight:600; }
+  .factor .bar{ height:5px; border-radius:5px; background:var(--bg2); margin-top:6px; overflow:hidden; max-width:150px; }
+  .factor .bar i{ display:block; height:100%; border-radius:5px; }
+  .factor .lvl{ margin-left:auto; font-size:11px; font-weight:700; flex:0 0 auto; }
+
+  /* cat detail */
+  .catbudget{ margin:14px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .catbudget .top{ display:flex; align-items:flex-end; justify-content:space-between; }
+  .catbudget .spent{ font-family:var(--display); font-weight:600; font-size:28px; font-variant-numeric:tabular-nums; }
+  .catbudget .of{ font-size:12.5px; color:var(--muted); }
+  .txrow{ display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+  .txrow:last-child{ border-bottom:none; }
+  .txrow .ic0{ width:38px; height:38px; border-radius:11px; background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--ink2); flex:0 0 auto; }
+  .txrow .t{ font-size:14px; font-weight:600; } .txrow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .txrow .a{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; font-size:13.5px; }
+
+  .sheetwrap{ position:absolute; inset:0; z-index:20; display:none; }
+  .sheetwrap.on{ display:block; }
+  .sheetbg{ position:absolute; inset:0; background:rgba(15,13,8,.42); opacity:0; transition:.25s; }
+  .sheetwrap.on .sheetbg{ opacity:1; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-radius:26px 26px 0 0; padding:8px 0 16px; transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1); max-height:94%; overflow-y:auto; }
+  .sheetwrap.on .sheet{ transform:none; }
+  .grab{ width:42px; height:5px; border-radius:5px; background:var(--line2); margin:6px auto 12px; }
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 8 <b>● Insights</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Comprendre et piloter ses finances</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="chart"></span>Mes finances</div>
+      <div class="chips"><div class="chip" data-go="home">Insights</div><div class="chip" data-go="cat">Détail catégorie</div><div class="chip" data-go="budget">Budgets</div><div class="chip" data-go="score">Score GODE</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL INSIGHTS ============ -->
+        <div class="view on" id="home" data-screen-label="Insights">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:19px; margin-left:6px;">Insights</span>
+            <div class="bk tap" data-toast="Exporter le relevé" style="margin-left:auto;"><span class="ic" data-ic="download" style="width:19px;height:19px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="period" id="period"><div class="p" data-per="semaine">Semaine</div><div class="p on" data-per="mois">Mois</div><div class="p" data-per="annee">Année</div></div>
+
+            <div class="flux">
+              <div class="lab" id="fluxLab">SOLDE NET · JUIN 2026</div>
+              <div class="net" id="fluxNet">+167 000 <small>FCFA</small></div>
+              <div class="io">
+                <div class="c"><div class="k"><span class="ic" data-ic="arrow-down-left" style="color:var(--green)"></span>Entrées</div><div class="v" id="fluxIn">410 000</div></div>
+                <div class="sep"></div>
+                <div class="c"><div class="k"><span class="ic" data-ic="arrow-up-right" style="color:var(--gold)"></span>Sorties</div><div class="v" id="fluxOut">243 000</div></div>
+              </div>
+            </div>
+
+            <div class="nudge">
+              <div class="ic0"><span class="ic" data-ic="bolt"></span></div>
+              <div class="t" id="nudgeTx">Vos dépenses sont en <b>baisse de 12%</b> vs le mois dernier. Beau travail — continuez et atteignez votre objectif Coffre plus vite.</div>
+            </div>
+
+            <div class="sectlabel">Dépenses par catégorie</div>
+            <div class="donutwrap">
+              <div class="donut" id="donut"><div class="mid"><div class="k">TOTAL</div><div class="v" id="donutTotal">243 000</div></div></div>
+              <div class="leg" id="legend"></div>
+            </div>
+
+            <div class="sectlabel">Détail des catégories</div>
+            <div class="catlist" id="catlist"></div>
+
+            <div class="sectlabel">Évolution du solde <span style="color:var(--muted); font-weight:500; letter-spacing:0; text-transform:none; font-family:var(--body); font-size:11.5px; margin-left:8px;">6 derniers mois</span></div>
+            <div class="chart">
+              <div class="bar"><div class="b" style="height:42%"></div><div class="lab">Jan</div></div>
+              <div class="bar"><div class="b" style="height:55%"></div><div class="lab">Fév</div></div>
+              <div class="bar"><div class="b" style="height:48%"></div><div class="lab">Mar</div></div>
+              <div class="bar"><div class="b" style="height:67%"></div><div class="lab">Avr</div></div>
+              <div class="bar"><div class="b" style="height:60%"></div><div class="lab">Mai</div></div>
+              <div class="bar acc"><div class="b" style="height:82%"></div><div class="lab">Juin</div></div>
+            </div>
+            <div class="chartsub">Solde en hausse régulière · <b style="color:var(--green-deep)">+38%</b> sur 6 mois.</div>
+
+            <div class="sectlabel">Épargne & objectifs</div>
+            <div class="goal">
+              <div class="top">
+                <div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="shield"></span></div>
+                <div style="flex:1; min-width:0;"><div class="t">Coffre « Rentrée »</div><div class="s">Objectif scolaire · sept. 2026</div></div>
+                <div class="fig"><div class="v">160 000</div><div class="of">/ 200 000</div></div>
+              </div>
+              <div class="meter"><i style="width:80%"></i></div>
+            </div>
+            <div class="goal">
+              <div class="top">
+                <div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="users"></span></div>
+                <div style="flex:1; min-width:0;"><div class="t">Tontines en cours</div><div class="s">2 tontines · prochain tour 15 juin</div></div>
+                <div class="fig"><div class="v">350 000</div><div class="of">épargnés</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Alertes intelligentes</div>
+            <div style="margin:0 16px; display:flex; flex-direction:column; gap:10px;">
+              <div class="nudge" style="background:var(--red-soft); border-color:#ECC9C2; margin:0;"><div class="ic0" style="background:var(--red); color:#fff;"><span class="ic" data-ic="bolt"></span></div><div class="t">Budget <b>Loisirs</b> dépassé de <b>3 000 FCFA</b> ce mois. <span style="color:var(--gold-deep); font-weight:700; cursor:pointer;" data-go="budget">Ajuster</span></div></div>
+              <div class="nudge" style="background:var(--green-soft); border-color:#BFE6D0; margin:0;"><div class="ic0" style="background:var(--green); color:#fff;"><span class="ic" data-ic="shield"></span></div><div class="t">Plus que <b>40 000 FCFA</b> pour votre objectif Coffre « Rentrée ». Vous y êtes presque !</div></div>
+              <div class="nudge" style="margin:0;"><div class="ic0"><span class="ic" data-ic="check-circle"></span></div><div class="t">Votre <b>Score GODE</b> monte grâce à vos remboursements réguliers.</div></div>
+            </div>
+
+            <div class="sectlabel">Suggestions</div>
+            <div class="catlist" style="margin-top:0;">
+              <div class="txrow"><div class="ic0" style="color:var(--gold-deep)"><span class="ic" data-ic="bolt"></span></div><div style="flex:1; min-width:0;"><div class="t" style="font-weight:600; font-size:13.5px;">Mettez 10 000 FCFA de côté cette semaine</div><div class="s">Possible sans dépasser votre budget</div></div><button class="tap" data-toast="Virement vers le Coffre" style="height:32px;padding:0 13px;border-radius:9px;font-size:12px;font-weight:700;border:none;background:var(--ink);color:#fff;cursor:pointer;font-family:var(--display);flex:0 0 auto;">Épargner</button></div>
+              <div class="txrow"><div class="ic0" style="color:var(--gold-deep)"><span class="ic" data-ic="chart"></span></div><div style="flex:1; min-width:0;"><div class="t" style="font-weight:600; font-size:13.5px;">Vous avez économisé 15% de plus</div><div class="s">qu'au mois de mai — beau progrès</div></div></div>
+            </div>
+
+            <div class="sectlabel">Score financier</div>
+            <div class="scoreteaser" data-go="score">
+              <div class="ring" id="teaserRing"><div class="n">89</div></div>
+              <div style="flex:1; min-width:0;"><div class="t">Votre score GODE est excellent</div><div class="s">Voir ce qui le fait évoluer</div></div>
+              <span class="ic" data-ic="chevron-right" style="width:22px;height:22px;color:rgba(255,255,255,.5)"></span>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ DÉTAIL CATÉGORIE ============ -->
+        <div class="view" id="cat" data-screen-label="Détail catégorie">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4 id="catTitle">Alimentation</h4><div class="sub">Juin 2026</div></div></div>
+          <div class="vbody">
+            <div class="catbudget">
+              <div class="top"><div><div class="spent" id="catSpent">62 000 <span style="font-size:15px;color:var(--gold-deep)">F</span></div><div class="of">dépensé ce mois</div></div><div style="text-align:right;"><div style="font-weight:700; font-variant-numeric:tabular-nums;" id="catBudget">/ 80 000</div><div class="of">budget</div></div></div>
+              <div class="meter" style="margin-top:14px;"><i id="catMeter" style="width:77.5%"></i></div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:9px;" id="catLeft">Il vous reste <b style="color:var(--green-deep); font-weight:700;">18 000 FCFA</b> de budget ce mois.</div>
+            </div>
+
+            <div class="sectlabel">Tendance · 6 mois</div>
+            <div class="chart">
+              <div class="bar"><div class="b" style="height:70%"></div><div class="lab">Jan</div></div>
+              <div class="bar"><div class="b" style="height:88%"></div><div class="lab">Fév</div></div>
+              <div class="bar"><div class="b" style="height:64%"></div><div class="lab">Mar</div></div>
+              <div class="bar"><div class="b" style="height:80%"></div><div class="lab">Avr</div></div>
+              <div class="bar"><div class="b" style="height:90%"></div><div class="lab">Mai</div></div>
+              <div class="bar acc"><div class="b" style="height:74%"></div><div class="lab">Juin</div></div>
+            </div>
+
+            <div class="sectlabel">Transactions <span class="more" data-toast="Toutes les transactions">Tout voir</span></div>
+            <div class="catlist">
+              <div class="txrow"><div class="ic0"><span class="ic" data-ic="store"></span></div><div><div class="t">Marché Total</div><div class="s">6 juin · 10:24</div></div><div class="a">−12 500</div></div>
+              <div class="txrow"><div class="ic0"><span class="ic" data-ic="store"></span></div><div><div class="t">Supérette Mavré</div><div class="s">4 juin · 18:02</div></div><div class="a">−8 300</div></div>
+              <div class="txrow"><div class="ic0"><span class="ic" data-ic="store"></span></div><div><div class="t">Boulangerie La Brazza</div><div class="s">2 juin · 07:41</div></div><div class="a">−3 200</div></div>
+              <div class="txrow"><div class="ic0"><span class="ic" data-ic="store"></span></div><div><div class="t">Marché Poto-Poto</div><div class="s">1 juin · 11:15</div></div><div class="a">−15 000</div></div>
+            </div>
+            <div style="margin:14px 16px 0;"><button class="btn btn-out tap" data-go="budget"><span class="ic" data-ic="sliders"></span>Modifier le budget</button></div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ SCORE GODE DÉTAILLÉ ============ -->
+        <div class="view" id="score" data-screen-label="Score GODE">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Score GODE</h4></div></div>
+          <div class="vbody">
+            <div class="scorebig">
+              <div class="ring" id="bigRing"><div class="in"><div class="n">89</div><div class="o">/ 100</div></div></div>
+              <div class="badge"><span class="ic" data-ic="check-circle" style="width:15px;height:15px"></span>Excellent</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:12px; max-width:280px; margin-left:auto; margin-right:auto;">Votre score reflète votre fiabilité financière. Il débloque des plafonds de crédit plus élevés.</div>
+            </div>
+
+            <div class="sectlabel">Ce qui compose votre score</div>
+            <div class="catlist">
+              <div class="factor"><div class="ic0"><span class="ic" data-ic="chart"></span></div><div style="flex:1; min-width:0;"><div class="t">Transactions régulières</div><div class="bar"><i style="width:92%; background:var(--green)"></i></div></div><div class="lvl" style="color:var(--green-deep)">Excellent</div></div>
+              <div class="factor"><div class="ic0"><span class="ic" data-ic="card"></span></div><div style="flex:1; min-width:0;"><div class="t">Remboursement des crédits</div><div class="bar"><i style="width:95%; background:var(--green)"></i></div></div><div class="lvl" style="color:var(--green-deep)">Excellent</div></div>
+              <div class="factor"><div class="ic0"><span class="ic" data-ic="users"></span></div><div style="flex:1; min-width:0;"><div class="t">Participation aux tontines</div><div class="bar"><i style="width:85%; background:var(--green)"></i></div></div><div class="lvl" style="color:var(--green-deep)">Très bon</div></div>
+              <div class="factor"><div class="ic0"><span class="ic" data-ic="clock"></span></div><div style="flex:1; min-width:0;"><div class="t">Ancienneté du compte</div><div class="bar"><i style="width:74%; background:var(--gold)"></i></div></div><div class="lvl" style="color:var(--gold-deep)">Bon</div></div>
+              <div class="factor"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div style="flex:1; min-width:0;"><div class="t">KYC vérifié</div><div class="bar"><i style="width:100%; background:var(--green)"></i></div></div><div class="lvl" style="color:var(--green-deep)">Validé</div></div>
+            </div>
+
+            <div class="nudge" style="margin-top:16px;">
+              <div class="ic0"><span class="ic" data-ic="bolt"></span></div>
+              <div class="t">Pour viser <b>95+</b> : épargnez de façon régulière chaque mois et gardez 0 retard de paiement.</div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ BUDGETS ============ -->
+        <div class="view" id="budget" data-screen-label="Budgets">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Budgets mensuels</h4></div></div>
+          <div class="vbody">
+            <div class="catbudget">
+              <div class="top"><div><div class="spent"><span id="budTotSpent">273 000</span> <span style="font-size:15px;color:var(--gold-deep)">F</span></div><div class="of">dépensé ce mois</div></div><div style="text-align:right;"><div style="font-weight:700; font-variant-numeric:tabular-nums;" id="budTotBudget">/ 350 000</div><div class="of">budget total</div></div></div>
+              <div class="meter" style="margin-top:14px;"><i id="budTotMeter" style="width:78%"></i></div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:9px;">Touchez une catégorie pour ajuster son budget et son alerte.</div>
+            </div>
+            <div class="sectlabel">Budgets par catégorie</div>
+            <div class="catlist" id="budgetList" style="margin-top:0;"></div>
+            <div class="nudge" style="margin-top:14px;"><div class="ic0"><span class="ic" data-ic="bell"></span></div><div class="t">Vous recevez une <b>alerte automatique</b> dès qu'une catégorie approche (85%) ou dépasse son budget.</div></div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="sheetwrap" id="budgetSheet">
+            <div class="sheetbg" data-close="1"></div>
+            <div class="sheet">
+              <div class="grab"></div>
+              <div style="padding:0 20px;"><h4 style="font-family:var(--display); font-weight:600; font-size:19px;">Budget · <span id="budEditName">Alimentation</span></h4><div style="font-size:13px; color:var(--muted); margin-top:3px;">Définissez votre plafond mensuel</div></div>
+              <div style="display:flex; align-items:center; justify-content:center; gap:24px; padding:22px 20px 6px;">
+                <div class="tap" data-bstep="-5000" style="width:46px;height:46px;border-radius:14px;background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;font-weight:600;color:var(--ink);">−</div>
+                <div style="text-align:center; min-width:120px;"><div style="font-family:var(--display); font-weight:600; font-size:32px; font-variant-numeric:tabular-nums;"><span id="budEditVal">80 000</span></div><div style="font-size:11px; color:var(--muted);">FCFA / mois</div></div>
+                <div class="tap" data-bstep="5000" style="width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;"><span class="ic" data-ic="plus" style="width:18px;height:18px"></span></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; margin:14px 20px 0; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:14px;">
+                <span class="ic" data-ic="bell" style="width:20px;height:20px;color:var(--ink2)"></span>
+                <div style="flex:1;"><div style="font-size:14px; font-weight:600;">Alerte de dépassement</div><div style="font-size:11.5px; color:var(--muted);">Notification dès 85% du budget</div></div>
+                <div class="sw on" id="budAlert"><i></i></div>
+              </div>
+              <div style="padding:16px 20px 0;"><button class="btn btn-ink tap" id="budSave">Enregistrer le budget</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Comprendre et piloter ses finances.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="chart"></span><div><b>Insights</b> : solde net (entrées/sorties), <b>donut</b> des dépenses par catégorie, évolution du solde, épargne & objectifs — au pas Semaine / Mois / Année.</div></div>
+        <div class="li"><span class="ic" data-ic="store"></span><div><b>Détail catégorie</b> : budget vs dépensé, tendance 6 mois, transactions, réglage du budget.</div></div>
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Score GODE</b> : les facteurs qui le composent (ponctualité, KYC, épargne, tontine, crédit) et comment le faire monter.</div></div>
+        <div class="li"><span class="ic" data-ic="bolt"></span><div>Des <b>nudges</b> de coaching, sobres, pour épargner mieux sans culpabiliser.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+
+  const CATS=[
+    {name:'Alimentation', amt:62000, color:'#2B2618', ic:'store'},
+    {name:'Tontines', amt:50000, color:'#D4AF37', ic:'users'},
+    {name:'Crédit', amt:32000, color:'#C5402F', ic:'card'},
+    {name:'Factures', amt:31000, color:'#9C7A16', ic:'bolt'},
+    {name:'Transport', amt:28000, color:'#1FA971', ic:'bus'},
+    {name:'Épargne', amt:25000, color:'#5C7B9B', ic:'shield'},
+    {name:'Loisirs', amt:18000, color:'#B7A24C', ic:'gift'},
+    {name:'Santé', amt:12000, color:'#3F8B73', ic:'plus'},
+    {name:'Éducation', amt:9000, color:'#7A6E55', ic:'message'},
+    {name:'Autres', amt:6000, color:'#B7B2A2', ic:'grid'}
+  ];
+  const PERIODS={
+    semaine:{ lab:'SOLDE NET · CETTE SEMAINE', net:42000, in:106000, out:64000, factor:0.234, nudge:'Semaine maîtrisée : <b>64 000 FCFA</b> de dépenses. Vous tenez votre rythme d\u2019épargne hebdo.' },
+    mois:{ lab:'SOLDE NET · JUIN 2026', net:137000, in:410000, out:273000, factor:1, nudge:'Vous avez économisé <b>15% de plus</b> que le mois dernier. Continuez : votre objectif Coffre se rapproche.' },
+    annee:{ lab:'SOLDE NET · 2026', net:1620000, in:4630000, out:3010000, factor:11.03, nudge:'Sur l\u2019année, vous avez épargné <b>1 620 000 FCFA</b> — votre meilleure trajectoire depuis l\u2019ouverture du compte.' }
+  };
+  let per='mois';
+
+  function buildDonut(){
+    const total=CATS.reduce((s,c)=>s+c.amt,0);
+    let acc=0; const stops=CATS.map(c=>{ const a=acc, b=acc+c.amt/total*100; acc=b; return c.color+' '+a.toFixed(2)+'% '+b.toFixed(2)+'%'; });
+    document.getElementById('donut').style.background='conic-gradient('+stops.join(',')+')';
+    document.getElementById('legend').innerHTML=CATS.slice(0,5).map(c=>'<div class="legrow"><span class="sw" style="background:'+c.color+'"></span><span class="nm">'+c.name+'</span><span class="pct">'+Math.round(c.amt/total*100)+'%</span></div>').join('');
+    const f=PERIODS[per].factor;
+    document.getElementById('catlist').innerHTML=CATS.map(c=>{
+      const amt=Math.round(c.amt*f); const pctBar=c.amt/CATS[0].amt*100;
+      return '<div class="catrow" data-cat="'+c.name+'"><div class="ic0" style="background:'+c.color+'"><span class="ic" data-ic="'+c.ic+'"></span></div>'
+        +'<div style="flex:1; min-width:0;"><div class="nm">'+c.name+'</div><div class="bar"><i style="width:'+pctBar+'%; background:'+c.color+'"></i></div></div>'
+        +'<div class="amt"><div class="a">'+fmt(amt)+'</div><div class="g">FCFA</div></div></div>';
+    }).join('');
+    window.injectIcons(document.getElementById('catlist'));
+  }
+  function applyPeriod(){
+    const P=PERIODS[per];
+    document.getElementById('fluxLab').textContent=P.lab;
+    document.getElementById('fluxNet').innerHTML='+'+fmt(P.net)+' <small>FCFA</small>';
+    document.getElementById('fluxIn').textContent=fmt(P.in);
+    document.getElementById('fluxOut').textContent=fmt(P.out);
+    document.getElementById('donutTotal').textContent=fmt(P.out);
+    document.getElementById('nudgeTx').innerHTML=P.nudge;
+    buildDonut();
+  }
+
+  const notes={ home:'Comprendre et piloter ses finances.', cat:'Zoom sur une catégorie + budget.', score:'Ce qui compose votre score GODE.' };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+
+  // category detail data
+  const CATDATA={
+    'Alimentation':{budget:80000,spent:62000}, 'Tontines':{budget:50000,spent:50000}, 'Crédit':{budget:35000,spent:32000},
+    'Factures':{budget:40000,spent:31000}, 'Transport':{budget:35000,spent:28000}, 'Épargne':{budget:30000,spent:25000},
+    'Loisirs':{budget:15000,spent:18000}, 'Santé':{budget:20000,spent:12000}, 'Éducation':{budget:15000,spent:9000}, 'Autres':{budget:15000,spent:6000}
+  };
+  function openCat(name){
+    const d=CATDATA[name]||CATDATA['Alimentation'];
+    document.getElementById('catTitle').textContent=name;
+    document.getElementById('catSpent').innerHTML=fmt(d.spent)+' <span style="font-size:15px;color:var(--gold-deep)">F</span>';
+    document.getElementById('catBudget').textContent='/ '+fmt(d.budget);
+    const pct=Math.min(100,d.spent/d.budget*100);
+    document.getElementById('catMeter').style.width=pct+'%';
+    const left=d.budget-d.spent;
+    document.getElementById('catLeft').innerHTML = left>=0
+      ? 'Il vous reste <b style="color:var(--green-deep); font-weight:700;">'+fmt(left)+' FCFA</b> de budget ce mois.'
+      : 'Vous avez <b style="color:var(--red); font-weight:700;">dépassé de '+fmt(-left)+' FCFA</b> ce mois.';
+    go('cat');
+  }
+
+  document.addEventListener('click',e=>{
+    const cr=e.target.closest('[data-cat]'); if(cr){ openCat(cr.getAttribute('data-cat')); return; }
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+    const pp=e.target.closest('[data-per]'); if(pp){ per=pp.getAttribute('data-per'); document.querySelectorAll('#period .p').forEach(x=>x.classList.toggle('on',x===pp)); applyPeriod(); }
+  });
+
+  // score rings (conic)
+  document.getElementById('teaserRing').style.background='conic-gradient(#D4AF37 0% 89%, rgba(255,255,255,.14) 89% 100%)';
+  document.getElementById('bigRing').style.background='conic-gradient(#D4AF37 0% 89%, var(--line2) 89% 100%)';
+
+  // ---- budgets ----
+  function budState(s,b){ const p=s/b*100; if(p>100)return['over','#C5402F']; if(p>=85)return['warn','#9C7A16']; return['ok','#1FA971']; }
+  function buildBudgets(){
+    let tb=0,ts=0;
+    document.getElementById('budgetList').innerHTML=CATS.map(c=>{
+      const d=CATDATA[c.name]; tb+=d.budget; ts+=d.spent;
+      const st=budState(d.spent,d.budget); const pct=Math.min(100,d.spent/d.budget*100);
+      return '<div class="catrow" data-budcat="'+c.name+'"><div class="ic0" style="background:'+c.color+'"><span class="ic" data-ic="'+c.ic+'"></span></div>'
+        +'<div style="flex:1; min-width:0;"><div class="nm">'+c.name+(st[0]==='over'?' <span style="font-size:10px;font-weight:700;color:#C5402F;background:var(--red-soft);padding:1px 7px;border-radius:20px;">Dépassé</span>':'')+'</div><div class="bar" style="max-width:none;"><i style="width:'+pct+'%; background:'+st[1]+'"></i></div></div>'
+        +'<div class="amt"><div class="a" style="color:'+(st[0]==='over'?'#C5402F':'inherit')+'">'+fmt(d.spent)+'</div><div class="g">/ '+fmt(d.budget)+'</div></div></div>';
+    }).join('');
+    window.injectIcons(document.getElementById('budgetList'));
+    document.getElementById('budTotSpent').textContent=fmt(ts);
+    document.getElementById('budTotBudget').textContent='/ '+fmt(tb);
+    document.getElementById('budTotMeter').style.width=Math.min(100,ts/tb*100)+'%';
+  }
+  let editCat=null; const budSheet=document.getElementById('budgetSheet');
+  function openBudgetEditor(name){ editCat=name; document.getElementById('budEditName').textContent=name; document.getElementById('budEditVal').textContent=fmt(CATDATA[name].budget); budSheet.classList.add('on'); }
+  document.addEventListener('click',e=>{ const bc=e.target.closest('[data-budcat]'); if(bc) openBudgetEditor(bc.getAttribute('data-budcat')); });
+  document.querySelectorAll('#budgetSheet [data-close]').forEach(b=>b.addEventListener('click',()=>budSheet.classList.remove('on')));
+  document.querySelectorAll('#budgetSheet [data-bstep]').forEach(b=>b.addEventListener('click',()=>{ const d=CATDATA[editCat]; d.budget=Math.max(5000,d.budget+parseInt(b.getAttribute('data-bstep'),10)); document.getElementById('budEditVal').textContent=fmt(d.budget); }));
+  document.getElementById('budAlert').addEventListener('click',function(){ this.classList.toggle('on'); });
+  document.getElementById('budSave').addEventListener('click',()=>{ budSheet.classList.remove('on'); buildBudgets(); showToast('Budget '+editCat+' mis à jour'); });
+
+  window.injectIcons(document.body);
+  applyPeriod();
+  buildBudgets();
+  go('home');
+})();
+</script>
+</body>
+</html>

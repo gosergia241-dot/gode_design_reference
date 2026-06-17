@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Coffre & Épargne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .head .sub{ color:var(--muted); font-size:14px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 36px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); }
+  .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:56px; align-items:flex-start; flex-wrap:wrap; }
+  .note{ flex:1; min-width:280px; color:var(--muted); font-size:14px; }
+  .note h3{ font-size:22px; font-weight:300; color:var(--ink); margin-bottom:14px; }
+  .note .li{ display:flex; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:20px; height:20px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  .view{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); opacity:0; visibility:hidden; transform:translateX(16px); transition:opacity .26s ease, transform .26s ease, visibility .26s; }
+  .view.on{ opacity:1; visibility:visible; transform:none; }
+  .vbody{ flex:1; overflow-y:auto; }
+  .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; }
+  .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .appbar .sub{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint{ font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+  .sectlabel{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding:20px 20px 10px; display:flex; align-items:center; }
+  .sectlabel .more{ margin-left:auto; color:var(--gold-deep); font-weight:600; cursor:pointer; font-family:var(--body); letter-spacing:0; text-transform:none; font-size:12.5px; }
+
+  /* total savings hero */
+  .hero{ margin:14px 16px 0; border-radius:22px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .hero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+  .hero .big{ font-family:var(--display); font-weight:600; font-size:32px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .hero .big small{ font-size:16px; color:var(--gold); }
+  .hero .io{ display:flex; gap:18px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .hero .io .k{ font-size:11px; color:rgba(255,255,255,.55); white-space:nowrap; }
+  .hero .io .v{ font-weight:800; font-size:15px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .hero .io .gold{ color:var(--gold); }
+
+  /* coffre card */
+  .coffre{ margin:0 16px 12px; background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:17px; cursor:pointer; box-shadow:0 10px 24px -18px rgba(20,16,6,.3); }
+  .coffre .top{ display:flex; align-items:center; gap:12px; }
+  .coffre .ic0{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .coffre .ic0 .ic{ width:23px; height:23px; }
+  .coffre .nm{ font-family:var(--display); font-weight:600; font-size:16px; line-height:1.15; }
+  .coffre .ty{ font-size:11.5px; color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:6px; }
+  .coffre .lk{ width:14px; height:14px; color:var(--gold-deep); }
+  .coffre .amt{ margin-left:auto; text-align:right; flex:0 0 auto; }
+  .coffre .amt .a{ font-family:var(--display); font-weight:600; font-size:18px; font-variant-numeric:tabular-nums; }
+  .coffre .amt .of{ font-size:11px; color:var(--muted); }
+  .coffre .prog{ margin-top:14px; }
+  .coffre .pmeta{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:8px; }
+  .coffre .pmeta b{ color:var(--gold-deep); font-weight:700; }
+
+  /* new coffre tiles */
+  .newrow{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--surface); border:1px dashed var(--line2); border-radius:16px; padding:15px 16px; cursor:pointer; }
+  .newrow .ic0{ width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .newrow .t{ font-size:14px; font-weight:600; } .newrow .s{ font-size:12px; color:var(--muted); }
+
+  /* auto-save banner */
+  .autoban{ display:flex; align-items:center; gap:13px; margin:0 16px; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:16px; padding:14px 16px; }
+  .autoban .ic0{ width:38px;height:38px;border-radius:11px;background:#15140F;color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto; }
+  .autoban .t{ font-size:13px; font-weight:700; } .autoban .s{ font-size:11.5px; color:var(--ink2); margin-top:1px; }
+  .sw{ width:46px; height:27px; border-radius:30px; background:var(--line2); position:relative; transition:.25s; flex:0 0 auto; cursor:pointer; margin-left:auto; }
+  .sw i{ position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.25s; box-shadow:0 2px 5px rgba(0,0,0,.18); }
+  .sw.on{ background:var(--green); } .sw.on i{ left:22px; }
+
+  /* detail */
+  .dhero{ margin:14px 16px 0; border-radius:22px; padding:22px 20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 88% -10%, rgba(212,175,55,.30), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:0 28px 50px -26px rgba(20,16,6,.6), inset 0 0 0 1px rgba(212,175,55,.16); }
+  .dhero .ttl{ display:flex; align-items:center; gap:10px; }
+  .dhero .ttl .ic0{ width:36px;height:36px;border-radius:11px;background:rgba(212,175,55,.16);color:var(--gold);display:flex;align-items:center;justify-content:center; }
+  .dhero .ttl .ic0 .ic{ width:19px;height:19px; }
+  .dhero .ttl .nm{ font-family:var(--display); font-weight:600; font-size:17px; }
+  .dhero .ttl .ty{ font-size:11px; color:rgba(255,255,255,.55); }
+  .dhero .bal{ font-family:var(--display); font-weight:600; font-size:36px; margin-top:18px; font-variant-numeric:tabular-nums; }
+  .dhero .bal small{ font-size:17px; color:var(--gold); }
+  .dhero .bar{ height:8px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:14px; }
+  .dhero .bar i{ display:block; height:100%; background:linear-gradient(90deg,#E6C658,#CDA02E); }
+  .dhero .pmeta{ display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,.6); margin-top:10px; }
+  .dhero .pmeta b{ color:#fff; }
+
+  .twocta{ display:flex; gap:10px; margin:16px 16px 0; }
+  .infogrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 16px; }
+  .icard{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .icard .k{ font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .icard .k .ic{ width:14px; height:14px; color:var(--gold-deep); }
+  .icard .v{ font-family:var(--display); font-weight:600; font-size:18px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .icard .v small{ font-size:11px; color:var(--muted); font-weight:500; }
+
+  .lockbox{ display:flex; gap:12px; align-items:flex-start; margin:0 16px; background:#15140F; color:#fff; border-radius:16px; padding:15px 16px; }
+  .lockbox .ic{ width:20px; height:20px; color:var(--gold); flex:0 0 auto; margin-top:1px; }
+  .lockbox .tx{ font-size:12.5px; line-height:1.55; color:rgba(255,255,255,.82); } .lockbox .tx b{ color:#fff; }
+
+  .members{ display:flex; gap:8px; margin:0 16px; flex-wrap:wrap; }
+  .members .m{ display:flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line); border-radius:30px; padding:5px 12px 5px 5px; font-size:12.5px; font-weight:600; }
+  .members .m .a{ width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff; }
+
+  /* history rows */
+  .hist{ margin:0 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:4px 16px; }
+
+  /* create */
+  .typegrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 16px; }
+  .typecard{ background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:15px; cursor:pointer; transition:.18s; }
+  .typecard.on{ border-color:var(--ink); box-shadow:0 8px 18px -12px rgba(20,16,6,.3); }
+  .typecard .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .typecard .ic0 .ic{ width:21px; height:21px; }
+  .typecard .t{ font-size:14px; font-weight:600; margin-top:11px; } .typecard .s{ font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.4; }
+  .typecard.on .check{ opacity:1; } .typecard .check{ float:right; opacity:0; color:var(--ink); } .typecard .check .ic{ width:18px; height:18px; }
+
+  .cinput{ margin:0 16px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; height:54px; display:flex; align-items:center; padding:0 16px; gap:10px; font-size:15px; }
+  .cinput.focus{ border-color:var(--gold); background:#fff; box-shadow:0 0 0 4px rgba(212,175,55,.12); }
+  .cinput .v{ flex:1; font-weight:600; } .cinput .v.ph{ color:var(--muted2); font-weight:500; }
+  .cinput .suf{ color:var(--muted); font-size:13px; font-weight:600; }
+  .qchips{ display:flex; gap:8px; margin:10px 16px 0; }
+  .qchips .q{ flex:1; text-align:center; background:var(--surface); border:1px solid var(--line2); border-radius:11px; padding:9px 0; font-size:13px; font-weight:700; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .qchips .q.on{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .iconpick{ display:flex; gap:9px; margin:0 16px; }
+  .iconpick .ip{ width:46px; height:46px; border-radius:13px; background:var(--surface); border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink2); }
+  .iconpick .ip.on{ border-color:var(--ink); color:var(--ink); background:var(--bg2); }
+  .iconpick .ip .ic{ width:21px; height:21px; }
+
+  /* amount keypad (retrait/versement) */
+  .amtBig{ font-family:var(--display); font-weight:600; font-size:42px; text-align:center; font-variant-numeric:tabular-nums; }
+  .amtBig .cur{ font-size:20px; color:var(--gold-deep); }
+  .amtBig.zero{ color:var(--muted2); }
+  .keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:6px 24px 2px; }
+  .key{ height:54px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:500; font-size:23px; color:var(--ink); border-radius:14px; cursor:pointer; user-select:none; }
+  .key:active{ background:var(--bg2); } .key .ic{ width:23px; height:23px; }
+
+  /* sheet */
+  .sheetwrap{ position:absolute; inset:0; z-index:20; display:none; }
+  .sheetwrap.on{ display:block; }
+  .sheetbg{ position:absolute; inset:0; background:rgba(15,13,8,.42); opacity:0; transition:.25s; }
+  .sheetwrap.on .sheetbg{ opacity:1; }
+  .sheet{ position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-radius:26px 26px 0 0; padding:8px 0 16px; transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1); max-height:94%; overflow-y:auto; }
+  .sheet::-webkit-scrollbar{ width:0; }
+  .sheetwrap.on .sheet{ transform:none; } .grab{ width:42px; height:5px; border-radius:5px; background:var(--line2); margin:6px auto 12px; }
+
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:30px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 10 <b>● Coffre & Épargne</b> · prototype cliquable</div>
+      <div class="sub" style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Mettre de côté, simplement</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="shield"></span>Mes coffres</div>
+      <div class="chips"><div class="chip" data-go="home">Accueil</div><div class="chip" data-go="detail">Détail coffre</div><div class="chip" data-go="projet">Coffre Projet</div><div class="chip" data-go="locked">Coffre verrouillé</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="plus"></span>Actions</div>
+      <div class="chips"><div class="chip" data-go="create">Créer</div><div class="chip" data-go="add">Verser</div><div class="chip" data-go="withdraw">Retirer</div></div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- ============ ACCUEIL COFFRES ============ -->
+        <div class="view on" id="home" data-screen-label="Accueil Coffres">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div style="display:flex; align-items:center; padding:8px 18px 0;">
+            <a class="bk" href="GODE V2.html"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></a>
+            <span style="font-family:var(--display); font-weight:600; font-size:19px; margin-left:6px;">Coffres</span>
+            <div class="bk tap" data-go="create" style="margin-left:auto; background:var(--ink); color:#fff;"><span class="ic" data-ic="plus" style="width:20px;height:20px"></span></div>
+          </div>
+          <div class="vbody">
+            <div class="hero">
+              <div class="lab">TOTAL ÉPARGNÉ</div>
+              <div class="big">685 000 <small>FCFA</small></div>
+              <div class="io">
+                <div style="flex:1;"><div class="k">Ce mois</div><div class="v gold">+85 000</div></div>
+                <div style="width:1px; background:rgba(255,255,255,.12);"></div>
+                <div style="flex:1;"><div class="k">Épargne auto</div><div class="v">+45 000</div></div>
+                <div style="width:1px; background:rgba(255,255,255,.12);"></div>
+                <div style="flex:1;"><div class="k">Coffres</div><div class="v">4</div></div>
+              </div>
+            </div>
+
+            <div class="sectlabel">Versement automatique</div>
+            <div class="autoban">
+              <div class="ic0"><span class="ic" data-ic="bolt"></span></div>
+              <div><div class="t">Arrondi automatique activé</div><div class="s">Chaque dépense arrondie au 100 ou 500 FCFA supérieur est épargnée</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+
+            <div class="sectlabel">Mes coffres <span class="more" data-go="create">+ Nouveau</span></div>
+            <div class="coffre" data-go="detail">
+              <div class="top">
+                <div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="shield"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">Rentrée scolaire</div><div class="ty">Objectif · sept. 2026</div></div>
+                <div class="amt"><div class="a">160 000</div><div class="of">/ 200 000</div></div>
+              </div>
+              <div class="prog"><div class="meter"><i style="width:80%"></i></div><div class="pmeta"><span>80% atteint</span><span>Plus que <b>40 000 FCFA</b></span></div></div>
+            </div>
+            <div class="coffre" data-go="locked">
+              <div class="top">
+                <div class="ic0" style="background:#15140F; color:var(--gold);"><span class="ic" data-ic="lock"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">Épargne bloquée</div><div class="ty"><span class="ic lk" data-ic="lock"></span>Verrouillé jusqu'au 31 déc. 2026</div></div>
+                <div class="amt"><div class="a">300 000</div><div class="of">verrouillé</div></div>
+              </div>
+              <div class="prog"><div class="meter"><i style="width:62%; background:linear-gradient(90deg,#5C7B9B,#3F5F7E)"></i></div><div class="pmeta"><span>205 jours restants</span><span>Objectif <b>discipline</b></span></div></div>
+            </div>
+            <div class="coffre" data-go="detail">
+              <div class="top">
+                <div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="home"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">Projet maison</div><div class="ty">Coffre libre · sans objectif</div></div>
+                <div class="amt"><div class="a">145 000</div><div class="of">épargné</div></div>
+              </div>
+            </div>
+            <div class="coffre" data-go="detail">
+              <div class="top">
+                <div class="ic0" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="users"></span></div>
+                <div style="flex:1; min-width:0;"><div class="nm">Vacances en famille</div><div class="ty">Coffre collectif · 4 membres</div></div>
+                <div class="amt"><div class="a">80 000</div><div class="of">/ 400 000</div></div>
+              </div>
+              <div class="prog"><div class="meter"><i style="width:20%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div><div class="pmeta"><span>20% atteint</span><span>Vous + 3 proches</span></div></div>
+            </div>
+
+            <div class="newrow tap" data-go="create" style="margin-top:6px;">
+              <div class="ic0"><span class="ic" data-ic="plus"></span></div>
+              <div style="flex:1;"><div class="t">Créer un nouveau coffre</div><div class="s">Libre, objectif, projet, verrouillé, collectif ou arrondi</div></div>
+              <span class="ic" data-ic="chevron-right" style="width:20px;height:20px;color:var(--muted2)"></span>
+            </div>
+            <div style="height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ DÉTAIL COFFRE (objectif) ============ -->
+        <div class="view" id="detail" data-screen-label="Détail coffre">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Rentrée scolaire</h4><div class="sub">Coffre à objectif</div></div><div class="bk tap" data-toast="Réglages du coffre"><span class="ic" data-ic="settings" style="width:19px;height:19px"></span></div></div>
+          <div class="vbody">
+            <div class="dhero">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div><div class="nm">Rentrée scolaire</div><div class="ty">Objectif · échéance sept. 2026</div></div></div>
+              <div class="bal">160 000 <small>FCFA</small></div>
+              <div class="bar"><i style="width:80%"></i></div>
+              <div class="pmeta"><span><b>80%</b> de 200 000 FCFA</span><span>Plus que <b>40 000 FCFA</b></span></div>
+            </div>
+
+            <div class="twocta">
+              <button class="btn btn-ink tap" data-go="add"><span class="ic" data-ic="plus"></span>Verser</button>
+              <button class="btn btn-out tap" data-go="withdraw"><span class="ic" data-ic="withdraw"></span>Retirer</button>
+            </div>
+
+            <div class="sectlabel">Aperçu</div>
+            <div class="infogrid">
+              <div class="icard"><div class="k"><span class="ic" data-ic="bolt"></span>Versement auto</div><div class="v">10 000 <small>/sem</small></div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="clock"></span>Rythme</div><div class="v">4 sem <small>restantes</small></div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="check-circle"></span>Versé ce mois</div><div class="v">40 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="chart"></span>Projection</div><div class="v">À temps</div></div>
+            </div>
+
+            <div class="sectlabel">Versement programmé</div>
+            <div class="autoban" style="background:var(--surface); border-color:var(--line);">
+              <div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="clock"></span></div>
+              <div><div class="t">10 000 FCFA chaque lundi</div><div class="s">Depuis votre solde GODE</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+
+            <div class="sectlabel">Mouvements <span class="more" data-toast="Tout l'historique">Tout voir</span></div>
+            <div class="hist">
+              <div class="row"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="plus"></span></div><div><div class="t">Versement auto</div><div class="s">Lun 8 juin · programmé</div></div><div class="amt pos">+10 000</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--gold-soft); color:var(--gold-deep)"><span class="ic" data-ic="bolt"></span></div><div><div class="t">Arrondi automatique</div><div class="s">6 juin · 4 dépenses</div></div><div class="amt pos">+2 400</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="plus"></span></div><div><div class="t">Versement manuel</div><div class="s">1 juin</div></div><div class="amt pos">+25 000</div></div>
+              <div class="row" style="border-top:1px solid var(--line)"><div class="av" style="background:var(--green-soft); color:var(--green-deep)"><span class="ic" data-ic="plus"></span></div><div><div class="t">Versement auto</div><div class="s">Lun 1 juin · programmé</div></div><div class="amt pos">+10 000</div></div>
+            </div>
+            <div style="height:16px;"></div>
+          </div>
+        </div>
+
+        <!-- ============ COFFRE VERROUILLÉ ============ -->
+        <div class="view" id="locked" data-screen-label="Coffre verrouillé">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Épargne bloquée</h4><div class="sub">Verrouillée jusqu'à échéance</div></div></div>
+          <div class="vbody">
+            <div class="dhero">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="lock"></span></div><div><div class="nm">Épargne bloquée</div><div class="ty">Verrouillé jusqu'au 31 déc. 2026</div></div></div>
+              <div class="bal">300 000 <small>FCFA</small></div>
+              <div class="bar"><i style="width:62%; background:linear-gradient(90deg,#7E9BB8,#5C7B9B)"></i></div>
+              <div class="pmeta"><span><b>205 jours</b> restants</span><span>Échéance 31 déc.</span></div>
+            </div>
+
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="clock"></span>Déblocage prévu</div><div class="v">31 déc <small>2026</small></div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="check-circle"></span>Versé ce mois</div><div class="v" style="color:var(--green-deep)">+50 000</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="lock"></span>Retrait anticipé</div><div class="v">Pénalité</div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="shield"></span>Trust Score</div><div class="v" style="color:var(--green-deep)">+ régularité</div></div>
+            </div>
+
+            <div class="sectlabel">Verrouillage</div>
+            <div class="lockbox">
+              <span class="ic" data-ic="lock"></span>
+              <div class="tx">Les fonds sont <b>bloqués jusqu'au 31 décembre 2026</b> pour vous aider à tenir votre objectif. Un <b>déblocage exceptionnel</b> reste possible, avec une <b>pénalité</b> retenue sur le montant retiré.</div>
+            </div>
+            <div style="margin:16px 16px 0;"><button class="btn btn-out tap" data-toast="Déblocage exceptionnel · pénalité appliquée" style="color:var(--ink2)"><span class="ic" data-ic="lock"></span>Demander un déblocage exceptionnel</button></div>
+            <div style="height:16px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" data-go="add"><span class="ic" data-ic="plus"></span>Renforcer mon épargne</button>
+            <div class="hint">La régularité de votre épargne améliore votre Trust Score.</div>
+          </div>
+        </div>
+
+        <!-- ============ CRÉER ============ -->
+        <div class="view" id="create" data-screen-label="Créer un coffre">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="home"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Créer un coffre</h4></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Type de coffre</div>
+            <div class="typegrid" id="typeGrid">
+              <div class="typecard on" data-type="libre"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="wallet"></span></div><div class="t">Libre</div><div class="s">Épargne sans contrainte</div></div>
+              <div class="typecard" data-type="objectif"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="shield"></span></div><div class="t">À objectif</div><div class="s">Cible + date à atteindre</div></div>
+              <div class="typecard" data-type="projet"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="home"></span></div><div class="t">Projet</div><div class="s">Modèles prêts (rentrée, maison…)</div></div>
+              <div class="typecard" data-type="bloque"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:#15140F; color:var(--gold);"><span class="ic" data-ic="lock"></span></div><div class="t">Verrouillé</div><div class="s">Bloqué jusqu'à une date</div></div>
+              <div class="typecard" data-type="commun"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="users"></span></div><div class="t">Collectif</div><div class="s">À plusieurs, invités par @handle</div></div>
+              <div class="typecard" data-type="arrondi"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="bolt"></span></div><div class="t">Arrondi auto</div><div class="s">Alimenté par l'arrondi des dépenses</div></div>
+            </div>
+
+            <div class="sectlabel">Nom du coffre</div>
+            <div class="cinput focus"><span class="v">Mon projet</span></div>
+
+            <div class="sectlabel">Icône</div>
+            <div class="iconpick" id="iconPick">
+              <div class="ip on"><span class="ic" data-ic="shield"></span></div>
+              <div class="ip"><span class="ic" data-ic="home"></span></div>
+              <div class="ip"><span class="ic" data-ic="bus"></span></div>
+              <div class="ip"><span class="ic" data-ic="gift"></span></div>
+              <div class="ip"><span class="ic" data-ic="users"></span></div>
+            </div>
+
+            <div id="objFields" style="display:none;">
+              <div class="sectlabel">Montant cible</div>
+              <div class="cinput"><span class="v" id="goalV">200 000</span><span class="suf">FCFA</span></div>
+              <div class="qchips" id="goalChips"><div class="q" data-g="100 000">100 000</div><div class="q on" data-g="200 000">200 000</div><div class="q" data-g="500 000">500 000</div></div>
+              <div class="sectlabel">Date cible</div>
+              <div class="cinput"><span class="ic" data-ic="clock" style="color:var(--muted); width:18px; height:18px;"></span><span class="v">30 septembre 2026</span></div>
+            </div>
+
+            <div id="arrondiFields" style="display:none;">
+              <div class="sectlabel">Arrondir chaque dépense au</div>
+              <div class="seg" style="margin:0 16px;" id="arrSeg">
+                <div class="on" data-arr="100">100 FCFA</div>
+                <div data-arr="500">500 FCFA</div>
+                <div data-arr="1000">1 000 FCFA</div>
+              </div>
+              <div class="sectlabel">Plafond mensuel d'arrondi</div>
+              <div class="cinput"><span class="v">25 000</span><span class="suf">FCFA</span></div>
+              <div style="margin:12px 16px 0; background:var(--gold-soft); border:1px solid #EBDDA6; border-radius:14px; padding:13px 15px; font-size:12.5px; color:var(--ink2); line-height:1.55;">
+                Exemple : une dépense de <b>1 350 FCFA</b> arrondie au 500 supérieur épargne <b>150 FCFA</b> dans ce coffre, automatiquement.
+              </div>
+            </div>
+
+            <div class="sectlabel" id="autoLbl">Versement automatique</div>
+            <div class="autoban" id="autoBan" style="background:var(--surface); border-color:var(--line);">
+              <div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="clock"></span></div>
+              <div><div class="t">10 000 FCFA / semaine</div><div class="s">Atteint l'objectif à temps</div></div>
+              <div class="sw on" data-sw></div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-go="home" data-toast="Coffre créé ✓"><span class="ic" data-ic="shield"></span>Créer mon coffre</button>
+          </div>
+        </div>
+
+        <!-- ============ VERSER ============ -->
+        <div class="view" id="add" data-screen-label="Verser">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="detail"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Verser dans le coffre</h4><div class="sub">Rentrée scolaire</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:18px 24px 0;">
+              <div class="amtBig zero" id="addDisp">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;" id="addInfo">Depuis votre solde GODE · 285 000 FCFA disponibles</div>
+            </div>
+            <div class="qchips" style="margin-top:18px;"><div class="q" data-addq="5000">5 000</div><div class="q" data-addq="10000">10 000</div><div class="q" data-addq="25000">25 000</div><div class="q" data-addq="50000">50 000</div></div>
+            <div class="keys" data-pad="add">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="addBtn" disabled>Verser</button>
+            <div class="hint">Frais GODE de <b>1,5%</b> appliqués au versement, comme tout mouvement sur la plateforme.</div>
+          </div>
+        </div>
+
+        <!-- ============ COFFRE PROJET ============ -->
+        <div class="view" id="projet" data-screen-label="Coffre Projet">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="create"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Coffre Projet</h4><div class="sub">Choisissez un modèle</div></div></div>
+          <div class="vbody">
+            <div class="sectlabel">Modèles de projet</div>
+            <div class="typegrid" id="projGrid">
+              <div class="typecard on" data-proj="rentree" data-goal="200000" data-weeks="16"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="shield"></span></div><div class="t">Rentrée scolaire</div><div class="s">200 000 FCFA</div></div>
+              <div class="typecard" data-proj="maison" data-goal="3000000" data-weeks="104"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="home"></span></div><div class="t">Construction maison</div><div class="s">3 000 000 FCFA</div></div>
+              <div class="typecard" data-proj="moto" data-goal="650000" data-weeks="32"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="bus"></span></div><div class="t">Achat moto</div><div class="s">650 000 FCFA</div></div>
+              <div class="typecard" data-proj="mariage" data-goal="1500000" data-weeks="52"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="gift"></span></div><div class="t">Mariage</div><div class="s">1 500 000 FCFA</div></div>
+              <div class="typecard" data-proj="voyage" data-goal="500000" data-weeks="24"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="send"></span></div><div class="t">Voyage</div><div class="s">500 000 FCFA</div></div>
+              <div class="typecard" data-proj="urgence" data-goal="300000" data-weeks="20"><span class="check"><span class="ic" data-ic="check-circle"></span></span><div class="ic0" style="background:var(--red-soft); color:var(--red);"><span class="ic" data-ic="shield"></span></div><div class="t">Fonds d'urgence</div><div class="s">300 000 FCFA</div></div>
+            </div>
+
+            <div class="sectlabel">Votre plan</div>
+            <div class="dhero">
+              <div class="ttl"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div><div class="nm" id="projName">Rentrée scolaire</div><div class="ty">Coffre Projet · épargne guidée</div></div></div>
+              <div class="bal" id="projGoal">200 000 <small>FCFA</small></div>
+              <div class="pmeta" style="margin-top:10px;"><span>Montant cible</span><span id="projWeeksTop">16 semaines</span></div>
+            </div>
+            <div class="infogrid" style="margin-top:16px;">
+              <div class="icard"><div class="k"><span class="ic" data-ic="clock"></span>Temps restant</div><div class="v" id="projWeeks">16 <small>sem.</small></div></div>
+              <div class="icard"><div class="k"><span class="ic" data-ic="bolt"></span>À épargner / sem.</div><div class="v" id="projPerWeek">12 500</div></div>
+            </div>
+            <div style="margin:10px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:13px; color:var(--muted);">Probabilité d'atteindre l'objectif</span><span style="font-family:var(--display); font-weight:600; font-size:18px; color:var(--green-deep);" id="projProb">92%</span></div>
+              <div class="meter" style="margin-top:11px;"><i id="projProbBar" style="width:92%; background:linear-gradient(90deg,#1FA971,#178A5B)"></i></div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:9px;" id="projProbTx">Basé sur votre épargne régulière et vos revenus GODE.</div>
+            </div>
+            <div style="height:14px;"></div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-gold tap" data-go="home" data-toast="Coffre Projet créé ✓"><span class="ic" data-ic="shield"></span>Lancer ce projet</button>
+            <div class="hint">Épargne automatique programmée pour tenir le rythme.</div>
+          </div>
+        </div>
+
+        <!-- ============ RETIRER ============ -->
+        <div class="view" id="withdraw" data-screen-label="Retirer">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="detail"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Retirer du coffre</h4><div class="sub">Rentrée scolaire · 160 000 FCFA</div></div></div>
+          <div class="vbody">
+            <div style="text-align:center; padding:18px 24px 0;">
+              <div class="amtBig zero" id="wDisp">0 <span class="cur">FCFA</span></div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:10px;" id="wInfo">Vers votre solde GODE · disponible 160 000 FCFA</div>
+            </div>
+            <div class="qchips" style="margin-top:18px;"><div class="q" data-wq="20000">20 000</div><div class="q" data-wq="50000">50 000</div><div class="q" data-wq="100000">100 000</div><div class="q" data-wq="all">Tout</div></div>
+            <div class="keys" data-pad="w">
+              <div class="key" data-k="1">1</div><div class="key" data-k="2">2</div><div class="key" data-k="3">3</div>
+              <div class="key" data-k="4">4</div><div class="key" data-k="5">5</div><div class="key" data-k="6">6</div>
+              <div class="key" data-k="7">7</div><div class="key" data-k="8">8</div><div class="key" data-k="9">9</div>
+              <div class="key" data-k="00">00</div><div class="key" data-k="0">0</div><div class="key" data-k="del"><span class="ic" data-ic="arrow-left"></span></div>
+            </div>
+          </div>
+          <div class="vfoot">
+            <button class="btn btn-ink tap" id="wBtn" disabled>Retirer vers mon solde</button>
+            <div class="hint">Frais GODE de <b>1,5%</b> appliqués au retrait, comme tout mouvement sur la plateforme.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note">
+      <h3 id="noteTitle">Mettre de côté, simplement.</h3>
+      <div id="noteBody">
+        <div class="li"><span class="ic" data-ic="shield"></span><div><b>Accueil</b> : total épargné, épargne auto, et coffres — libre, objectif, projet, verrouillé, collectif, arrondi — avec leur progression.</div></div>
+        <div class="li"><span class="ic" data-ic="home"></span><div><b>Coffre Projet</b> : modèles prêts (rentrée, maison, moto, mariage…) avec montant cible, temps restant, épargne/semaine et <b>probabilité d'atteinte</b>.</div></div>
+        <div class="li"><span class="ic" data-ic="lock"></span><div><b>Coffre verrouillé</b> : bloqué jusqu'à une date ; déblocage exceptionnel possible avec <b>pénalité</b>. La régularité nourrit le Trust Score.</div></div>
+        <div class="li"><span class="ic" data-ic="bolt"></span><div><b>Arrondi automatique</b> : un coffre alimenté tout seul — chaque dépense arrondie au 100 / 500 / 1 000 supérieur épargne la différence.</div></div>
+        <div class="li"><span class="ic" data-ic="plus"></span><div><b>Créer · Verser · Retirer</b> : flux complets, arrondi auto, épargne programmée — frais GODE <b>1,5%</b> sur les mouvements.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ');
+  const notes={
+    home:'Mettre de côté, simplement.', detail:'Un coffre à objectif, suivi de près.',
+    locked:'Épargne verrouillée, par discipline.', create:'Six types de coffres.', projet:'Un projet, un plan d\u2019épargne guidé.',
+    add:'Verser dans le coffre.', withdraw:'Retirer vers le wallet.'
+  };
+  function go(id){
+    const t=document.getElementById(id); if(!t) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    t.classList.add('on');
+    const sc=t.querySelector('.vbody'); if(sc) sc.scrollTop=0;
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c.getAttribute('data-go')===id));
+    if(notes[id]) document.getElementById('noteTitle').textContent=notes[id];
+  }
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1700); }
+
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); }
+    const sw=e.target.closest('[data-sw]'); if(sw){ sw.classList.toggle('on'); }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); }
+  });
+
+  // type select
+  document.querySelectorAll('#typeGrid .typecard').forEach(c=>c.addEventListener('click',()=>{
+    if(c.getAttribute('data-type')==='projet'){ go('projet'); return; }
+    document.querySelectorAll('#typeGrid .typecard').forEach(x=>x.classList.toggle('on',x===c));
+    const ty=c.getAttribute('data-type');
+    document.getElementById('objFields').style.display = ty==='objectif' ? '' : 'none';
+    document.getElementById('arrondiFields').style.display = ty==='arrondi' ? '' : 'none';
+    // l'arrondi alimente le coffre tout seul → pas de versement programmé
+    const showAuto = ty!=='arrondi';
+    document.getElementById('autoLbl').style.display = showAuto ? '' : 'none';
+    document.getElementById('autoBan').style.display = showAuto ? '' : 'none';
+  }));
+  // segment arrondi
+  document.querySelectorAll('#arrSeg div').forEach(s=>s.addEventListener('click',()=>document.querySelectorAll('#arrSeg div').forEach(x=>x.classList.toggle('on',x===s))));
+  // projet models
+  const PROJNAMES={rentree:'Rentrée scolaire',maison:'Construction maison',moto:'Achat moto',mariage:'Mariage',voyage:'Voyage',urgence:'Fonds d\u2019urgence'};
+  function pickProj(card){
+    document.querySelectorAll('#projGrid .typecard').forEach(x=>x.classList.toggle('on',x===card));
+    const goal=parseInt(card.getAttribute('data-goal'),10), weeks=parseInt(card.getAttribute('data-weeks'),10);
+    const per=Math.round(goal/weeks/500)*500;
+    const prob=Math.max(55,Math.min(96, Math.round(98 - per/2600)));
+    document.getElementById('projName').textContent=PROJNAMES[card.getAttribute('data-proj')];
+    document.getElementById('projGoal').innerHTML=fmt(goal)+' <small>FCFA</small>';
+    document.getElementById('projWeeksTop').textContent=weeks+' semaines';
+    document.getElementById('projWeeks').innerHTML=weeks+' <small>sem.</small>';
+    document.getElementById('projPerWeek').textContent=fmt(per);
+    document.getElementById('projProb').textContent=prob+'%';
+    document.getElementById('projProbBar').style.width=prob+'%';
+    const tx=prob>=85?'Très atteignable avec votre épargne régulière.':prob>=70?'Atteignable en gardant le rythme chaque semaine.':'Ambitieux — augmentez le versement hebdo ou la durée.';
+    document.getElementById('projProbTx').textContent=tx;
+  }
+  document.querySelectorAll('#projGrid .typecard').forEach(c=>c.addEventListener('click',()=>pickProj(c)));
+  document.querySelectorAll('#iconPick .ip').forEach(p=>p.addEventListener('click',()=>document.querySelectorAll('#iconPick .ip').forEach(x=>x.classList.toggle('on',x===p))));
+  document.querySelectorAll('#goalChips .q').forEach(q=>q.addEventListener('click',()=>{ document.querySelectorAll('#goalChips .q').forEach(x=>x.classList.toggle('on',x===q)); document.getElementById('goalV').textContent=q.getAttribute('data-g'); }));
+
+  // ---- keypad helper ----
+  function makePad(padSel,dispId,btnId,opts){
+    let amt=0; const disp=document.getElementById(dispId), btn=document.getElementById(btnId);
+    function render(){ disp.innerHTML=(amt?fmt(amt):'0')+' <span class="cur">FCFA</span>'; disp.classList.toggle('zero',!amt); btn.disabled=!(amt>0 && amt<=opts.max);
+      if(opts.info){ document.getElementById(opts.info).style.color = amt>opts.max ? 'var(--red)' : 'var(--muted)'; } }
+    document.querySelectorAll('[data-pad="'+padSel+'"] .key').forEach(k=>k.addEventListener('click',()=>{
+      const v=k.getAttribute('data-k'); let s=String(amt||0);
+      if(v==='del') s=s.length<=1?'0':s.slice(0,-1); else { if(s==='0')s=''; s=(s+v).slice(0,9); }
+      amt=parseInt(s||'0',10); render();
+    }));
+    document.querySelectorAll('[data-'+opts.qattr+']').forEach(q=>q.addEventListener('click',()=>{
+      const raw=q.getAttribute('data-'+opts.qattr); amt = raw==='all'?opts.max:parseInt(raw,10); render();
+    }));
+    btn.addEventListener('click',()=>{ if(btn.disabled) return; opts.onConfirm(amt); amt=0; render(); });
+    render();
+  }
+  makePad('add','addDisp','addBtn',{max:285000,qattr:'addq',info:'addInfo',onConfirm:a=>{ showToast(fmt(a)+' FCFA versés dans le coffre ✓'); go('detail'); }});
+  makePad('w','wDisp','wBtn',{max:160000,qattr:'wq',info:'wInfo',onConfirm:a=>{ showToast(fmt(a)+' FCFA retirés vers votre solde ✓'); go('detail'); }});
+
+  window.injectIcons(document.body);
+  go('home');
+})();
+</script>
+</body>
+</html>

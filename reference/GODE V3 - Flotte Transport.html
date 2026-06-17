@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Flotte Transport (B2B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1340px; margin:0 auto; padding:34px 28px 70px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:22px; }
+  .head .logo{ width:40px; height:40px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+  .backlink{ margin-left:auto; font-size:13px; font-weight:600; color:var(--ink2); text-decoration:none; display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:9px 13px; }
+  .backlink .ic{ width:15px; height:15px; }
+
+  .winframe{ border-radius:22px; overflow:hidden; background:var(--surface); border:1px solid var(--line2); box-shadow:0 50px 90px -44px rgba(20,18,10,.5); }
+  .winbar{ display:flex; align-items:center; gap:8px; padding:11px 16px; background:#EFEADD; border-bottom:1px solid var(--line2); }
+  .winbar .dots{ display:flex; gap:7px; } .winbar .dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+  .winurl{ margin:0 auto; font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 16px; display:flex; align-items:center; gap:7px; }
+  .winurl .ic{ width:12px; height:12px; color:var(--green-deep); }
+
+  .shell{ display:grid; grid-template-columns:232px 1fr; min-height:800px; }
+  .side{ background:#15140F; color:#fff; padding:20px 16px; display:flex; flex-direction:column; }
+  .side .brand{ display:flex; align-items:center; gap:11px; padding:4px 8px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .side .brand .wordmark{ color:#fff; font-size:16px; } .side .brand .role{ font-family:var(--mono); font-size:9px; letter-spacing:.14em; color:var(--gold); margin-top:2px; }
+  .navx{ display:flex; flex-direction:column; gap:3px; margin-top:16px; }
+  .nx{ display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:11px; color:rgba(255,255,255,.62); font-size:13.5px; font-weight:600; cursor:pointer; }
+  .nx .ic{ width:19px; height:19px; } .nx .ic-cust svg{ width:19px; height:19px; }
+  .nx:hover{ background:rgba(255,255,255,.05); color:#fff; } .nx.on{ background:rgba(212,175,55,.14); color:var(--gold); }
+  .side .who{ margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 8px 2px; border-top:1px solid rgba(255,255,255,.08); }
+  .side .who .av{ width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#E6C658,#C49A28);display:flex;align-items:center;justify-content:center;color:#15140F;font-family:var(--display);font-weight:700;font-size:14px; }
+  .side .who .nm{ font-size:13px; font-weight:700; color:#fff; } .side .who .em{ font-size:11px; color:rgba(255,255,255,.5); }
+
+  .main{ background:var(--bg); overflow:hidden; }
+  .topbar{ display:flex; align-items:center; gap:16px; padding:18px 26px; border-bottom:1px solid var(--line); background:var(--surface2); }
+  .topbar h1{ font-size:22px; font-weight:600; }
+  .live{ display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--green-deep); background:var(--green-soft); border-radius:30px; padding:6px 12px; }
+  .live .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(31,169,113,.5);} 70%{ box-shadow:0 0 0 7px rgba(31,169,113,0);} 100%{ box-shadow:0 0 0 0 rgba(31,169,113,0);} }
+  .seg{ margin-left:auto; display:flex; gap:3px; background:var(--bg2); border-radius:11px; padding:3px; }
+  .seg .o{ padding:7px 13px; border-radius:9px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer; } .seg .o.on{ background:var(--surface); color:var(--ink); box-shadow:0 2px 5px -2px rgba(20,16,6,.2); }
+
+  .content{ padding:22px 26px 30px; height:700px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ width:9px; } .content::-webkit-scrollbar-thumb{ background:var(--line2); border-radius:5px; }
+
+  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .kpi{ background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; }
+  .kpi .top{ display:flex; align-items:center; justify-content:space-between; }
+  .kpi .ico{ width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center; } .kpi .ico .ic{ width:20px;height:20px; } .kpi .ico .ic-cust svg{ width:20px;height:20px; }
+  .kpi .delta{ font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap; } .kpi .delta.up{ background:var(--green-soft); color:var(--green-deep); }
+  .kpi .v{ font-family:var(--display); font-weight:600; font-size:27px; margin-top:14px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; } .kpi .v small{ font-size:13px; color:var(--muted); font-weight:600; }
+  .kpi .k{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+
+  .grid2{ display:grid; grid-template-columns:1.5fr 1fr; gap:18px; margin-top:18px; align-items:start; }
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .panel .ph{ display:flex; align-items:center; gap:10px; margin-bottom:16px; } .panel .ph h3{ font-size:16px; font-weight:600; } .panel .ph .sub{ font-size:12px; color:var(--muted); } .panel .ph .act{ margin-left:auto; font-size:12.5px; font-weight:700; color:var(--gold-deep); cursor:pointer; }
+
+  .chart{ display:flex; align-items:flex-end; gap:10px; height:180px; padding-top:8px; }
+  .chart .bar{ flex:1; display:flex; flex-direction:column; align-items:center; gap:9px; height:100%; justify-content:flex-end; }
+  .chart .bar .b{ width:100%; max-width:34px; border-radius:8px 8px 4px 4px; background:linear-gradient(180deg,#2B2618,#15140F); position:relative; }
+  .chart .bar.acc .b{ background:linear-gradient(180deg,#E6C658,#CDA02E); }
+  .chart .bar .lab{ font-size:11px; color:var(--muted); } .chart .bar .val{ position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:10.5px; font-weight:700; white-space:nowrap; color:var(--ink2); }
+
+  /* flotte wallet hero */
+  .fhero{ border-radius:18px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:radial-gradient(120% 90% at 90% -10%, rgba(212,175,55,.3), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#1A1710 55%,#0F0D08); box-shadow:inset 0 0 0 1px rgba(212,175,55,.16); }
+  .fhero .lab{ font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:rgba(255,255,255,.55); }
+  .fhero .big{ font-family:var(--display); font-weight:600; font-size:30px; margin-top:6px; font-variant-numeric:tabular-nums; } .fhero .big small{ font-size:15px; color:var(--gold); }
+  .fhero .row{ display:flex; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); }
+  .fhero .row .k{ font-size:11px; color:rgba(255,255,255,.55); } .fhero .row .v{ font-weight:800; font-size:15px; margin-top:2px; font-variant-numeric:tabular-nums; }
+
+  /* bar list (lignes/zones) */
+  .barlist .br{ margin-bottom:13px; } .barlist .br:last-child{ margin-bottom:0; }
+  .barlist .lr{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; } .barlist .lr .n{ font-weight:600; } .barlist .lr .a{ font-weight:700; font-variant-numeric:tabular-nums; }
+  .barlist .track{ height:8px; border-radius:6px; background:var(--bg2); overflow:hidden; } .barlist .track i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#E6C658,#CDA02E); }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:500; padding:0 10px 11px; border-bottom:1px solid var(--line); }
+  td{ padding:13px 10px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; } tr:last-child td{ border-bottom:none; }
+  .ucell{ display:flex; align-items:center; gap:11px; } .ucell .av{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; flex:0 0 auto; } .ucell .av .ic-cust svg{ width:18px; height:18px; }
+  .ucell .nm{ font-weight:700; font-size:13.5px; } .ucell .sub{ font-size:11.5px; color:var(--muted); font-family:var(--mono); }
+  .num{ font-variant-numeric:tabular-nums; font-weight:700; }
+  .mini{ height:32px; padding:0 12px; border-radius:9px; font-size:12px; font-weight:700; border:none; cursor:pointer; font-family:var(--display); display:inline-flex; align-items:center; gap:6px; } .mini .ic{ width:13px; height:13px; }
+  .mini.ok{ background:var(--ink); color:#fff; } .mini.gh{ background:var(--bg2); color:var(--ink2); }
+  .rank{ width:24px; height:24px; border-radius:8px; background:var(--bg2); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:700; font-size:12px; color:var(--ink2); flex:0 0 auto; }
+  .rank.g1{ background:var(--gold); color:#15140F; }
+
+  .secthead{ display:flex; align-items:center; gap:12px; margin:26px 2px 14px; } .secthead h2{ font-size:18px; font-weight:600; } .secthead .ic0{ width:30px;height:30px;border-radius:9px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--ink2); } .secthead .ic0 .ic{ width:17px;height:17px; } .secthead .ic0 .ic-cust svg{ width:17px;height:17px; } .secthead .ln{ flex:1; height:1px; background:var(--line); }
+
+  /* QR cards */
+  .qrgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .qrc{ border-radius:18px; padding:18px; color:#fff; text-align:center; position:relative; overflow:hidden;
+    background:radial-gradient(120% 80% at 85% -10%, rgba(212,175,55,.26), rgba(212,175,55,0) 52%), linear-gradient(158deg,#2B2618,#15140F 60%,#0F0D08); box-shadow:inset 0 0 0 1px rgba(212,175,55,.14); }
+  .qrc .k{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--gold); } .qrc .nm{ font-family:var(--display); font-weight:600; font-size:15px; margin-top:3px; }
+  .qrc .box{ background:#fff; border-radius:14px; padding:12px; width:118px; height:118px; margin:14px auto 0; } .qrc .box .qg{ width:100%; height:100%; }
+  .qrc .id{ font-family:var(--mono); font-size:11px; color:rgba(255,255,255,.6); margin-top:12px; }
+
+  .pill-amber{ background:var(--gold-soft); color:var(--gold-deep); }
+
+  @media (max-width:1080px){ .grid2{ grid-template-columns:1fr; } .kpis{ grid-template-columns:repeat(2,1fr); } .qrgrid{ grid-template-columns:1fr; } .content{ height:auto; } }
+  @media (max-width:760px){ .shell{ grid-template-columns:1fr; } .side{ display:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 9 <b>● Flotte Transport</b> · console B2B</div>
+      <div style="font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink);">Wallet flotte · sous-wallets · recettes temps réel</div>
+    </div>
+    <a class="backlink" href="GODE V3 - Transport.html"><span class="ic" data-ic="arrow-left"></span>App client</a>
+  </div>
+
+  <div class="winframe">
+    <div class="winbar">
+      <div class="dots"><i style="background:#E06A5B"></i><i style="background:#E9C15E"></i><i style="background:#69BE7B"></i></div>
+      <div class="winurl"><span class="ic" data-ic="lock"></span>flotte.gode.app/trans-congo</div>
+    </div>
+
+    <div class="shell">
+      <aside class="side">
+        <div class="brand">
+          <svg style="width:34px;height:34px" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#23211A"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+          <div><span class="wordmark">GODE</span><div class="role">FLOTTE TRANSPORT</div></div>
+        </div>
+        <nav class="navx" id="navx">
+          <a class="nx on" data-sec="overview"><span class="ic" data-ic="grid"></span>Vue d'ensemble</a>
+          <a class="nx" data-sec="recettes"><span class="ic" data-ic="chart"></span>Recettes</a>
+          <a class="nx" data-sec="vehicules"><span class="ic-cust" id="nvVeh"></span>Véhicules</a>
+          <a class="nx" data-sec="chauffeurs"><span class="ic" data-ic="user"></span>Chauffeurs</a>
+          <a class="nx" data-sec="tx"><span class="ic" data-ic="clock"></span>Transactions</a>
+          <a class="nx" data-sec="qr"><span class="ic" data-ic="qr"></span>QR Codes</a>
+          <a class="nx" data-sec="abos"><span class="ic" data-ic="card"></span>Abonnements</a>
+        </nav>
+        <div class="who"><div class="av">TC</div><div><div class="nm">Trans Congo SARL</div><div class="em">Admin flotte</div></div></div>
+      </aside>
+
+      <div class="main">
+        <div class="topbar">
+          <h1>Vue d'ensemble</h1>
+          <span class="live"><span class="dot"></span>Temps réel</span>
+          <div class="seg" id="periodSeg"><div class="o">Jour</div><div class="o on">Semaine</div><div class="o">Mois</div></div>
+        </div>
+
+        <div class="content">
+          <!-- KPIs temps réel -->
+          <div class="kpis">
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="chart"></span></div><span class="delta up">+9,2%</span></div><div class="v">3,84 <small>M FCFA</small></div><div class="k">Chiffre d'affaires · aujourd'hui</div></div>
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--bg2); color:var(--ink);"><span class="ic-cust" id="kVeh"></span></div><span class="delta up">+312</span></div><div class="v">1 847</div><div class="k">Courses effectuées</div></div>
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="users"></span></div><span class="delta up">+1,1k</span></div><div class="v">9 420</div><div class="k">Passagers transportés</div></div>
+            <div class="kpi"><div class="top"><div class="ico" style="background:#15140F; color:var(--gold);"><span class="ic-cust" id="kVeh2"></span></div><span class="delta up">98%</span></div><div class="v">42 <small>/ 43</small></div><div class="k">Véhicules en service</div></div>
+          </div>
+
+          <div class="grid2">
+            <div class="panel">
+              <div class="ph"><div><h3>Chiffre d'affaires · 7 jours</h3><div class="sub">En millions de FCFA · toutes recettes encaissées</div></div><div class="act" data-toast="Export comptable (CSV)">Exporter</div></div>
+              <div class="chart">
+                <div class="bar"><div class="b" style="height:52%"><span class="val">3,1</span></div><div class="lab">Lun</div></div>
+                <div class="bar"><div class="b" style="height:61%"><span class="val">3,6</span></div><div class="lab">Mar</div></div>
+                <div class="bar"><div class="b" style="height:55%"><span class="val">3,3</span></div><div class="lab">Mer</div></div>
+                <div class="bar"><div class="b" style="height:70%"><span class="val">4,2</span></div><div class="lab">Jeu</div></div>
+                <div class="bar"><div class="b" style="height:84%"><span class="val">5,0</span></div><div class="lab">Ven</div></div>
+                <div class="bar"><div class="b" style="height:92%"><span class="val">5,5</span></div><div class="lab">Sam</div></div>
+                <div class="bar acc"><div class="b" style="height:64%"><span class="val">3,8</span></div><div class="lab">Auj.</div></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="ph"><div><h3>Wallet de la flotte</h3><div class="sub">Encaissement automatique</div></div></div>
+              <div class="fhero">
+                <div class="lab">SOLDE PRINCIPAL FLOTTE</div>
+                <div class="big">18 640 000 <small>F</small></div>
+                <div class="row"><div style="flex:1;"><div class="k">À reverser (chauffeurs)</div><div class="v" style="color:var(--gold)">4 215 000 F</div></div><div style="flex:1;"><div class="k">Sous-wallets actifs</div><div class="v">43</div></div></div>
+              </div>
+              <button class="mini ok" style="width:100%; justify-content:center; margin-top:14px; height:42px; border-radius:13px;" data-toast="Reversement lancé vers les chauffeurs"><span class="ic" data-ic="send"></span>Lancer les reversements</button>
+            </div>
+          </div>
+
+          <!-- Revenus par ligne / zone -->
+          <div class="grid2">
+            <div class="panel">
+              <div class="ph"><div><h3>Revenus par ligne</h3></div><div class="act" data-toast="Détail par ligne">Détail</div></div>
+              <div class="barlist">
+                <div class="br"><div class="lr"><span class="n">Ligne 7 · Bacongo ↔ Centre</span><span class="a">1,24 M</span></div><div class="track"><i style="width:100%"></i></div></div>
+                <div class="br"><div class="lr"><span class="n">Ligne 3 · Poto-Poto ↔ Plateau</span><span class="a">980 K</span></div><div class="track"><i style="width:79%"></i></div></div>
+                <div class="br"><div class="lr"><span class="n">Ligne 12 · Moungali ↔ Gare</span><span class="a">640 K</span></div><div class="track"><i style="width:52%"></i></div></div>
+                <div class="br"><div class="lr"><span class="n">Interurbain · Brazza ↔ P.-Noire</span><span class="a">410 K</span></div><div class="track"><i style="width:33%"></i></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="ph"><div><h3>Revenus par zone</h3></div></div>
+              <div class="barlist">
+                <div class="br"><div class="lr"><span class="n">Brazzaville</span><span class="a">2,30 M</span></div><div class="track"><i style="width:100%"></i></div></div>
+                <div class="br"><div class="lr"><span class="n">Pointe-Noire</span><span class="a">1,05 M</span></div><div class="track"><i style="width:46%"></i></div></div>
+                <div class="br"><div class="lr"><span class="n">Dolisie</span><span class="a">490 K</span></div><div class="track"><i style="width:21%"></i></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Véhicules (sous-wallets) -->
+          <div class="secthead"><div class="ic0"><span class="ic-cust" id="shVeh"></span></div><h2>Sous-wallets par véhicule</h2><div class="ln"></div><span class="act" style="color:var(--gold-deep); font-size:12.5px; font-weight:700; cursor:pointer;" data-toast="Ajouter un véhicule">+ Véhicule</span></div>
+          <div class="panel" style="padding:14px 20px;">
+            <table>
+              <thead><tr><th>Véhicule</th><th>Chauffeur</th><th>Recettes (jour)</th><th>Courses</th><th>Sous-wallet</th><th>Statut</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><div class="ucell"><div class="av" style="background:#15140F"><span class="ic-cust" id="rv1"></span></div><div><div class="nm">Bus · Hiace 01</div><div class="sub">VH-1042 · Ligne 7</div></div></div></td><td>Maxime Obami</td><td class="num">142 000</td><td class="num">86</td><td class="num">142 000</td><td><span class="pill pill-green">● En service</span></td><td style="text-align:right;"><button class="mini gh" data-toast="Détail véhicule VH-1042">Gérer</button></td></tr>
+                <tr><td><div class="ucell"><div class="av" style="background:#15140F"><span class="ic-cust" id="rv2"></span></div><div><div class="nm">Bus · Coaster 04</div><div class="sub">VH-1088 · Ligne 3</div></div></div></td><td>Awa Diop</td><td class="num">118 500</td><td class="num">71</td><td class="num">118 500</td><td><span class="pill pill-green">● En service</span></td><td style="text-align:right;"><button class="mini gh" data-toast="Détail véhicule VH-1088">Gérer</button></td></tr>
+                <tr><td><div class="ucell"><div class="av" style="background:#6B7075"><span class="ic-cust" id="rv3"></span></div><div><div class="nm">Taxi · Corolla 11</div><div class="sub">VH-2210 · Zone Centre</div></div></div></td><td>Patrick Nguesso</td><td class="num">64 000</td><td class="num">29</td><td class="num">64 000</td><td><span class="pill pill-amber">Pause</span></td><td style="text-align:right;"><button class="mini gh" data-toast="Détail véhicule VH-2210">Gérer</button></td></tr>
+                <tr><td><div class="ucell"><div class="av" style="background:#3F8B73"><span class="ic-cust" id="rv4"></span></div><div><div class="nm">Moto · Boxer 07</div><div class="sub">VH-3304 · Zone Bacongo</div></div></div></td><td>Brel Mavoungou</td><td class="num">38 200</td><td class="num">44</td><td class="num">38 200</td><td><span class="pill pill-ink">Hors service</span></td><td style="text-align:right;"><button class="mini gh" data-toast="Détail véhicule VH-3304">Gérer</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Top chauffeurs -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="user"></span></div><h2>Chauffeurs les plus performants</h2><div class="ln"></div></div>
+          <div class="panel" style="padding:14px 20px;">
+            <table>
+              <thead><tr><th>#</th><th>Chauffeur</th><th>Véhicule</th><th>CA (semaine)</th><th>Courses</th><th>Note</th><th>Sous-wallet</th></tr></thead>
+              <tbody>
+                <tr><td><span class="rank g1">1</span></td><td><div class="ucell"><div class="av" style="background:linear-gradient(150deg,#9AA0A6,#6B7075)">M</div><div><div class="nm">Maxime Obami</div><div class="sub">CH-2048</div></div></div></td><td>Hiace 01</td><td class="num">842 000</td><td class="num">512</td><td class="num" style="color:var(--gold-deep)">★ 4,9</td><td class="num">126 300</td></tr>
+                <tr><td><span class="rank">2</span></td><td><div class="ucell"><div class="av" style="background:linear-gradient(150deg,#C58F8F,#9B5C5C)">A</div><div><div class="nm">Awa Diop</div><div class="sub">CH-1907</div></div></div></td><td>Coaster 04</td><td class="num">731 500</td><td class="num">468</td><td class="num" style="color:var(--gold-deep)">★ 4,8</td><td class="num">109 700</td></tr>
+                <tr><td><span class="rank">3</span></td><td><div class="ucell"><div class="av" style="background:linear-gradient(150deg,#7FB3A0,#3F8B73)">P</div><div><div class="nm">Patrick Nguesso</div><div class="sub">CH-2211</div></div></div></td><td>Corolla 11</td><td class="num">468 000</td><td class="num">214</td><td class="num" style="color:var(--gold-deep)">★ 4,7</td><td class="num">70 200</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- QR Codes -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="qr"></span></div><h2>QR Codes d'encaissement</h2><div class="ln"></div><span style="font-size:12px; color:var(--muted);">Le client scanne pour payer via son Wallet GODE</span></div>
+          <div class="qrgrid">
+            <div class="qrc"><div class="k">QR SOCIÉTÉ</div><div class="nm">Trans Congo SARL</div><div class="box"><div class="qg" id="qrSoc"></div></div><div class="id">TC-SOC-0001</div></div>
+            <div class="qrc"><div class="k">QR VÉHICULE</div><div class="nm">Bus · Hiace 01</div><div class="box"><div class="qg" id="qrVeh"></div></div><div class="id">VH-1042</div></div>
+            <div class="qrc"><div class="k">QR CHAUFFEUR</div><div class="nm">Maxime Obami</div><div class="box"><div class="qg" id="qrCh"></div></div><div class="id">CH-2048</div></div>
+          </div>
+
+          <!-- Transactions -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="clock"></span></div><h2>Encaissements récents</h2><div class="ln"></div><div class="act" style="color:var(--gold-deep); font-size:12.5px; font-weight:700; cursor:pointer;" data-toast="Rapport journalier généré">Rapport du jour</div></div>
+          <div class="panel" style="padding:14px 20px;">
+            <table>
+              <thead><tr><th>Référence</th><th>Véhicule / Ligne</th><th>Passager</th><th>Montant</th><th>Frais GODE (1,5%)</th><th>Net flotte</th><th>Heure</th></tr></thead>
+              <tbody>
+                <tr><td class="mono" style="font-size:12px;">TRX-9921</td><td>Hiace 01 · L7</td><td>QR client</td><td class="num">150</td><td class="num" style="color:var(--muted)">2</td><td class="num">148</td><td style="color:var(--muted)">10:24</td></tr>
+                <tr><td class="mono" style="font-size:12px;">TRX-9920</td><td>Corolla 11 · Centre</td><td>Awa D.</td><td class="num">2 500</td><td class="num" style="color:var(--muted)">38</td><td class="num">2 462</td><td style="color:var(--muted)">10:22</td></tr>
+                <tr><td class="mono" style="font-size:12px;">TRX-9919</td><td>Coaster 04 · L3</td><td>QR client</td><td class="num">150</td><td class="num" style="color:var(--muted)">2</td><td class="num">148</td><td style="color:var(--muted)">10:21</td></tr>
+                <tr><td class="mono" style="font-size:12px;">TRX-9918</td><td>Interurbain · BZ→PN</td><td>John K.</td><td class="num">11 000</td><td class="num" style="color:var(--muted)">165</td><td class="num">10 835</td><td style="color:var(--muted)">10:18</td></tr>
+                <tr><td class="mono" style="font-size:12px;">TRX-9917</td><td>Boxer 07 · Bacongo</td><td>QR client</td><td class="num">800</td><td class="num" style="color:var(--muted)">12</td><td class="num">788</td><td style="color:var(--muted)">10:15</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Abonnements -->
+          <div class="secthead"><div class="ic0"><span class="ic" data-ic="card"></span></div><h2>Abonnements & cartes</h2><div class="ln"></div><span class="act" style="color:var(--gold-deep); font-size:12.5px; font-weight:700; cursor:pointer;" data-toast="Nouvelle formule d'abonnement">+ Formule</span></div>
+          <div class="kpis" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--gold-soft); color:var(--gold-deep);"><span class="ic" data-ic="bus"></span></div></div><div class="v">2 416</div><div class="k">Pass Mensuel Bus actifs · 5 000 F</div></div>
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--bg2); color:var(--ink);"><span class="ic" data-ic="card"></span></div></div><div class="v">8 930</div><div class="k">Cartes rechargeables émises</div></div>
+            <div class="kpi"><div class="top"><div class="ico" style="background:var(--green-soft); color:var(--green-deep);"><span class="ic" data-ic="chart"></span></div></div><div class="v">12,1 <small>M F</small></div><div class="k">Recettes abonnements · mois</div></div>
+          </div>
+          <div style="height:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed; left:50%; bottom:38px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.25s; z-index:50; box-shadow:0 12px 30px -8px rgba(0,0,0,.4);"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const BUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="12" rx="2.4"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="16" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>';
+  const CAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 6 7.6A2 2 0 0 1 7.9 6.2h8.2A2 2 0 0 1 18 7.6l1.5 4.9"/><path d="M3.6 12.5h16.8v4.2a1 1 0 0 1-1 1H18a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1z"/><circle cx="7.2" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="16.8" cy="15" r=".9" fill="currentColor" stroke="none"/></svg>';
+  const MOTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5h6l3.5-5h3M9 11.5h4l2 5M14.5 7.5h2.5l1 2.5"/></svg>';
+  function setCust(id,svg){ const e=document.getElementById(id); if(e){ e.classList.add('ic-cust'); e.innerHTML=svg; } }
+  ['nvVeh','kVeh','kVeh2','shVeh','rv1','rv2'].forEach(id=>setCust(id,BUS));
+  setCust('rv3',CAR); setCust('rv4',MOTO);
+
+  let toastT; const toast=document.getElementById('toast');
+  function showToast(m){ toast.textContent=m; toast.style.opacity='1'; toast.style.transform='translateX(-50%) translateY(0)'; clearTimeout(toastT); toastT=setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateX(-50%) translateY(20px)'; },1800); }
+  document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>showToast(el.getAttribute('data-toast'))));
+
+  // sidebar nav -> scroll to sections
+  const items=document.querySelectorAll('.nx[data-sec]'); const content=document.querySelector('.content');
+  const map={ recettes:'chiffre', vehicules:'sous-wallets', chauffeurs:'performants', tx:'encaissements', qr:'qr codes', abos:'abonnements' };
+  items.forEach(it=>it.addEventListener('click',()=>{
+    items.forEach(x=>x.classList.remove('on')); it.classList.add('on');
+    const sec=it.getAttribute('data-sec');
+    if(sec==='overview'){ content.scrollTo({top:0,behavior:'smooth'}); return; }
+    const key=map[sec]; let target=null;
+    document.querySelectorAll('.content .secthead h2, .content .panel .ph h3').forEach(h=>{ if(!target && h.textContent.toLowerCase().includes(key)) target=h.closest('.secthead')||h.closest('.panel'); });
+    if(target) content.scrollTo({top:target.offsetTop-12, behavior:'smooth'});
+  }));
+  document.querySelectorAll('#periodSeg .o').forEach(o=>o.addEventListener('click',()=>{ document.querySelectorAll('#periodSeg .o').forEach(x=>x.classList.toggle('on',x===o)); showToast('Période : '+o.textContent.trim()); }));
+
+  window.godeQR(document.getElementById('qrSoc'), {seed:1, n:21});
+  window.godeQR(document.getElementById('qrVeh'), {seed:1042, n:21});
+  window.godeQR(document.getElementById('qrCh'), {seed:2048, n:21});
+
+  window.injectIcons(document.body);
+})();
+</script>
+</body>
+</html>

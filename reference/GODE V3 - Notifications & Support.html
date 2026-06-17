@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GODE V3 — Notifications & Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gode-core.css">
+<style>
+  body{ min-height:100vh; }
+  .page{ max-width:1180px; margin:0 auto; padding:40px 32px 80px; }
+  .head{ display:flex; align-items:center; gap:16px; margin-bottom:8px; }
+  .head .logo{ width:42px; height:42px; }
+  .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  .eyebrow b{ color:var(--gold-deep); font-weight:500; }
+  .head .sub{ font-family:var(--display); font-weight:600; font-size:20px; color:var(--ink); }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:18px; margin:26px 0 30px; }
+  .ngroup{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .ngroup .gl{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:9px; display:flex; align-items:center; gap:7px; }
+  .ngroup .gl .ic{ width:15px; height:15px; color:var(--gold-deep); }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .chip{ font-size:12.5px; font-weight:600; color:var(--ink2); background:var(--bg2); border:1px solid transparent; border-radius:9px; padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--line2); } .chip.on{ background:var(--ink); color:#fff; }
+
+  .stagewrap{ display:flex; gap:48px; align-items:flex-start; flex-wrap:wrap; }
+
+  .view{ position:absolute; inset:0; display:none; flex-direction:column; background:var(--bg); }
+  .view.on{ display:flex; }
+  .vbody{ flex:1; overflow-y:auto; } .vbody::-webkit-scrollbar{ width:0; }
+  .vfoot{ padding:14px 18px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,241,233,0),var(--bg) 26%); }
+  .appbar > div.tt{ flex:1; min-width:0; } .appbar h4{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* context segmented (notifications) */
+  .ctxseg{ display:flex; gap:6px; background:var(--bg2); border-radius:12px; padding:4px; margin:6px 16px 0; }
+  .ctxseg div{ flex:1; text-align:center; font-size:12.5px; font-weight:600; color:var(--muted); padding:8px 0; border-radius:9px; cursor:pointer; }
+  .ctxseg div.on{ background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+
+  .daylabel{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted2); padding:16px 20px 6px; }
+  .nlist{ margin:0 16px; display:flex; flex-direction:column; gap:9px; }
+  .ncard{ display:flex; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 14px; position:relative; }
+  .ncard.unread{ border-color:var(--gold); box-shadow:0 6px 16px -12px rgba(212,175,55,.5); }
+  .ncard .ic0{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .ncard .ic0 .ic{ width:20px; height:20px; }
+  .ic-green{ background:var(--green-soft); color:var(--green-deep); }
+  .ic-gold{ background:var(--gold-soft); color:var(--gold-deep); }
+  .ic-ink{ background:var(--bg2); color:var(--ink2); }
+  .ic-red{ background:var(--red-soft); color:var(--red); }
+  .ncard .t{ font-weight:700; font-size:13.5px; } .ncard .s{ font-size:12px; color:var(--muted); margin-top:2px; line-height:1.4; }
+  .ncard .tm{ font-family:var(--mono); font-size:10.5px; color:var(--muted2); margin-top:5px; }
+  .ncard .dot{ position:absolute; top:14px; right:14px; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+  .ncat{ display:inline-block; font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:var(--bg2); padding:2px 7px; border-radius:5px; margin-top:6px; }
+
+  /* support hub */
+  .searchbar{ margin:8px 16px 0; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; height:48px; display:flex; align-items:center; gap:10px; padding:0 15px; color:var(--muted); }
+  .searchbar .ic{ width:19px; height:19px; }
+  .hubgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 16px 0; }
+  .hub{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 14px; cursor:pointer; transition:.16s; }
+  .hub:hover{ border-color:var(--line2); transform:translateY(-1px); }
+  .hub .ic0{ width:44px; height:44px; border-radius:13px; background:#15140F; color:var(--gold); display:flex; align-items:center; justify-content:center; }
+  .hub .ic0 .ic{ width:22px; height:22px; }
+  .hub .t{ font-weight:700; font-size:14px; margin-top:11px; } .hub .s{ font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
+
+  .faq{ margin:8px 16px 0; }
+  .faqi{ background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-bottom:9px; overflow:hidden; }
+  .faqi .q{ display:flex; align-items:center; gap:10px; padding:14px 15px; cursor:pointer; font-weight:600; font-size:13.5px; }
+  .faqi .q .ic{ width:18px; height:18px; color:var(--muted); margin-left:auto; transition:.2s; flex:0 0 auto; }
+  .faqi.open .q .ic{ transform:rotate(180deg); color:var(--gold-deep); }
+  .faqi .a{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
+  .faqi.open .a{ max-height:200px; }
+  .faqi .a .inner{ padding:0 15px 15px; font-size:12.5px; color:var(--ink2); line-height:1.55; }
+
+  .catlist{ margin:8px 16px 0; }
+  .catrow{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:9px; cursor:pointer; }
+  .catrow .ic0{ width:40px; height:40px; border-radius:12px; background:var(--bg2); color:var(--ink); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .catrow .ic0 .ic{ width:20px; height:20px; }
+  .catrow .t{ font-weight:600; font-size:13.5px; } .catrow .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .catrow .chev{ margin-left:auto; color:var(--muted2); }
+
+  .flabel{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding:16px 20px 7px; }
+  .field2{ margin:0 16px; background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:11px 15px; }
+  .field2 label{ font-size:11px; color:var(--muted); font-weight:600; }
+  .field2 input, .field2 textarea, .field2 select{ width:100%; border:none; background:transparent; font-family:var(--body); font-size:14.5px; color:var(--ink); font-weight:600; outline:none; margin-top:4px; resize:none; }
+  .field2 textarea{ min-height:90px; font-weight:500; line-height:1.5; }
+
+  /* ticket tracking */
+  .ticket{ margin:14px 16px 0; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .ticket .th{ display:flex; align-items:center; gap:10px; }
+  .ticket .tid{ font-family:var(--mono); font-size:12px; color:var(--gold-deep); } .ticket .tt{ font-weight:700; font-size:15px; margin-top:3px; }
+  .ticket .pill{ margin-left:auto; }
+  .tline{ margin-top:16px; }
+  .tstep{ display:flex; gap:12px; padding-bottom:16px; position:relative; }
+  .tstep:not(:last-child)::before{ content:''; position:absolute; left:11px; top:24px; bottom:0; width:2px; background:var(--line2); }
+  .tstep .dot{ width:24px; height:24px; border-radius:50%; background:var(--bg2); color:var(--muted2); display:flex; align-items:center; justify-content:center; flex:0 0 auto; z-index:1; }
+  .tstep .dot .ic{ width:13px; height:13px; }
+  .tstep.done .dot{ background:var(--green); color:#fff; } .tstep.cur .dot{ background:var(--gold); color:#15140F; }
+  .tstep.done:not(:last-child)::before{ background:var(--green); }
+  .tstep .t{ font-weight:700; font-size:13px; } .tstep.todo .t{ color:var(--muted2); } .tstep .s{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+
+  /* chat */
+  .chatbody{ display:flex; flex-direction:column; gap:10px; padding:16px; }
+  .bubble{ max-width:78%; padding:11px 14px; border-radius:16px; font-size:13px; line-height:1.45; }
+  .bubble.them{ background:var(--surface); border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:5px; }
+  .bubble.me{ background:#15140F; color:#fff; align-self:flex-end; border-bottom-right-radius:5px; }
+  .bubble .tm{ font-size:10px; color:var(--muted2); margin-top:5px; }
+  .bubble.me .tm{ color:rgba(255,255,255,.5); }
+  .agentrow{ display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--surface); border-bottom:1px solid var(--line); }
+  .agentrow .avatar{ width:38px; height:38px; font-size:14px; } .agentrow .nm{ font-weight:700; font-size:13.5px; } .agentrow .s{ font-size:11px; color:var(--green-deep); display:flex; align-items:center; gap:5px; }
+  .agentrow .s::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--green); }
+  .chatinput{ display:flex; gap:9px; align-items:center; padding:12px 14px; border-top:1px solid var(--line); }
+  .chatinput .f{ flex:1; background:var(--surface2); border:1px solid var(--line); border-radius:30px; height:44px; display:flex; align-items:center; padding:0 16px; color:var(--muted); font-size:13.5px; }
+  .chatinput .snd{ width:44px; height:44px; border-radius:50%; background:var(--gold); color:#15140F; display:flex; align-items:center; justify-content:center; flex:0 0 auto; cursor:pointer; }
+
+  .okwrap{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:34px 26px 0; }
+  .okc{ width:80px; height:80px; border-radius:50%; background:var(--green-soft); color:var(--green-deep); display:flex; align-items:center; justify-content:center; } .okc .ic{ width:42px; height:42px; }
+  .okwrap h2{ font-size:23px; font-weight:600; margin-top:18px; } .okwrap .sub{ font-size:13px; color:var(--muted); margin-top:7px; line-height:1.5; max-width:32ch; }
+
+  .note{ flex:1; min-width:240px; color:var(--muted); font-size:13.5px; }
+  .note h3{ font-size:20px; font-weight:300; color:var(--ink); margin-bottom:12px; }
+  .note .li{ display:flex; gap:11px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .note .li .ic{ width:19px; height:19px; color:var(--gold-deep); flex:0 0 auto; margin-top:1px; }
+  .note .li b{ color:var(--ink); font-weight:700; }
+
+  #toast{ position:fixed; left:50%; bottom:40px; transform:translateX(-50%) translateY(20px); background:#15140F; color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:.3s; z-index:50; }
+  #toast.on{ opacity:1; transform:translateX(-50%); }
+  @media (max-width:860px){ .page{ padding:24px 16px 60px; } .stagewrap{ gap:28px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <svg class="logo" viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="26" fill="#15140F"/><path d="M 75 36 A 30 30 0 1 0 75 64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="49" y="44" width="34" height="12" rx="6" fill="#D4AF37"/></svg>
+    <div>
+      <div class="eyebrow">Lot 15 <b>● Notifications &amp; Support</b> · prototype cliquable</div>
+      <div class="sub">Centre de notifications multi-app · Centre d'aide</div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="bell"></span>Notifications</div>
+      <div class="chips"><div class="chip on" data-go="notif">Centre de notifications</div></div>
+    </div>
+    <div class="ngroup">
+      <div class="gl"><span class="ic" data-ic="message"></span>Support</div>
+      <div class="chips">
+        <div class="chip" data-go="help">Centre d'aide</div>
+        <div class="chip" data-go="faq">FAQ</div>
+        <div class="chip" data-go="newticket">Ouvrir un ticket</div>
+        <div class="chip" data-go="chat">Chat support</div>
+        <div class="chip" data-go="track">Suivi ticket</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stagewrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- NOTIFICATIONS -->
+        <div class="view on" id="notif">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-toast="Retour à l'accueil"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Notifications</h4></div><div class="bk tap" data-act="readall"><span class="ic" data-ic="check" style="width:19px;height:19px"></span></div></div>
+          <div class="ctxseg" id="ctxSeg"><div class="on" data-ctx="user">Utilisateur</div><div data-ctx="agent">Agent</div><div data-ctx="merchant">Marchand</div></div>
+          <div class="vbody"><div id="notifBody"></div></div>
+        </div>
+
+        <!-- HELP HUB -->
+        <div class="view" id="help">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-toast="Retour"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Centre d'aide</h4></div></div>
+          <div class="vbody">
+            <div class="searchbar"><span class="ic" data-ic="search"></span>Rechercher une question…</div>
+            <div class="hubgrid">
+              <div class="hub" data-go="faq"><div class="ic0"><span class="ic" data-ic="info"></span></div><div class="t">Questions fréquentes</div><div class="s">Réponses immédiates</div></div>
+              <div class="hub" data-go="newticket"><div class="ic0"><span class="ic" data-ic="copy"></span></div><div class="t">Ouvrir un ticket</div><div class="s">Réclamation ou litige</div></div>
+              <div class="hub" data-go="chat"><div class="ic0"><span class="ic" data-ic="message"></span></div><div class="t">Chat support</div><div class="s">Un conseiller en direct</div></div>
+              <div class="hub" data-go="track"><div class="ic0"><span class="ic" data-ic="clock"></span></div><div class="t">Mes tickets</div><div class="s">Suivi & historique</div></div>
+            </div>
+            <div class="flabel">Sujets populaires</div>
+            <div class="catlist">
+              <div class="catrow" data-go="faq"><div class="ic0"><span class="ic" data-ic="send"></span></div><div style="flex:1"><div class="t">Un transfert n'est pas arrivé</div><div class="s">Délais & remboursements</div></div><span class="chev ic" data-ic="chevron-right" style="width:20px;height:20px"></span></div>
+              <div class="catrow" data-go="faq"><div class="ic0"><span class="ic" data-ic="shield"></span></div><div style="flex:1"><div class="t">Déplafonner mon compte</div><div class="s">Vérification KYC</div></div><span class="chev ic" data-ic="chevron-right" style="width:20px;height:20px"></span></div>
+              <div class="catrow" data-go="faq"><div class="ic0"><span class="ic" data-ic="lock"></span></div><div style="flex:1"><div class="t">J'ai oublié mon code PIN</div><div class="s">Réinitialisation sécurisée</div></div><span class="chev ic" data-ic="chevron-right" style="width:20px;height:20px"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="view" id="faq">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="help"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Questions fréquentes</h4></div></div>
+          <div class="vbody">
+            <div class="faq" id="faqList">
+              <div class="faqi"><div class="q">Les dépôts et retraits sont-ils gratuits ?<span class="ic" data-ic="chevron-down"></span></div><div class="a"><div class="inner">Oui. Les dépôts et retraits d'espèces sont <b>gratuits</b> pour vous. La commission agent de 0,25 % est prise en charge par GODE.</div></div></div>
+              <div class="faqi"><div class="q">Quels sont les frais d'un envoi ?<span class="ic" data-ic="chevron-down"></span></div><div class="a"><div class="inner">Un envoi entre comptes ou vers Mobile Money coûte <b>1,5 %</b> du montant, indiqué avant confirmation.</div></div></div>
+              <div class="faqi"><div class="q">Comment augmenter mon plafond ?<span class="ic" data-ic="chevron-down"></span></div><div class="a"><div class="inner">Passez votre compte en <b>Vérifié</b> via Profil → Déplafonner. Le plafond passe de 200 000 à 2 000 000 FCFA.</div></div></div>
+              <div class="faqi"><div class="q">J'ai oublié mon code PIN, que faire ?<span class="ic" data-ic="chevron-down"></span></div><div class="a"><div class="inner">Utilisez « PIN oublié » à la connexion : vérification d'identité, code OTP, puis création d'un nouveau PIN.</div></div></div>
+              <div class="faqi"><div class="q">Un paiement n'apparaît pas dans mon historique.<span class="ic" data-ic="chevron-down"></span></div><div class="a"><div class="inner">Patientez quelques minutes puis actualisez. Si le débit persiste sans crédit, ouvrez un ticket — remboursement sous 72 h.</div></div></div>
+            </div>
+            <div style="margin:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;text-align:center;">
+              <div style="font-size:13px;color:var(--muted)">Vous n'avez pas trouvé ?</div>
+              <button class="btn btn-ink" style="margin-top:10px;height:46px;" data-go="newticket"><span class="ic" data-ic="message"></span>Contacter le support</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW TICKET -->
+        <div class="view" id="newticket">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="help"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Ouvrir un ticket</h4></div></div>
+          <div class="vbody">
+            <div class="flabel">Catégorie</div>
+            <div class="field2"><label>Sujet</label><select><option>Transfert non reçu</option><option>Litige marchand</option><option>Problème de dépôt / retrait</option><option>Compte & sécurité</option><option>Autre</option></select></div>
+            <div class="flabel">Référence concernée (optionnel)</div>
+            <div class="field2"><label>N° de transaction</label><input placeholder="TX-2026-…" /></div>
+            <div class="flabel">Description</div>
+            <div class="field2"><textarea placeholder="Décrivez votre problème en quelques lignes…">J'ai envoyé 25 000 FCFA à @brel hier soir, le montant a été débité mais le bénéficiaire n'a rien reçu.</textarea></div>
+            <div style="margin:14px 16px 0;"><div class="catrow" data-toast="Pièce jointe ajoutée"><div class="ic0"><span class="ic" data-ic="image"></span></div><div style="flex:1"><div class="t">Joindre une capture</div><div class="s">Optionnel · jusqu'à 3 fichiers</div></div><span class="chev ic" data-ic="plus" style="width:20px;height:20px"></span></div></div>
+          </div>
+          <div class="vfoot"><button class="btn btn-ink" data-go="sent"><span class="ic" data-ic="send"></span>Envoyer le ticket</button></div>
+        </div>
+
+        <!-- SENT -->
+        <div class="view" id="sent">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="vbody">
+            <div class="okwrap"><div class="okc"><span class="ic" data-ic="check"></span></div><h2>Ticket envoyé</h2><div class="sub">Votre ticket <b>TK-2026-0457</b> a été créé. Réponse sous 24 h ouvrées.</div></div>
+          </div>
+          <div class="vfoot"><button class="btn btn-gold" data-go="track">Suivre mon ticket</button><div style="height:8px"></div><button class="btn btn-out" data-go="help">Retour au centre d'aide</button></div>
+        </div>
+
+        <!-- TRACK -->
+        <div class="view" id="track">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar"><div class="bk tap" data-back="help"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Suivi du ticket</h4></div></div>
+          <div class="vbody">
+            <div class="ticket">
+              <div class="th"><div><div class="tid">TK-2026-0457</div><div class="tt">Transfert non reçu</div></div><span class="pill pill-gold">En cours</span></div>
+              <div class="tline">
+                <div class="tstep done"><div class="dot"><span class="ic" data-ic="check"></span></div><div><div class="t">Ticket reçu</div><div class="s">Aujourd'hui · 10:09</div></div></div>
+                <div class="tstep done"><div class="dot"><span class="ic" data-ic="check"></span></div><div><div class="t">Pris en charge</div><div class="s">Conseiller : Sandra · 10:24</div></div></div>
+                <div class="tstep cur"><div class="dot"><span class="ic" data-ic="clock"></span></div><div><div class="t">En cours d'analyse</div><div class="s">Vérification de la transaction</div></div></div>
+                <div class="tstep todo"><div class="dot"><span class="ic" data-ic="arrow-right"></span></div><div><div class="t">Résolution</div><div class="s">Remboursement sous 72 h si confirmé</div></div></div>
+              </div>
+            </div>
+            <div style="margin:14px 16px 0;"><button class="btn btn-ink" style="height:46px" data-go="chat"><span class="ic" data-ic="message"></span>Discuter avec le conseiller</button></div>
+          </div>
+        </div>
+
+        <!-- CHAT -->
+        <div class="view" id="chat">
+          <div class="sb"><span>10:09</span><span class="r"><span class="ic" data-ic="bolt" style="width:15px;height:15px"></span><span class="mono" style="font-size:11px">88%</span></span></div>
+          <div class="appbar" style="padding-bottom:0"><div class="bk tap" data-back="help"><span class="ic" data-ic="arrow-left" style="width:20px;height:20px"></span></div><div class="tt"><h4>Chat support</h4></div></div>
+          <div class="agentrow"><div class="avatar">S</div><div><div class="nm">Sandra · GODE Support</div><div class="s">En ligne</div></div></div>
+          <div class="vbody">
+            <div class="chatbody">
+              <div class="bubble them">Bonjour, je suis Sandra. Comment puis-je vous aider ?<div class="tm">10:22</div></div>
+              <div class="bubble me">Mon transfert de 25 000 F à @brel n'est pas arrivé.<div class="tm">10:23</div></div>
+              <div class="bubble them">Je vérifie la transaction TX-2026-1188 tout de suite. Un instant…<div class="tm">10:24</div></div>
+              <div class="bubble them">C'est confirmé : le débit est bloqué côté bénéficiaire. Je lance le remboursement, vous serez crédité sous 72 h.<div class="tm">10:25</div></div>
+            </div>
+          </div>
+          <div class="chatinput"><div class="f">Votre message…</div><div class="snd tap" data-toast="Message envoyé"><span class="ic" data-ic="send" style="width:19px;height:19px"></span></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="note" id="note">
+      <h3>Services transverses</h3>
+      <div class="li"><span class="ic" data-ic="bell"></span><div><b>Notifications multi-app.</b> Un centre par profil — Utilisateur, Agent, Marchand — avec catégories par service.</div></div>
+      <div class="li"><span class="ic" data-ic="message"></span><div><b>Centre d'aide.</b> FAQ, ouverture de ticket, chat en direct et suivi par statut.</div></div>
+      <div class="li"><span class="ic" data-ic="copy"></span><div><b>Tickets reliés.</b> Chaque ticket alimente le module Support du Back Office.</div></div>
+      <div class="li"><span class="ic" data-ic="shield"></span><div><b>Litiges.</b> Un transfert ou un paiement contesté ouvre directement un ticket catégorisé.</div></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="gode-icons.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  function go(id){
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===id));
+    const chip=[...document.querySelectorAll('#nav .chip')].find(c=>c.getAttribute('data-go')===id);
+    document.querySelectorAll('#nav .chip').forEach(c=>c.classList.toggle('on', c===chip));
+    $('#screen').scrollTop=0;
+  }
+  let toastT; function showToast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+
+  const NOTIF={
+    user:[
+      ['auj.',[
+        ['ic-green','receive','Paiement reçu','Vous avez reçu 40 000 F de @carine.','Il y a 12 min','Transaction',true],
+        ['ic-gold','card','Échéance de crédit','Mini-prêt : 18 500 F à rembourser dans 3 jours.','Il y a 1 h','Crédit',true],
+        ['ic-ink','users','Tontine « Amis de Bacongo »','C\'est votre tour de cotiser : 25 000 F.','Il y a 3 h','Tontine',false]
+      ]],
+      ['hier',[
+        ['ic-green','chart','Investissement','Votre fonds Équilibre a gagné +2,4 % ce mois.','Hier · 16:40','Investissement',false],
+        ['ic-ink','bus','Transport','Billet utilisé · ligne Bacongo–Centre.','Hier · 08:12','Transport',false]
+      ]]
+    ],
+    agent:[
+      ['auj.',[
+        ['ic-green','deposit','Dépôt encaissé','Dépôt de 60 000 F · commission +150 F.','Il y a 8 min','Dépôt',true],
+        ['ic-gold','withdraw','Retrait effectué','Retrait de 35 000 F · commission +88 F.','Il y a 40 min','Retrait',true],
+        ['ic-ink','wallet','Commissions du jour','Total : 2 480 F sur 19 opérations.','Il y a 2 h','Commissions',false]
+      ]],
+      ['hier',[
+        ['ic-red','bolt','Float faible','Votre caisse est sous 50 000 F. Réapprovisionnez.','Hier · 18:30','Float',false]
+      ]]
+    ],
+    merchant:[
+      ['auj.',[
+        ['ic-green','qr','Paiement reçu','Encaissement QR de 12 500 F · caisse 2.','Il y a 5 min','Paiement',true],
+        ['ic-ink','wallet','Reversement','18 200 F reversés sur votre wallet.','Il y a 1 h','Reversement',false],
+        ['ic-gold','users','Nouveau caissier','Jonas a rejoint votre point de vente.','Il y a 4 h','Caissiers',false]
+      ]],
+      ['hier',[
+        ['ic-ink','chart','Statistiques','CA d\'hier : 342 500 F sur 64 ventes.','Hier · 21:00','Statistiques',false]
+      ]]
+    ]
+  };
+  function renderNotif(ctx){
+    const groups=NOTIF[ctx];
+    $('#notifBody').innerHTML=groups.map(g=>`
+      <div class="daylabel">${g[0]}</div>
+      <div class="nlist">${g[1].map(n=>`
+        <div class="ncard ${n[6]?'unread':''}">
+          <div class="ic0 ${n[0]}"><span class="ic" data-ic="${n[1]}"></span></div>
+          <div style="flex:1;min-width:0;"><div class="t">${n[2]}</div><div class="s">${n[3]}</div><div class="tm">${n[4]}</div></div>
+          ${n[6]?'<div class="dot"></div>':''}
+        </div>`).join('')}</div>`).join('')+'<div style="height:18px"></div>';
+    window.injectIcons($('#notif'));
+  }
+
+  document.addEventListener('click',function(e){
+    const g=e.target.closest('[data-go]'); if(g){ go(g.getAttribute('data-go')); return; }
+    const b=e.target.closest('[data-back]'); if(b){ go(b.getAttribute('data-back')); return; }
+    const ctx=e.target.closest('#ctxSeg div'); if(ctx){ document.querySelectorAll('#ctxSeg div').forEach(x=>x.classList.toggle('on',x===ctx)); renderNotif(ctx.getAttribute('data-ctx')); return; }
+    const ra=e.target.closest('[data-act="readall"]'); if(ra){ document.querySelectorAll('#notif .ncard').forEach(c=>{ c.classList.remove('unread'); const d=c.querySelector('.dot'); if(d) d.remove(); }); showToast('Tout marqué comme lu ✓'); return; }
+    const fq=e.target.closest('.faqi .q'); if(fq){ fq.parentElement.classList.toggle('open'); return; }
+    const tt=e.target.closest('[data-toast]'); if(tt){ showToast(tt.getAttribute('data-toast')); return; }
+  });
+
+  renderNotif('user');
+  window.injectIcons(document.body);
+  go('notif');
+})();
+</script>
+</body>
+</html>
